@@ -83,46 +83,23 @@ then produces a platform wheel that bundles it. The package looks for the binary
 
 ## User's manual
 
-### Big picture: runtime workflow and one-time Lean 4 proof
+### Big picture
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
-    subgraph PY["User Layer (Python)"]
-        AST["DGP + Contract AST<br/>(exact rationals)"]
-        SAMP["dgptype.sample<br/>(NumPy/SciPy, supported designs)"]
-        DATA["Simulated Datasets (X, y)"]
-        AST -->|"optional simulation"| SAMP --> DATA
-    end
-
-    subgraph BIN["Verified Executable Checker (Runtime, Proof-Free)"]
-        VAL["1. Global Validation &<br/>Center L¹ Precondition"]
-        ANA["2. Compositional Analyses<br/>(Support, Lᵖ/L∞, Symmetry,<br/>Dependence, Score Roots)"]
-        VAL -->|"valid"| ANA
-    end
-
-    subgraph OUT["Verdicts"]
-        CERT["CERTIFIED<br/>(contract holds)"]
-        REF["REFUTED<br/>(contract fails)"]
-        UNK["UNKNOWN<br/>(safe fallback)"]
-        INV["INVALID_INPUT<br/>(malformed / Center ∉ L¹)"]
-    end
-
-    AST -->|"Canonical JSON"| VAL
-    VAL -->|"malformed / Center ∉ L¹"| INV
-    VAL -->|"Center L¹ unproved"| UNK
-    ANA --> CERT
-    ANA --> REF
-    ANA --> UNK
-
-    subgraph PROOF["One-Time Lean 4 + Mathlib Proof (Offline, 0 sorry, 3 Standard Axioms)"]
-        SEM["ProbSemantics Interface<br/>(37 predicates, 246 laws)"]
-        MOD["Model.canonical<br/>(Mathlib infinite product measures)"]
-        MOD -->|"discharges all 246 laws"| SEM
-    end
-
-    SEM -.->|"check_sound_canonical:<br/>CERTIFIED ⇒ satisfies(q, c)"| CERT
-    SEM -.->|"check_refute_sound_canonical:<br/>REFUTED ⇒ ¬satisfies(q, c)"| REF
+    P["One-time Lean proof<br/>CERTIFIED ⇒ the contract holds<br/>REFUTED ⇒ the contract fails"]
+    Q["Your DGP + contract<br/>(Python)"] --> C["dgptype-check<br/>(compiled from Lean)"]
+    P -.->|"is about this code"| C
+    C --> V{"Verdict"}
+    V -->|CERTIFIED| S["Simulate with<br/>dgptype.sample"]
+    V -->|"REFUTED, UNKNOWN,<br/>INVALID_INPUT"| F["Revise the DGP<br/>or the contract"]
 ```
+
+You describe a DGP and a contract in Python. The compiled Lean checker validates the query and
+answers with a verdict. The soundness proof is done once, offline, against a Mathlib model built
+from infinite product measures; it covers the exact `check` function the binary runs, so using the
+checker needs no proofs from you. Once a DGP is certified, `dgptype.sample` draws datasets from it.
 
 ---
 
