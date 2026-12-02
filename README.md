@@ -181,7 +181,7 @@ All numeric parameters accept `int`, `Fraction`, `str` (e.g. `"1/3"`), or `float
 | `Uniform(a=0, b=1)` | $\mathrm{Uniform}(a, b)$, $a < b$ | $L^\infty$, support $[a, b]$ |
 | `Bernoulli(p=F(1, 2))` | $\mathrm{Bernoulli}(p)$, $0 \le p \le 1$ | $L^\infty$, support $[0, 1]$ |
 | `Gamma(k)` | $\mathrm{Gamma}(\text{shape}=k, \text{rate}=1)$, $k > 0$ ($k=1$ is $\mathrm{Exp}(1)$) | All $L^p$, support $[0, \infty)$ |
-| `Categorical(probs)` | Discrete on $\{0, \dots, K-1\}$, $q_i \ge 0$, $\sum q_i = 1$, $K \ge 1$ | $L^\infty$, support $[0, K-1]$ |
+| `Categorical(probs)` | Discrete on $\lbrace 0, \dots, K-1 \rbrace$, $q_i \ge 0$, $\sum q_i = 1$, $K \ge 1$ | $L^\infty$, support $[0, K-1]$ |
 
 **Common derived distributions:**
 - **Lognormal:** `Exp(Draw("z", Normal(mu, sigma)))` (certified in all $L^p$ via Gaussian MGF)
@@ -208,7 +208,7 @@ All numeric parameters accept `int`, `Fraction`, `str` (e.g. `"1/3"`), or `float
 | `Abs(e)` | $\|e\|$ | Preserves $L^p$ membership and failure |
 | `Ncdf(e)` | $\Phi(e)$ (standard normal CDF) | Bounded in $[0, 1]$; symmetric about $1/2$ if `e` is symmetric about $0$ |
 | `Sin(e)` | $\sin(e)$ | Bounded in $[-1, 1]$; odd |
-| `Ind(e, c)` | $\mathbf{1}\{e > c\}$ | Bounded in $[0, 1]$ |
+| `Ind(e, c)` | $\mathbf{1}\lbrace e > c \rbrace$ | Bounded in $[0, 1]$ |
 | `Center(e)` | $e - \mathbb{E}[e]$ | **Precondition:** requires $e \in L^1$. If $e \notin L^1$ is proved (e.g. `Center(Abs(StudentT(1)))`), returns `INVALID_INPUT`; if $L^1$ cannot be established, returns `UNKNOWN`. |
 
 ---
