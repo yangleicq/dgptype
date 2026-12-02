@@ -18,8 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-14: arm64; macos-15-intel: x86_64; ubuntu-*-arm needs a public repository or a paid plan
-        os: [macos-14, macos-15-intel, ubuntu-22.04, ubuntu-22.04-arm]
+        # macos-15: arm64; macos-15-intel: x86_64; ubuntu-22.04 / ubuntu-22.04-arm: x86_64 / aarch64
+        os: [macos-15, macos-15-intel, ubuntu-22.04, ubuntu-22.04-arm]
     runs-on: ${{ matrix.os }}
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
