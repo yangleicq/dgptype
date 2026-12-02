@@ -229,7 +229,7 @@ All numeric parameters accept `int`, `Fraction`, `str` (e.g. `"1/3"`), or `float
 - `GlmVec(n, family, xs, beta0, beta)` — `n >= 1` i.i.d. GLM rows with `family` being:
   - `GlmFamily("binomial_logit")` — $y \mid x \sim \mathrm{Bernoulli}(\sigma(\eta))$
   - `GlmFamily("poisson_log")` — $y \mid x \sim \mathrm{Poisson}(e^\eta)$
-  - `GlmFamily("nb2_log", theta=...)` — Negative Binomial NB2 ($\theta > 0$, $\operatorname{Var}(y \mid x) = \mu + \mu^2/\theta$)
+  - `GlmFamily("nb2_log", theta=...)` — Negative Binomial NB2 ($\theta > 0$, $\mathrm{Var}(y \mid x) = \mu + \mu^2/\theta$)
 - `GLM(n, e_x, e_eta, beta1)` — simplified scalar GLM record (used with declared-coefficient + bounded-predictor check `glm_slope`).
 
 #### Causal Inference, Bandits & Two-Sample Designs
@@ -254,21 +254,21 @@ Combine any contracts with `Conj(c1, c2)` (certifies iff both certify; refutes i
 
 | Contract | Applicable DGPs | Mathematical Meaning | Refutation Behavior |
 |---|---|---|---|
-| `HasSupport(lo, hi)` | Scalar / primary-expr DGPs | $\Pr(\llbracket e \rrbracket \in [\text{lo}, \text{hi}]) = 1$ | Refutes when primitive support exceeds bounds or $\sigma(e)$ with full-support $e$ and strict bounds |
-| `InLp(p)` | Scalar / primary-expr DGPs | $\llbracket e \rrbracket \in L^p$ ($p \ge 1$) | Refutes $t_\nu$ ($p \ge \nu$), non-zero scales, independent sums, and self-squares $e \cdot e$ |
-| `Bounded()` | Scalar / primary-expr DGPs | $\llbracket e \rrbracket \in L^\infty$ | Refutes Normal, $t_\nu$, Gamma, independent sums, and $\exp(e)$ with full-support $e$ |
+| `HasSupport(lo, hi)` | Scalar / primary-expr DGPs | $\Pr(e \in [\text{lo}, \text{hi}]) = 1$ | Refutes when primitive support exceeds bounds or $\sigma(e)$ with full-support $e$ and strict bounds |
+| `InLp(p)` | Scalar / primary-expr DGPs | $e \in L^p$ ($p \ge 1$) | Refutes $t_\nu$ ($p \ge \nu$), non-zero scales, independent sums, and self-squares $e \cdot e$ |
+| `Bounded()` | Scalar / primary-expr DGPs | $e \in L^\infty$ | Refutes Normal, $t_\nu$, Gamma, independent sums, and $\exp(e)$ with full-support $e$ |
 | `DesignInLp(p)` | `ClusterLinear` | $x \in L^p \land u \in L^p$ | Refutes if either $x$ or $u$ is refuted in $L^p$ |
 | `RowExchangeable()` | Row / vector / two-sample / Cox / multinomial | Joint law invariant under all row permutations | — |
 | `ClusterIndep(min_G)` | Clustered / row / vector / two-sample / Cox / multinomial | $\ge \text{min\_G}$ mutually independent clusters | Refutes `ConstantBroadcast` for $G \ge 2$ and non-degenerate `dist` |
-| `Gaussian()` | Scalar / primary-expr DGPs | $\llbracket e \rrbracket \sim \mathcal{N}(\mu, v)$ ($v \ge 0$) | Refutes bounded non-degenerate expressions |
+| `Gaussian()` | Scalar / primary-expr DGPs | $e \sim \mathcal{N}(\mu, v)$ ($v \ge 0$) | Refutes bounded non-degenerate expressions |
 | `JointlyGaussian()` | `IIDVec` | Every linear combination of row components is Gaussian | Refutes if any component is bounded non-degenerate |
 | `Symmetric(center)` | Scalar / primary-expr DGPs | $e - c =_d c - e$ | Refutes if a different exact center of symmetry is derived |
 | `EqualLaw()` | `TwoSample` | $e_1 =_d e_2$ | Refutes when exact means or exact independent-normal variances differ |
-| `EqualScale()` | `TwoSample` | $e_1, e_2 \in L^2 \land \operatorname{Var}(e_1) = \operatorname{Var}(e_2)$ | Refutes when exact variances differ |
+| `EqualScale()` | `TwoSample` | $e_1, e_2 \in L^2 \land \mathrm{Var}(e_1) = \mathrm{Var}(e_2)$ | Refutes when exact variances differ |
 | `NullsUniform()` | `GaussianPValues` | $p_i \sim \mathrm{U}[0, 1]$ for all $\mu_i = 0$ | — |
 | `Prds()` | `GaussianPValues` | Strong Benjamini–Yekutieli PRDS on nulls | Refutes when $\rho < 0$ and some null shares a block with another coordinate |
 | `Overlap(eta)` | `Bandit`, `MultinomialLogit` | $\eta > 0$ and $\mu(a \mid c) \ge \eta$ (`Bandit`, exact) or $\mathrm{softmax}_k(0, \eta_1, \dots) \ge \eta$ a.s. (`MultinomialLogit`) | Refutes $\eta \le 0$, any supported $\mu(a \mid c) < \eta$ (`Bandit`), or 2-class full-support `MultinomialLogit` |
-| `NamedTarget("ols_slope", v)` | `ClusterLinear`, `LinearClustered` | Per-row $x, y \in L^2$, $\operatorname{Var}(x) \ne 0$, $\operatorname{Cov}(x, y) = v\operatorname{Var}(x)$ | — |
+| `NamedTarget("ols_slope", v)` | `ClusterLinear`, `LinearClustered` | Per-row $x, y \in L^2$, $\mathrm{Var}(x) \ne 0$, $\mathrm{Cov}(x, y) = v\mathrm{Var}(x)$ | — |
 | `NamedTarget("ate", v)` | `PotentialOutcomes` | $\exists \eta > 0$ with $\Pr(\eta \le e_p \le 1-\eta) = 1$ **and** $\mathbb{E}[Y(1) - Y(0)] = v$ | Refutes full-support logistic propensity (overlap conjunct fails) |
 | `NamedTarget("mean_diff", v)` | `TwoSample` | $e_1, e_2 \in L^1$ and $\mathbb{E}[e_1] - \mathbb{E}[e_2] = v$ | — |
 | `NamedTarget("mean", v)` | `IID` | $e \in L^1$ and $\mathbb{E}[e] = v$ | — |
@@ -286,7 +286,7 @@ Combine any contracts with `Conj(c1, c2)` (certifies iff both certify; refutes i
 | `ClusterCondIndep(c)` | Designs with rows (`Clustered`, `ClusterLinear`, `LinearClustered`, `IID`, …) | In every cluster, the rows $(x_j, y_j)$ are mutually conditionally independent given the values of `c` (Mathlib `iCondIndepFun`). `c` should read only cluster-level draws, e.g. a random intercept | — (no refutation rule yet: rows sharing an unconditioned cluster draw give `UNKNOWN`) |
 | `WeightedExchangeable()` | `WeightedCovShift` | Weight positivity & integrability: $w > 0$ a.s. and $w \in L^1$ | Refutes $w \notin L^1$ |
 | `NonDegenerate()` | Scalar / primary-expr DGPs | The law of $e$ is not a point mass | Refutes expressions without draws (constants) |
-| `Correlated(a, b)` | Any (expressions share IDs with the DGP) | $a, b \in L^2$ and $\operatorname{Cov}(a, b) \ne 0$ (instrument relevance) | Refutes when `a` and `b` share no draw (independent, so uncorrelated) |
+| `Correlated(a, b)` | Any (expressions share IDs with the DGP) | $a, b \in L^2$ and $\mathrm{Cov}(a, b) \ne 0$ (instrument relevance) | Refutes when `a` and `b` share no draw (independent, so uncorrelated) |
 | `FullRankDesign()` | `LinearVec`, `GlmVec` | $1, x_1, \dots, x_K$ affinely independent a.s. (identification) | Refutes a constant or a repeated regressor |
 | `SubGaussian(c)` | Scalar / primary-expr DGPs | $\mathbb{E}\,e^{t(e - \mathbb{E} e)} \le e^{c t^2 / 2}$ for all $t$ (Mathlib `HasSubgaussianMGF`). Certified for normals ($\sigma^2$), bounded expressions (Hoeffding $(b-a)^2/4$), scalings ($k^2 c$) and independent sums (proxies add) | Refutes a missing $L^p$ moment (Student-$t$) or a normal draw with $c < \sigma^2$; Gamma stays `UNKNOWN` |
 | `NoAtoms()` | Scalar / primary-expr DGPs | $\Pr(e = c) = 0$ for every $c$ (no ties) | Refutes finitely valued expressions (Bernoulli, categorical, indicators); clipping stays `UNKNOWN` |
