@@ -1,0 +1,15 @@
+name = "dgptype"
+version = "0.1.0"
+defaultTargets = ["DGPType", "dgptype-check"]
+
+[[lean_lib]]
+name = "DGPType"
+
+[[lean_exe]]
+name = "dgptype-check"
+root = "Main"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"

@@ -1,0 +1,186 @@
+{
+  "n_checks": 20,
+  "unsound": 0,
+  "cases": [
+    {
+      "id": "cgm2008_het",
+      "subfield": "Cluster-robust",
+      "encoding": "Exact",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Exact encoding of heteroskedastic clustered linear regression (beta1=1); certifies cluster independence, L^4 design moments, and population OLS slope."
+    },
+    {
+      "id": "pt2018_panel",
+      "subfield": "Panel / CRVE",
+      "encoding": "Adapt.",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Single-covariate random-slope panel adaptation with t_5 errors sitting above the L^4 boundary."
+    },
+    {
+      "id": "godfrey2006_t5",
+      "subfield": "HC / Bootstrap",
+      "encoding": "Reduction",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Error-law reduction: Student-t with 5 df has finite 4th moment (4 < 5)."
+    },
+    {
+      "id": "rw2017_wls",
+      "subfield": "WLS / HC",
+      "encoding": "Exact",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Exact encoding of Romano & Wolf (Sections 5.2-5.3) null slope beta1=0 with Uniform(1,4) regressor and multiplicative Gaussian heteroskedasticity."
+    },
+    {
+      "id": "szf2020_ahr",
+      "subfield": "Robust stats",
+      "encoding": "Reduction",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Error-law reduction: t_{1.5} satisfies L^{5/4} for Adaptive Huber (CERTIFIED) while violating L^2 for OLS (REFUTED)."
+    },
+    {
+      "id": "szf2020_ols",
+      "subfield": "Robust stats",
+      "encoding": "Reduction",
+      "expected_ground_truth": "fails",
+      "verdict": "REFUTED",
+      "unsound": false,
+      "note": "Companion OLS L^2 check on the same t_{1.5} error."
+    },
+    {
+      "id": "lei2018_conformal",
+      "subfield": "Conformal",
+      "encoding": "Reduction",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Exchangeability/error-law reduction: i.i.d. draws satisfy RowExchangeable (CERTIFIED), while t_2 fails L^2 (REFUTED)."
+    },
+    {
+      "id": "lei2018_l2",
+      "subfield": "Conformal",
+      "encoding": "Reduction",
+      "expected_ground_truth": "fails",
+      "verdict": "REFUTED",
+      "unsound": false,
+      "note": "Companion L^2 check on t_2."
+    },
+    {
+      "id": "nw2021_setup_a",
+      "subfield": "Causal / CATE",
+      "encoding": "Reduction",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Setup A with the published covariates, propensity, baseline, effect and outcome equation Y = b + (W - 1/2) tau + eps (sigma = 1); the only change is pi -> 355/113 inside sin, which keeps the trimmed overlap range [0.1, 0.9] and the dependence on (x1, x2)."
+    },
+    {
+      "id": "nw2021_setup_c",
+      "subfield": "Causal / CATE",
+      "encoding": "Reduction",
+      "expected_ground_truth": "fails",
+      "verdict": "REFUTED",
+      "unsound": false,
+      "note": "Setup C: exact unclipped propensity 1/(1+exp(x2+x3)) = sigma(-(x2+x3)), constant contrast tau=1 and outcome equation Y = b + (W - 1/2) + eps (sigma = 1); the softplus baseline is replaced by its linear argument on the same covariates (it cancels in Y(1)-Y(0)). Violates the uniform-overlap conjunct of NamedTarget('ate', 1)."
+    },
+    {
+      "id": "doubleml_irm",
+      "subfield": "Software / DML",
+      "encoding": "Reduction",
+      "expected_ground_truth": "fails",
+      "verdict": "REFUTED",
+      "unsound": false,
+      "note": "Propensity reduction (3-covariate slice): unbounded Gaussian linear predictor through logistic violates strict uniform overlap."
+    },
+    {
+      "id": "ks2007_austin",
+      "subfield": "Missing / Epi",
+      "encoding": "Exact",
+      "expected_ground_truth": "fails",
+      "verdict": "REFUTED",
+      "unsound": false,
+      "note": "Exact 4-covariate Kang & Schafer propensity model refuted for strict uniform overlap without collapsing."
+    },
+    {
+      "id": "ik2016_lognormal",
+      "subfield": "Small-sample SE",
+      "encoding": "Reduction",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Covariate-law reduction: lognormal regressor X=exp(Z) (used to induce high leverage) certified in L^4 via the Gaussian MGF rule."
+    },
+    {
+      "id": "cgm2008_exog",
+      "subfield": "Cluster-robust",
+      "encoding": "Exact",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "E[eps_g + 3 x nu | x] = 0: eps_g and nu are mean-zero and independent of x."
+    },
+    {
+      "id": "pt2018_exog",
+      "subfield": "Panel / CRVE",
+      "encoding": "Adapt.",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Random intercept, random slope h*delta and t_5 noise are mean-zero given h."
+    },
+    {
+      "id": "rw2017_exog",
+      "subfield": "WLS / HC",
+      "encoding": "Exact",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Multiplicative heteroskedasticity: E[x eps | x] = x E[eps] = 0."
+    },
+    {
+      "id": "nw2021_a_unconf",
+      "subfield": "Causal / CATE",
+      "encoding": "Reduction",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Treatment reads (x1, x2) and fresh U; outcomes read X and eps: W \u22a5 (Y0, Y1) | X for the full X."
+    },
+    {
+      "id": "nw2021_c_unconf",
+      "subfield": "Causal / CATE",
+      "encoding": "Reduction",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Treatment reads (x2, x3) and fresh U; outcomes read X and eps: W \u22a5 (Y0, Y1) | X for the full X."
+    },
+    {
+      "id": "doubleml_irm_unconf",
+      "subfield": "Software / DML",
+      "encoding": "Reduction",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "make_irm_data: Y(d) = theta d + X'beta + zeta with zeta independent of the treatment noise."
+    },
+    {
+      "id": "ks2007_mar",
+      "subfield": "Missing / Epi",
+      "encoding": "Exact",
+      "expected_ground_truth": "holds",
+      "verdict": "CERTIFIED",
+      "unsound": false,
+      "note": "Y = 210 + 27.4 Z1 + 13.7 (Z2 + Z3 + Z4) + eps; missingness depends on Z and U only."
+    }
+  ]
+}

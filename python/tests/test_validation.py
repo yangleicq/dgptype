@@ -1,0 +1,95 @@
+"""Whole-query validation: contract expressions are validated like DGP expressions."""
+
+from fractions import Fraction as F
+
+import pytest
+
+from dgptype import (
+    Abs,
+    Add,
+    Bernoulli,
+    Center,
+    CondIndep,
+    Conj,
+    ConstantBroadcast,
+    Correlated,
+    Dependent,
+    Draw,
+    Exp,
+    Gamma,
+    IndepCensoring,
+    InLp,
+    Lipschitz,
+    MeanIndep,
+    Normal,
+    ScalarDGP,
+    StudentT,
+    SurvivalCox,
+    Uniform,
+    Verdict,
+    check,
+)
+
+X = Draw("x", Normal(0, 1))
+UNDEFINED = Center(Abs(Draw("c", StudentT(1))))  # E|t_1| = inf
+UNDECIDED = Center(Exp(Draw("g", StudentT(3))))  # exp(t_3) not in L^1; no rule proves it
+
+CONTRACTS_WITH = [
+    lambda e: CondIndep([e], [X], []),
+    lambda e: Dependent([e], [X], []),
+    lambda e: Correlated(Add(X, e), X),
+    lambda e: MeanIndep(e, [X], 0),
+    lambda e: Lipschitz(e, [X], 1),
+    lambda e: Conj(InLp(2), CondIndep([X], [e], [])),
+]
+
+
+@pytest.mark.parametrize("contract", CONTRACTS_WITH)
+def test_contract_center_not_integrable_is_invalid(contract):
+    assert check(ScalarDGP(X), contract(UNDEFINED)) == Verdict.INVALID_INPUT
+
+
+@pytest.mark.parametrize("contract", CONTRACTS_WITH)
+def test_contract_center_undecided_is_unknown(contract):
+    assert check(ScalarDGP(X), contract(UNDECIDED)) == Verdict.UNKNOWN
+
+
+def test_contract_center_integrable_is_checked():
+    centred = Center(Draw("z", Normal(1, 1)))
+    assert check(ScalarDGP(X), CondIndep([centred], [X], [])) == Verdict.CERTIFIED
+
+
+def test_contract_id_conflicting_with_dgp_is_invalid():
+    other = Draw("x", Uniform(0, 1))
+    assert check(ScalarDGP(X), CondIndep([other], [X], [])) == Verdict.INVALID_INPUT
+
+
+def _cox():
+    z = Draw("z", Uniform(0, 1))
+    return SurvivalCox(100, [z], 0, [1], Draw("cc", Uniform(0, 1))), z
+
+
+def test_cox_event_draw_with_other_law_is_invalid():
+    q, z = _cox()
+    c = Conj(IndepCensoring(), CondIndep([Draw("cox.t", Normal(0, 1))], [z], []))
+    assert check(q, c) == Verdict.INVALID_INPUT
+
+
+def test_cox_event_draw_with_its_law_is_accepted():
+    q, z = _cox()
+    c = CondIndep([Draw("cox.t", Gamma(1))], [z], [])
+    assert check(q, c) == Verdict.CERTIFIED
+
+
+def test_broadcast_coin_with_other_law_is_invalid():
+    q = ConstantBroadcast(G=4, m=3, dist=Bernoulli(F(1, 2)))
+    c = CondIndep([Draw("coin", Normal(0, 1))], [X], [])
+    assert check(q, c) == Verdict.INVALID_INPUT
+
+
+@pytest.mark.parametrize("p", [0, 1])
+def test_covariance_witness_needs_non_degenerate_draws(p):
+    b = Draw("b", Bernoulli(p))
+    y = Draw("y", Normal(0, 1))
+    assert check(ScalarDGP(X), Dependent([Add(b, X)], [Add(b, y)], [])) == Verdict.UNKNOWN
+    assert check(ScalarDGP(X), Correlated(Add(b, X), Add(b, y))) == Verdict.UNKNOWN

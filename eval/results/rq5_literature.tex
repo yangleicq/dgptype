@@ -1,0 +1,16 @@
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Source & Enc. & Encoded DGP & Contract & Verdict \\
+\midrule
+Cameron et al.~\cite{cameron2008bootstrap} & Exact & Clustered het.\ $3x\nu$, $\beta_1{=}1$ & \lean{Clust(30)}$\wedge$\lean{DesLp(4)}$\wedge$\lean{ols(1)} / \lean{exog} & C / C \\
+Pustejovsky \& Tipton~\cite{pustejovsky2018small} & Adapt. & Random-slope, $t_5$ & \lean{Clust(30)}$\wedge$\lean{DesLp(4)}$\wedge$\lean{ols(1)} / \lean{exog} & C / C \\
+Godfrey~\cite{godfrey2006tests} & Red. & Error law $\varepsilon\sim t_5$ & \lean{InLp(4)} & C \\
+Romano \& Wolf~\cite{romano2017wls} & Exact & $x\sim\mathcal{U}(1,4)$, $u{=}x\varepsilon$, $\beta_1{=}0$ & \lean{DesLp(4)}$\wedge$\lean{ols(0)} / \lean{exog} & C / C \\
+Sun et al.~\cite{sun2020adaptive} & Red. & Error law $t_{1.5}$ & \lean{InLp(5/4)} / \lean{InLp(2)} & C / R \\
+Lei et al.~\cite{lei2018conformal} & Red. & i.i.d.\ $t_2$ error & \lean{RowExch} / \lean{InLp(2)} & C / R \\
+Nie \& Wager~\cite{nie2021rlearner} & Red. & A: $\tau{=}(x_1{+}x_2)/2$ vs.\ C: $\sigma(-(x_2{+}x_3))$ & \lean{ate(1/2)} / \lean{ate(1)} / \lean{unconf} & C / R / C, C \\
+\texttt{DoubleML}~\cite{bach2022doubleml,chernozhukov2018dml} & Red. & \texttt{make\_irm}: $\sigma(X^\top\beta)$ & \lean{Supp(0.01,0.99)} / \lean{unconf} & R / C \\
+Kang \& Schafer~\cite{kang2007demystifying} & Exact & $\sigma(-Z_1{+}0.5Z_2{-}0.25Z_3{-}0.1Z_4)$ & \lean{Supp(0.01,0.99)} / \lean{MAR} & R / C \\
+Imbens \& Koles\'ar~\cite{imbens2016robust} & Red. & Covariate law $\exp(\mathcal{N})$ & \lean{InLp(4)} & C \\
+\bottomrule
+\end{tabular}

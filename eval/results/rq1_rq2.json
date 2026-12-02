@@ -1,0 +1,4850 @@
+{
+  "n_cases": 390,
+  "summary": {
+    "dgptype": {
+      "holds": 194,
+      "holds_certified": 157,
+      "holds_unknown": 37,
+      "holds_refuted": 0,
+      "fails": 160,
+      "fails_certified": 0,
+      "fails_unknown": 72,
+      "fails_refuted": 88,
+      "malformed": 36,
+      "malformed_detected": 36,
+      "wellformed_flagged_invalid": 0,
+      "per_category": {
+        "support": {
+          "holds": 21,
+          "holds_certified": 16,
+          "fails": 15,
+          "fails_refuted": 13,
+          "unsound": 0
+        },
+        "moments": {
+          "holds": 25,
+          "holds_certified": 22,
+          "fails": 19,
+          "fails_refuted": 13,
+          "unsound": 0
+        },
+        "structure": {
+          "holds": 88,
+          "holds_certified": 74,
+          "fails": 74,
+          "fails_refuted": 32,
+          "unsound": 0
+        },
+        "estimand": {
+          "holds": 60,
+          "holds_certified": 45,
+          "fails": 52,
+          "fails_refuted": 30,
+          "unsound": 0
+        }
+      },
+      "unsound": 0,
+      "recall_certify": 0.8092783505154639,
+      "recall_refute": 0.55
+    },
+    "local": {
+      "holds": 194,
+      "holds_certified": 26,
+      "holds_unknown": 168,
+      "holds_refuted": 0,
+      "fails": 160,
+      "fails_certified": 0,
+      "fails_unknown": 143,
+      "fails_refuted": 17,
+      "malformed": 36,
+      "malformed_detected": 11,
+      "wellformed_flagged_invalid": 0,
+      "per_category": {
+        "support": {
+          "holds": 21,
+          "holds_certified": 4,
+          "fails": 15,
+          "fails_refuted": 6,
+          "unsound": 0
+        },
+        "moments": {
+          "holds": 25,
+          "holds_certified": 7,
+          "fails": 19,
+          "fails_refuted": 8,
+          "unsound": 0
+        },
+        "structure": {
+          "holds": 88,
+          "holds_certified": 15,
+          "fails": 74,
+          "fails_refuted": 3,
+          "unsound": 0
+        },
+        "estimand": {
+          "holds": 60,
+          "holds_certified": 0,
+          "fails": 52,
+          "fails_refuted": 0,
+          "unsound": 0
+        }
+      },
+      "unsound": 0,
+      "recall_certify": 0.13402061855670103,
+      "recall_refute": 0.10625
+    },
+    "tags": {
+      "holds": 194,
+      "holds_certified": 67,
+      "holds_unknown": 109,
+      "holds_refuted": 18,
+      "fails": 160,
+      "fails_certified": 22,
+      "fails_unknown": 109,
+      "fails_refuted": 29,
+      "malformed": 36,
+      "malformed_detected": 11,
+      "wellformed_flagged_invalid": 0,
+      "per_category": {
+        "support": {
+          "holds": 21,
+          "holds_certified": 8,
+          "fails": 15,
+          "fails_refuted": 8,
+          "unsound": 12
+        },
+        "moments": {
+          "holds": 25,
+          "holds_certified": 17,
+          "fails": 19,
+          "fails_refuted": 11,
+          "unsound": 11
+        },
+        "structure": {
+          "holds": 88,
+          "holds_certified": 30,
+          "fails": 74,
+          "fails_refuted": 6,
+          "unsound": 13
+        },
+        "estimand": {
+          "holds": 60,
+          "holds_certified": 12,
+          "fails": 52,
+          "fails_refuted": 4,
+          "unsound": 4
+        }
+      },
+      "unsound": 40,
+      "recall_certify": 0.34536082474226804,
+      "recall_refute": 0.18125
+    }
+  },
+  "mc_checked": 204,
+  "mc_label_conflicts": [],
+  "cases": [
+    {
+      "id": "ovl-trunc-logistic",
+      "category": "support",
+      "label": "holds",
+      "why": "x in [-2,2] a.s.; sigmoid increasing; sigmoid(2)=0.881<0.95",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "ovl-normal-logistic",
+      "category": "support",
+      "label": "fails",
+      "why": "P(sigmoid(X)<0.05)=P(X<-2.944)>0 for Gaussian X",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 641,
+        "consistent": null
+      }
+    },
+    {
+      "id": "ovl-normal-logistic-01",
+      "category": "support",
+      "label": "holds",
+      "why": "sigmoid maps R into (0,1)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "ovl-scaled-normal-logistic",
+      "category": "support",
+      "label": "fails",
+      "why": "X/2 still has full support on R",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": null
+      }
+    },
+    {
+      "id": "ovl-uniform-logistic-tight",
+      "category": "support",
+      "label": "holds",
+      "why": "sigmoid([-2,2]) = [0.119, 0.881] within [0.1, 0.9]",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "ovl-clip-logistic",
+      "category": "support",
+      "label": "holds",
+      "why": "sigmoid([-3,3]) = [0.0474, 0.9526] within [0.04, 0.96]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "ovl-clip-logistic-loose",
+      "category": "support",
+      "label": "holds",
+      "why": "sigmoid([-3,3]) within [0.02, 0.98]",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-tanh-cauchy",
+      "category": "support",
+      "label": "holds",
+      "why": "tanh maps R into (-1,1)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-bernoulli",
+      "category": "support",
+      "label": "holds",
+      "why": "Bernoulli takes values in {0,1}",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-bernoulli-upper",
+      "category": "support",
+      "label": "fails",
+      "why": "P(B=0)=0.7>0",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 140424,
+        "consistent": null
+      }
+    },
+    {
+      "id": "sup-trunc-exact",
+      "category": "support",
+      "label": "holds",
+      "why": "truncation interval",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-trunc-narrow",
+      "category": "support",
+      "label": "fails",
+      "why": "positive density on (1.9,2]",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 2440,
+        "consistent": null
+      }
+    },
+    {
+      "id": "sup-sum-uniform",
+      "category": "support",
+      "label": "holds",
+      "why": "sum of [0,1] variables",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-sum-uniform-narrow",
+      "category": "support",
+      "label": "fails",
+      "why": "P(A+B>1.5)=1/8",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 24866,
+        "consistent": null
+      }
+    },
+    {
+      "id": "sup-square-uniform",
+      "category": "support",
+      "label": "holds",
+      "why": "a^2 in [0,1] for a in [-1,1]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-product-uniform",
+      "category": "support",
+      "label": "holds",
+      "why": "corner products of [-1,2]x[0,3]",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-product-uniform-narrow",
+      "category": "support",
+      "label": "fails",
+      "why": "P(AB>5)>0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 1971,
+        "consistent": null
+      }
+    },
+    {
+      "id": "sup-sqrtscale",
+      "category": "support",
+      "label": "holds",
+      "why": "sqrt(2)=1.414<1.5",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-exp-uniform",
+      "category": "support",
+      "label": "holds",
+      "why": "e^1=2.718<3",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-exp-uniform-tight",
+      "category": "support",
+      "label": "holds",
+      "why": "[e^-1,e]=[0.368,2.718] within [1/3,2.8]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sup-gamma",
+      "category": "support",
+      "label": "fails",
+      "why": "Gamma has unbounded support",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": null
+      }
+    },
+    {
+      "id": "sup-clip-t",
+      "category": "support",
+      "label": "holds",
+      "why": "clip in [-2,3] plus [0,1]",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "lp-t3-L2",
+      "category": "moments",
+      "label": "holds",
+      "why": "t_nu in L^p iff p<nu",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-t3-L2.9",
+      "category": "moments",
+      "label": "holds",
+      "why": "2.9<3",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-t3-L3",
+      "category": "moments",
+      "label": "fails",
+      "why": "p=nu",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-t3-L4",
+      "category": "moments",
+      "label": "fails",
+      "why": "p>nu",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-t5-scaled-L3",
+      "category": "moments",
+      "label": "fails",
+      "why": "non-zero scaling preserves L^p membership",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-t3-zero-scale",
+      "category": "moments",
+      "label": "holds",
+      "why": "0*X = 0",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-indep-product-t5",
+      "category": "moments",
+      "label": "holds",
+      "why": "E|AB|^4 = E|A|^4 E|B|^4 < inf",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-square-t5-L4",
+      "category": "moments",
+      "label": "fails",
+      "why": "A^2 in L^4 iff A in L^8; 8>5",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-square-t5-L2",
+      "category": "moments",
+      "label": "holds",
+      "why": "A in L^4, 4<5",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-square-t9-L4",
+      "category": "moments",
+      "label": "holds",
+      "why": "A in L^8, 8<9",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-square-t4-L2",
+      "category": "moments",
+      "label": "fails",
+      "why": "A in L^4 needs 4<4",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-cancel-t3",
+      "category": "moments",
+      "label": "holds",
+      "why": "A - A = 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-indep-sum-t3",
+      "category": "moments",
+      "label": "fails",
+      "why": "independent sum keeps the t_3 tail",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-gamma-L10",
+      "category": "moments",
+      "label": "holds",
+      "why": "Gamma has all moments",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-bounded-times-normal",
+      "category": "moments",
+      "label": "holds",
+      "why": "|AZ|<=|Z|",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-lognormal",
+      "category": "moments",
+      "label": "holds",
+      "why": "E e^{2Z} = e^2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-exp-t",
+      "category": "moments",
+      "label": "fails",
+      "why": "E e^T = inf for Student-t",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lp-clip-cauchy",
+      "category": "moments",
+      "label": "holds",
+      "why": "clipped to [-1,1]",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-logistic-cauchy",
+      "category": "moments",
+      "label": "holds",
+      "why": "in (0,1)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-hetero-t5",
+      "category": "moments",
+      "label": "holds",
+      "why": "bounded factor in [e^-1/2,e^1/2] times t_5",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "bd-normal",
+      "category": "moments",
+      "label": "fails",
+      "why": "Gaussian is not essentially bounded",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "bd-t",
+      "category": "moments",
+      "label": "fails",
+      "why": "unbounded support",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "bd-gamma",
+      "category": "moments",
+      "label": "fails",
+      "why": "unbounded support",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "bd-uniform-times-normal",
+      "category": "moments",
+      "label": "fails",
+      "why": "P(|AZ|>c)>0 for all c",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "bd-exp-tanh",
+      "category": "moments",
+      "label": "holds",
+      "why": "in [e^-1, e]",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "bd-exp-normal",
+      "category": "moments",
+      "label": "fails",
+      "why": "lognormal unbounded",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "bd-cancel-normal",
+      "category": "moments",
+      "label": "holds",
+      "why": "Z - Z = 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "bd-clip",
+      "category": "moments",
+      "label": "holds",
+      "why": "clip",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "bd-sum-bounded",
+      "category": "moments",
+      "label": "holds",
+      "why": "sum of bounded",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "iid-exch",
+      "category": "structure",
+      "label": "holds",
+      "why": "i.i.d. rows",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "iid-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "singleton clusters, 100>=40",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "iid-too-few",
+      "category": "structure",
+      "label": "fails",
+      "why": "only 30 clusters",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "coin-exch",
+      "category": "structure",
+      "label": "holds",
+      "why": "all rows equal",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "coin-indep",
+      "category": "structure",
+      "label": "fails",
+      "why": "P(X11=1,X21=1)=1/2 != 1/4",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "coin-normal-indep",
+      "category": "structure",
+      "label": "fails",
+      "why": "non-degenerate broadcast",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "coin-degenerate-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "constant random variables are independent",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "coin-single-cluster",
+      "category": "structure",
+      "label": "holds",
+      "why": "one cluster: mutual independence is vacuous",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "clustered-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "disjoint coordinates per cluster",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "clustered-exch",
+      "category": "structure",
+      "label": "fails",
+      "why": "within-cluster rows correlated (ICC 1/2), across clusters not",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "clustered-m1-exch",
+      "category": "structure",
+      "label": "holds",
+      "why": "clusters of size one: i.i.d. rows",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "clustered-const-exch",
+      "category": "structure",
+      "label": "holds",
+      "why": "no cluster component: i.i.d. rows",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "clustered-conj",
+      "category": "structure",
+      "label": "fails",
+      "why": "second conjunct fails",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "iid-conj",
+      "category": "structure",
+      "label": "holds",
+      "why": "both conjuncts",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "cl-lin-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "cluster draws per cluster",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "cl-lin-too-few",
+      "category": "structure",
+      "label": "fails",
+      "why": "30 clusters",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "ols-linclust",
+      "category": "estimand",
+      "label": "holds",
+      "why": "errors independent of x, zero mean",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 1.498705453306549,
+        "z": -0.13452104042238935,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "ols-linclust-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "slope is 3/2",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 1.5193763150765085,
+        "z": 48.42100439178966,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "ols-linclust-endog",
+      "category": "estimand",
+      "label": "fails",
+      "why": "u = x: slope 5/2",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 2.5008279446390103,
+        "z": 316.2958971804151,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "ols-linclust-mean-u",
+      "category": "estimand",
+      "label": "holds",
+      "why": "a non-zero error mean only shifts the intercept",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 1.4937145533660579,
+        "z": -0.6585973394321961,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "ols-linclust-within",
+      "category": "estimand",
+      "label": "holds",
+      "why": "row-level x, errors still independent of x",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 1.4983214214449732,
+        "z": -0.4078091820610246,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "ols-linclust-const-x",
+      "category": "estimand",
+      "label": "fails",
+      "why": "Var(x)=0: slope undefined",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 0,
+        "note": "Var(x)=0: slope undefined"
+      }
+    },
+    {
+      "id": "ols-fam-a",
+      "category": "estimand",
+      "label": "holds",
+      "why": "random slope and multiplicative heteroskedasticity are mean-zero given x; t_5 noise in L^4",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "ols-fam-a-gamma",
+      "category": "estimand",
+      "label": "holds",
+      "why": "centred Gamma noise",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "ols-fam-a-homosk",
+      "category": "estimand",
+      "label": "holds",
+      "why": "Gaussian homoskedastic noise",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "ols-fam-a-endog",
+      "category": "estimand",
+      "label": "fails",
+      "why": "u contains w, part of x: slope 3/2 + sqrt(1/2)",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 2.220867435257399,
+        "z": 82.57228817944109,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "ols-fam-a-symmetric",
+      "category": "estimand",
+      "label": "holds",
+      "why": "Cov(x, a^2) = sqrt(1/2) E a^3 = 0 by symmetry, although a is shared with x",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 1.4821365738805976,
+        "z": -0.877834494951543,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "ols-fam-a-cubic",
+      "category": "estimand",
+      "label": "fails",
+      "why": "Cov(x, w^3) = sqrt(1/2) E w^4 = 3 sqrt(1/2) != 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 3.659459377612569,
+        "z": 93.57807493688291,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "ols-fam-a-indep-square",
+      "category": "estimand",
+      "label": "holds",
+      "why": "z^2 independent of x: covariance 0 (mean only shifts intercept)",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 1.4891782848931143,
+        "z": -1.3155010153582283,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "lp-fam-a-t3",
+      "category": "estimand",
+      "label": "fails",
+      "why": "u contains a t_3 term: not in L^4",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-fam-a-t3-het",
+      "category": "estimand",
+      "label": "fails",
+      "why": "bounded multiplier times t_3: not in L^4",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "lp-fam-a-t5",
+      "category": "estimand",
+      "label": "holds",
+      "why": "all terms in L^4",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "bad-sigma",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "sigma<0",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "bad-id-clash",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "one id, two laws",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "bad-masked",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "ill-formed subtree under scale 0",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "bad-clip",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "a>b",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "bad-sizes",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "no clusters",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "sym-laplace",
+      "category": "structure",
+      "label": "holds",
+      "why": "G1 - G2 with i.i.d. summands: swapping the draws maps X to -X; sqrt(1/2) scaling is odd",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.9264415542415005,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-laplace-shifted",
+      "category": "structure",
+      "label": "fails",
+      "why": "a law is symmetric about at most one centre; this one is symmetric about 0",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-gamma-diff",
+      "category": "structure",
+      "label": "fails",
+      "why": "third cumulant of G(1) - G(2) is 2*1 - 2*2 = -2 != 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-student-t",
+      "category": "structure",
+      "label": "holds",
+      "why": "t density is even",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.7862984275919007,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-student-t-shifted",
+      "category": "structure",
+      "label": "fails",
+      "why": "symmetric about 0 only",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-normal-right",
+      "category": "structure",
+      "label": "holds",
+      "why": "N(1,1) - 1 =_d 1 - N(1,1)",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.7897805451845845,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-normal-wrong",
+      "category": "structure",
+      "label": "fails",
+      "why": "mean is 1; a symmetric law has centre = mean",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-uniform",
+      "category": "structure",
+      "label": "holds",
+      "why": "U[0,4] about its midpoint",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.2579299363628136,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-gamma",
+      "category": "structure",
+      "label": "fails",
+      "why": "Gamma(2) has skewness 2/sqrt(2) != 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-bernoulli-half",
+      "category": "structure",
+      "label": "holds",
+      "why": "X and 1 - X have the same law",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 1.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-bernoulli-third",
+      "category": "structure",
+      "label": "fails",
+      "why": "P(X=1)=1/3 but P(1-X=1)=2/3",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-trunc-window",
+      "category": "structure",
+      "label": "holds",
+      "why": "even density on the symmetric window",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.3689827526568189,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-trunc-asym",
+      "category": "structure",
+      "label": "fails",
+      "why": "P(X > 2) > 0 while X >= -1 a.s., so X is not symmetric about 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-scale",
+      "category": "structure",
+      "label": "holds",
+      "why": "2 N(1,1) = N(2,4)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.1448451419158181,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-indep-sum",
+      "category": "structure",
+      "label": "holds",
+      "why": "independent sum of laws symmetric about 1 and 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.597443011932839,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-dependent-sum",
+      "category": "structure",
+      "label": "holds",
+      "why": "2Z with Z standard normal; same id so outside the independent-sum rule",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.2376812282234122,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-product-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "sign flip of the first factor maps ab to -ab",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.8035372753124179,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-tanh-t",
+      "category": "structure",
+      "label": "holds",
+      "why": "tanh is odd",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.05778039506619492,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-logistic-normal",
+      "category": "structure",
+      "label": "holds",
+      "why": "sigmoid(-x) = 1 - sigmoid(x)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.25561930723908455,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-clip-window",
+      "category": "structure",
+      "label": "holds",
+      "why": "odd clip about 0",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.3261690761568107,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-clip-asym",
+      "category": "structure",
+      "label": "fails",
+      "why": "P(clip = 2) = P(Z >= 2) > 0 while clip >= -1",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-exp-normal",
+      "category": "structure",
+      "label": "fails",
+      "why": "lognormal is right-skewed",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "sym-iid-t",
+      "category": "structure",
+      "label": "holds",
+      "why": "primary expression is the t draw",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.7027206585803222,
+        "consistent": true
+      }
+    },
+    {
+      "id": "pv-independent",
+      "category": "structure",
+      "label": "holds",
+      "why": "p = 1 - Phi(z), z ~ N(0,1) null: probability integral transform",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 20000,
+        "nulls": 6,
+        "min_ks_p": 0.12181307420393017,
+        "consistent": true
+      }
+    },
+    {
+      "id": "pv-prds",
+      "category": "structure",
+      "label": "holds",
+      "why": "each marginal z_i ~ N(mu_i,1) (one-factor form), so null p_i ~ U[0,1] despite dependence",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 20000,
+        "nulls": 4,
+        "min_ks_p": 0.1919340044289306,
+        "consistent": true
+      }
+    },
+    {
+      "id": "pv-negative-rho",
+      "category": "structure",
+      "label": "holds",
+      "why": "1 + 2 rho = 1/2 >= 0 so the block is PSD; marginals are N(mu_i,1) (eigen form)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 20000,
+        "nulls": 4,
+        "min_ks_p": 0.23705004816363928,
+        "consistent": true
+      }
+    },
+    {
+      "id": "pv-negative-boundary",
+      "category": "structure",
+      "label": "holds",
+      "why": "1 + 2 rho = 0: singular but PSD; marginals still N(0,1)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 20000,
+        "nulls": 3,
+        "min_ks_p": 0.3800635114834965,
+        "consistent": true
+      }
+    },
+    {
+      "id": "pv-no-nulls",
+      "category": "structure",
+      "label": "holds",
+      "why": "no mu_i = 0: the statement about null coordinates is vacuous",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 20000,
+        "nulls": 0,
+        "min_ks_p": 1.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "pv-not-pvalues",
+      "category": "structure",
+      "label": "fails",
+      "why": "only gaussian_pvalues DGPs have null p-values",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-pv-psd",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "1 + 2 rho = -1/5 < 0: negative eigenvalue, not a covariance",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "bad-pv-rho",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "rho = 1",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "bad-pv-length",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "len(mu) != m",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "bad-pv-blocks",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "blocks do not sum to m",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "prds-independent",
+      "category": "structure",
+      "label": "holds",
+      "why": "rho = 0: independent p-values; P(p in D | p_i = t) does not depend on t",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 6,
+        "max_drop_z": 2.987413599496772,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-one-factor",
+      "category": "structure",
+      "label": "holds",
+      "why": "one-factor form: z_j = mu_j + rho z_i + (independent of z_i) with rho >= 0, so the p-values of an increasing set rise with p_i",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 4,
+        "max_drop_z": 1.8469531266502939,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-strong-block",
+      "category": "structure",
+      "label": "holds",
+      "why": "single block with rho = 9/10 >= 0: every z_j is a nondecreasing function of z_i plus independent noise",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 3,
+        "max_drop_z": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-no-nulls",
+      "category": "structure",
+      "label": "holds",
+      "why": "no mu_i = 0: the statement about null coordinates is vacuous",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 0,
+        "max_drop_z": null,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-negative-singletons",
+      "category": "structure",
+      "label": "holds",
+      "why": "rho < 0 but every block has size 1: the eigen form reduces to z_j = mu_j + e_j, i.e. independent p-values (outside the rho >= 0 rule)",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 3,
+        "max_drop_z": 3.083846213563509,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-negative-no-nulls",
+      "category": "structure",
+      "label": "holds",
+      "why": "rho < 0 but no mu_i = 0: the statement about null coordinates is vacuous",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 0,
+        "max_drop_z": null,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-negative-isolated-null",
+      "category": "structure",
+      "label": "holds",
+      "why": "rho < 0 but the only null is alone in its block: p_0 is independent of every other p-value, so P(p in D | p_0 = t) is constant in t (outside the rules)",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 1,
+        "max_drop_z": 2.998259456664552,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-negative-pair",
+      "category": "structure",
+      "label": "fails",
+      "why": "corr(z_1, z_2) = -1/2: P(p_2 >= 1/2 | p_1 = t) = Phi(-rho x / sqrt(1 - rho^2)) with x = z_1 = Phi^{-1}(1 - t) is strictly decreasing in t for the increasing set {p_2 >= 1/2}",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 2,
+        "max_drop_z": 176.9748885870723,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-negative-blocks",
+      "category": "structure",
+      "label": "fails",
+      "why": "null 0 shares a block with null 1 at corr -1/4: {p_1 >= 1/2} is increasing and P(p_1 >= 1/2 | p_0 = t) is strictly decreasing in t",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 4,
+        "max_drop_z": 74.63288684149894,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-negative-alternative",
+      "category": "structure",
+      "label": "fails",
+      "why": "PRDS is dependence of every p_j on a null p_i: alternative j in the null's block with corr -1/2 gives P(p_j >= 1/2 | p_0 = t) strictly decreasing in t",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "reps": 400000,
+        "nulls": 1,
+        "max_drop_z": 173.94520968817233,
+        "consistent": true
+      }
+    },
+    {
+      "id": "prds-not-pvalues",
+      "category": "structure",
+      "label": "fails",
+      "why": "only gaussian_pvalues DGPs have a p-value vector",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-prds-psd",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "1 + 2 rho = -1/5 < 0: negative eigenvalue, not a covariance",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "t1-bandit-pv-exact",
+      "category": "estimand",
+      "label": "holds",
+      "why": "overlap 1/4 and E[pi/mu m] = sum_c q_c sum_a mu pi/mu m = sum_c q_c sum_a pi m = 9/4",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "mean_ipw": 2.2507825,
+        "z": 1.1417242587543583,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-bandit-pv-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the IPW expectation is 9/4, not 2",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "mean_ipw": 2.2504375,
+        "z": 365.5739212803434,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-bandit-pv-zero-prop",
+      "category": "estimand",
+      "label": "fails",
+      "why": "supported context 0 has mu(1|0)=0 < eta for every eta>0, so overlap fails; also E[ipw] = 3/2 != 5/2 = true value",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "mean_ipw": 1.499555,
+        "z": -1265.4728688380653,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-bandit-pv-unsupported-ctx",
+      "category": "estimand",
+      "label": "holds",
+      "why": "context 1 has q=0 so its zero propensity is irrelevant; overlap 1/2 on context 0; value 5/2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "mean_ipw": 2.49952,
+        "z": -0.607156831583194,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-bandit-pv-unsupported-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "value is 5/2 (context 1 carries no mass)",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "mean_ipw": 2.50004,
+        "z": -1264.858890595765,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-overlap-tight",
+      "category": "support",
+      "label": "holds",
+      "why": "min mu = 1/4 >= 1/4",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "min_propensity": 0.25,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-overlap-fails",
+      "category": "support",
+      "label": "fails",
+      "why": "mu(0|1) = 1/4 < 1/3 on a supported context",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "min_propensity": 0.25,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-overlap-zero-eta",
+      "category": "support",
+      "label": "fails",
+      "why": "overlap needs eta > 0",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "min_propensity": 0.25,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-overlap-zero-prop",
+      "category": "support",
+      "label": "fails",
+      "why": "mu(1|0) = 0 on a supported context",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "min_propensity": 0.25,
+        "note": "zero propensity is unobservable",
+        "consistent": null
+      }
+    },
+    {
+      "id": "t1-overlap-unsupported-ctx",
+      "category": "support",
+      "label": "holds",
+      "why": "only supported contexts constrain overlap; context 0 has mu = 1/2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "min_propensity": 0.5,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-overlap-unsupported-too-big",
+      "category": "support",
+      "label": "fails",
+      "why": "mu(0|0) = 1/2 < 3/4",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "min_propensity": 0.5,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-cat-support",
+      "category": "support",
+      "label": "holds",
+      "why": "values in {0,1,2}",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-cat-support-top",
+      "category": "support",
+      "label": "fails",
+      "why": "P(K=2) = 1/4 > 0",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 49955,
+        "consistent": null
+      }
+    },
+    {
+      "id": "t1-cat-support-bottom",
+      "category": "support",
+      "label": "fails",
+      "why": "P(K=0) = 1/4 > 0",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 50078,
+        "consistent": null
+      }
+    },
+    {
+      "id": "t1-cat-zero-atom-top",
+      "category": "support",
+      "label": "holds",
+      "why": "atom 2 has probability 0: K in {0,1} a.s. (the checker's support interval is [0,K-1], so UNKNOWN is expected)",
+      "dgptype": "UNKNOWN",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-cat-zero-atom-refute",
+      "category": "support",
+      "label": "fails",
+      "why": "P(K=0) = 1/2 > 0",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED",
+      "mc": {
+        "draws": 200000,
+        "outside": 100253,
+        "consistent": null
+      }
+    },
+    {
+      "id": "t1-cat-sum-support",
+      "category": "support",
+      "label": "holds",
+      "why": "sum of two {0,1} variables",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-cat-bounded",
+      "category": "moments",
+      "label": "holds",
+      "why": "finitely many values",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "t1-cat-lp",
+      "category": "moments",
+      "label": "holds",
+      "why": "bounded, hence in every L^p",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "t1-cat-mean",
+      "category": "estimand",
+      "label": "holds",
+      "why": "E K = 0*1/4 + 1*1/2 + 2*1/4 = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 20000,
+        "mean": 0.9995,
+        "z": -0.09978818923826135,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-cat-mean-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "E K = 1",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 20000,
+        "mean": 1.0081,
+        "z": -98.22693749198092,
+        "consistent": true
+      }
+    },
+    {
+      "id": "t1-cat-exch",
+      "category": "structure",
+      "label": "holds",
+      "why": "i.i.d. rows",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "t1-bad-cat-sum",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "probabilities sum to 3/4",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "t1-bad-cat-negative",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "negative probability",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "t1-bad-cat-empty",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "no categories",
+      "dgptype": "INVALID_INPUT",
+      "local": "INVALID_INPUT",
+      "tags": "INVALID_INPUT"
+    },
+    {
+      "id": "t1-bad-bandit-row",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "logging row 0 sums to 3/4",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "t1-bad-bandit-shape",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "reward table has one row for two contexts",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "vec-exch",
+      "category": "structure",
+      "label": "holds",
+      "why": "rows are i.i.d. copies of the same vector",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "vec-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "100 independent singleton rows >= 40, components may be correlated inside a row",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "vec-indep-few",
+      "category": "structure",
+      "label": "fails",
+      "why": "only 30 rows [incomplete: checker does not refute small n for vector rows]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "vec-comp-support",
+      "category": "support",
+      "label": "holds",
+      "why": "component 1 is Uniform(-1,1)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "vec-comp-support-bad",
+      "category": "support",
+      "label": "fails",
+      "why": "component 0 is N(0,1): P(|Z|>5)>0",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "outside": 0,
+        "consistent": null
+      }
+    },
+    {
+      "id": "vec-comp-bounded",
+      "category": "moments",
+      "label": "fails",
+      "why": "component 0 is Gaussian, unbounded",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "vec-comp-lp",
+      "category": "moments",
+      "label": "holds",
+      "why": "t_3 has finite moments of order < 3",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "gauss-affine",
+      "category": "structure",
+      "label": "holds",
+      "why": "a + 2b with independent normals is N(2, 5)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.6710242362328883,
+        "consistent": true
+      }
+    },
+    {
+      "id": "gauss-const",
+      "category": "structure",
+      "label": "holds",
+      "why": "degenerate Gaussian N(3, 0) (the semantics admits variance 0)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 1.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "gauss-iid",
+      "category": "structure",
+      "label": "holds",
+      "why": "row law N(1, 4)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.9161190754097631,
+        "consistent": true
+      }
+    },
+    {
+      "id": "gauss-clip",
+      "category": "structure",
+      "label": "fails",
+      "why": "clip(Z,-1,1) is bounded and non-degenerate, but a non-degenerate Gaussian is unbounded [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "gauss-uniform",
+      "category": "structure",
+      "label": "fails",
+      "why": "Uniform(0,1) is bounded and non-degenerate",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "gauss-sum-uniform",
+      "category": "structure",
+      "label": "fails",
+      "why": "triangular law on [-2,2]: bounded and non-degenerate",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 3.9586946688972527e-50,
+        "consistent": true
+      }
+    },
+    {
+      "id": "gauss-bernoulli",
+      "category": "structure",
+      "label": "fails",
+      "why": "two-point law: bounded and non-degenerate",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "gauss-product",
+      "category": "structure",
+      "label": "fails",
+      "why": "ab has fourth moment 9 > 3 Var^2 = 3 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "gauss-lognormal",
+      "category": "structure",
+      "label": "fails",
+      "why": "e^Z > 0 a.s. but unbounded, so not Gaussian [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "jgauss-corr-pair",
+      "category": "structure",
+      "label": "holds",
+      "why": "(x, x/2 + sqrt(3)/2 w) is a linear image of an independent normal pair",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "directions": 6,
+        "min_ks_p": 0.2308536251010368,
+        "consistent": true
+      }
+    },
+    {
+      "id": "jgauss-degenerate-pair",
+      "category": "structure",
+      "label": "holds",
+      "why": "rank-one linear image of one normal: every combination is Gaussian (possibly constant)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "directions": 6,
+        "min_ks_p": 0.9853626476590331,
+        "consistent": true
+      }
+    },
+    {
+      "id": "jgauss-with-uniform",
+      "category": "structure",
+      "label": "fails",
+      "why": "the combination (0, 1) is Uniform(-1,1), which is not Gaussian",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "directions": 6,
+        "min_ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "jgauss-with-clip",
+      "category": "structure",
+      "label": "fails",
+      "why": "component 1 is bounded and non-degenerate, so not Gaussian [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "directions": 6,
+        "min_ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "jgauss-with-triangular",
+      "category": "structure",
+      "label": "fails",
+      "why": "component 1 is a scaled triangular law: bounded and non-degenerate",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "directions": 6,
+        "min_ks_p": 5.799005961543143e-48,
+        "consistent": true
+      }
+    },
+    {
+      "id": "jgauss-product",
+      "category": "structure",
+      "label": "fails",
+      "why": "x y has kurtosis 9, not Gaussian [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "directions": 6,
+        "min_ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "jgauss-comp-gaussian",
+      "category": "structure",
+      "label": "holds",
+      "why": "marginal of a jointly Gaussian vector is N(0, 1/4 + 3/4)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.8082999123654839,
+        "consistent": true
+      }
+    },
+    {
+      "id": "jgauss-comp-uniform",
+      "category": "structure",
+      "label": "fails",
+      "why": "component 1 is Uniform(-1,1)",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqlaw-renamed",
+      "category": "structure",
+      "label": "holds",
+      "why": "N(0,1) arms with different draw IDs have the same law",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "ks_p": 0.7017029186474815,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqlaw-renamed-sum",
+      "category": "structure",
+      "label": "holds",
+      "why": "renaming a->b, c->d maps one expression onto the other",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "ks_p": 0.44455771863395543,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqlaw-mean-shift",
+      "category": "structure",
+      "label": "fails",
+      "why": "means 0 and 1 differ",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqlaw-welch",
+      "category": "structure",
+      "label": "fails",
+      "why": "variances 1 and 4 differ (Welch setting)",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqlaw-sum-vs-scaled",
+      "category": "structure",
+      "label": "holds",
+      "why": "a + b ~ N(0, 2) ~ sqrt(2) c [incomplete: no renaming relates them]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "ks_p": 0.11978337929283744,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqlaw-uniform-normal",
+      "category": "structure",
+      "label": "fails",
+      "why": "Uniform(-3,3) is bounded, N(0,1) is not [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqscale-mean-shift",
+      "category": "structure",
+      "label": "holds",
+      "why": "both arms have variance 4",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "z": 0.6303229757239814,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqscale-sum",
+      "category": "structure",
+      "label": "holds",
+      "why": "Var(a + b) = 2 = Var(sqrt(2) c)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "z": -1.077744253916574,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqscale-welch",
+      "category": "structure",
+      "label": "fails",
+      "why": "variances 1 and 4",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "z": -229.89848221807375,
+        "consistent": true
+      }
+    },
+    {
+      "id": "eqscale-uniform",
+      "category": "structure",
+      "label": "holds",
+      "why": "Var Uniform(-3,3) = 3 = Var(sqrt(3) c) [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "z": -0.8463942608104792,
+        "consistent": true
+      }
+    },
+    {
+      "id": "twosample-exch-renamed",
+      "category": "structure",
+      "label": "holds",
+      "why": "arms have equal law and all 110 observations are independent",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "ks_p": 0.011199518475728965,
+        "consistent": true
+      }
+    },
+    {
+      "id": "twosample-exch-shift",
+      "category": "structure",
+      "label": "fails",
+      "why": "swapping an arm-1 and an arm-2 row changes the law [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 400000,
+        "ks_p": 0.0,
+        "consistent": true
+      }
+    },
+    {
+      "id": "twosample-indep-general",
+      "category": "structure",
+      "label": "holds",
+      "why": "110 independent rows >= 100; the arms need not share a law",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "twosample-indep-few",
+      "category": "structure",
+      "label": "fails",
+      "why": "only 110 rows [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-vec-empty",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "a vector row needs a component",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-vec-clash",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "id x declared with two laws in one row",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-ols-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u = e is independent zero-mean N(0,1) noise, so E[x~ u] = 0 and b = (1, 2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9967974872527678,
+        "se": 0.002234801144116746,
+        "z": -1.4330191102966683,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-intercept",
+      "category": "estimand",
+      "label": "holds",
+      "why": "b_0 = beta0 + E u = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 0.997997396510132,
+        "se": 0.0022362204631229976,
+        "z": -0.8955304375809563,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-slope-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the unique OLS slope is 2, not 3",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9997674154349738,
+        "se": 0.002242847717600442,
+        "z": -445.9654468361081,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-intercept-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the unique OLS intercept is 1, not 0",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 0.9984031692723341,
+        "se": 0.002235790604025579,
+        "z": 446.55486407121134,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-intercept-noise-mean",
+      "category": "estimand",
+      "label": "holds",
+      "why": "E u = 3 and u independent of x, so the intercept is beta0 + E u = 4 and the slope stays 2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 4.001732277885531,
+        "se": 0.002236476434908135,
+        "z": 0.7745567350913097,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-intercept-noise-mean-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the intercept absorbs E u = 3: it is 4, not beta0 = 1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 4.000537987450883,
+        "se": 0.0022379381456641,
+        "z": 1340.760017547529,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-intercept-gamma-mean",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u = Gamma(2) - 1 has mean 2 - 1 = 1 and is independent of x: intercept = 0 + 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.0001602798254474,
+        "se": 0.0031608420335285177,
+        "z": 0.05070795178856,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-intercept-gamma-mean-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "u has mean 1, so the intercept is 1, not 0",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.0017275131160637,
+        "se": 0.0031603853655419946,
+        "z": 316.96372348701567,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-slope-gamma-asym",
+      "category": "estimand",
+      "label": "holds",
+      "why": "skewed zero-mean L^2 noise independent of x: OLS does not need symmetry",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0050082473176563,
+        "se": 0.0031838981322518637,
+        "z": 1.5729923225006233,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-het-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u = (1+tanh x) eps: E[u|x] = 0, so E[x~ u] = 0 and the slope is 2 despite heteroskedasticity",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.994213612147934,
+        "se": 0.0029649309313470795,
+        "z": -1.9516096617593433,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-het-intercept",
+      "category": "estimand",
+      "label": "holds",
+      "why": "E u = E[h(x)] E[eps] = 0, so the intercept is beta0 = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.0030281326909503,
+        "se": 0.0026491728744822236,
+        "z": 1.1430483529853075,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-het-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the slope is 2, not 3/2",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.002666606754191,
+        "se": 0.0029483262644699137,
+        "z": 170.49219172646977,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-het-quadratic-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u = (1+x^2) eps is in L^2 (E(1+x^2)^2 = 6) and E[u|x] = 0",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0006897717176066,
+        "se": 0.010442918331068243,
+        "z": 0.06605162424324804,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-two-corr-1",
+      "category": "estimand",
+      "label": "holds",
+      "why": "x1, x2 correlated but (1, z1, z1/2+z2) affinely independent and u independent: b = (0, 1, -2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 0.9975591966266908,
+        "se": 0.0024936601616291913,
+        "z": -0.9788035317990363,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-two-corr-2",
+      "category": "estimand",
+      "label": "holds",
+      "why": "b_2 = beta_2 = -2 (the normal equations have the unique solution beta)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": -1.996361940086678,
+        "se": 0.002241359520602525,
+        "z": 1.623148754084709,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-two-corr-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_2 = -2, not 2",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": -2.0051485303702163,
+        "se": 0.0022362277942865505,
+        "z": -1791.028865933591,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-uniform-regs",
+      "category": "estimand",
+      "label": "holds",
+      "why": "independent bounded regressors, independent noise: b_2 = -1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": -0.9970770497191394,
+        "se": 0.0038627313942077293,
+        "z": 0.7567055491468269,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-three-regs",
+      "category": "estimand",
+      "label": "holds",
+      "why": "rows (1,0,0),(1,1,0) on (z1,z2) plus an independent uniform: affinely independent, b = beta",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 0.9933101747338936,
+        "se": 0.0038651379771068102,
+        "z": -1.7308115016152577,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-ident-regs",
+      "category": "estimand",
+      "label": "fails",
+      "why": "x1 = x2: the normal equations are singular (only b_1 + b_2 = 2 is pinned), no unique solution",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "rank_deficient": true,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-double-regs",
+      "category": "estimand",
+      "label": "fails",
+      "why": "x2 = 2 x1: singular design, no unique solution [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "rank_deficient": true,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-const-regressor",
+      "category": "estimand",
+      "label": "fails",
+      "why": "x2 = 3 is collinear with the intercept column: no unique solution",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "rank_deficient": true,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-shifted-regs",
+      "category": "estimand",
+      "label": "fails",
+      "why": "x2 = x1 + 1 is an affine function of (1, x1): no unique solution [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "rank_deficient": true,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-exp-const-regressor",
+      "category": "estimand",
+      "label": "fails",
+      "why": "x = exp(1) is the constant e: collinear with the intercept, no unique solution [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "rank_deficient": true,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-j-gt-K",
+      "category": "estimand",
+      "label": "fails",
+      "why": "there is no coefficient 2 when K = 1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-ols-j-gt-K2",
+      "category": "estimand",
+      "label": "fails",
+      "why": "there is no coefficient 3 when K = 2",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-ols-err-correlated-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "u = x + e: y = 1 + 2x + e, so the OLS slope is 2, not beta = 1 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0011704507504073,
+        "se": 0.0022429921418939645,
+        "z": 446.35486324309056,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-err-correlated-true",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u = x + e: y = 1 + 2x + e, so the OLS slope is 2 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.998944941032157,
+        "se": 0.0022395316530854554,
+        "z": -0.4711069684545434,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-quadratic-regs",
+      "category": "estimand",
+      "label": "holds",
+      "why": "1, x, x^2 are affinely independent (x^2 is not affine in x), u independent: b = beta [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.000251437739344,
+        "se": 0.0015868760963777023,
+        "z": 0.1584482493105994,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-uncorrelated-dependent-error",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u = x^2 - 1 has E u = 0 and E[x u] = E x^3 - E x = 0 by symmetry: b = (1, 2) [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9978429626966971,
+        "se": 0.0070863219144269955,
+        "z": -0.3043944840991993,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-ols-heavy-error",
+      "category": "moments",
+      "label": "fails",
+      "why": "Cauchy noise: y is not in L^2, so the OLS estimand does not exist [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-ols-heavy-regressor",
+      "category": "moments",
+      "label": "fails",
+      "why": "t_2 regressor has infinite variance, so x is not in L^2 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-med-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u symmetric about 0 and independent of x: sign(y - x~'b) has mean zero given x at b = (1, 2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9966468661019512,
+        "se": 0.002730611581838325,
+        "z": -1.227979079980092,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-intercept",
+      "category": "estimand",
+      "label": "holds",
+      "why": "b_0 = beta0 + 0 = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 0.9992361409496496,
+        "se": 0.00278601839819739,
+        "z": -0.2741758815536181,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-intercept-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_0 = 1, not 2",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.0016486790317443,
+        "se": 0.0028336689323464736,
+        "z": -352.31755889759216,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-slope-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_1 = 2, not 3",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9997111329961639,
+        "se": 0.0029142829218916735,
+        "z": -343.2367048133214,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-laplace",
+      "category": "estimand",
+      "label": "holds",
+      "why": "Laplace noise (Exp - Exp') is symmetric about 0 with density 1/2 at 0: b = (1, 2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0008036082619993,
+        "se": 0.0023257236921577435,
+        "z": 0.3455304104735487,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-cauchy",
+      "category": "estimand",
+      "label": "holds",
+      "why": "Cauchy noise is symmetric about 0 with positive density; the median estimand needs no moment of u",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0011844285059976,
+        "se": 0.003513423952555332,
+        "z": 0.3371151679933777,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-cauchy-intercept",
+      "category": "estimand",
+      "label": "holds",
+      "why": "centre 0: b_0 = beta0 = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.0068949010222488,
+        "se": 0.0035314318982323117,
+        "z": 1.9524377705542244,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-shifted-centre",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u ~ N(3, 1) is symmetric about c = 3, so b_0 = beta0 + c = 4",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 3.9961275779069654,
+        "se": 0.0027960527619115775,
+        "z": -1.3849603075398202,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-shifted-centre-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the intercept absorbs the centre 3: it is 4, not 1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 3.9986444540726325,
+        "se": 0.002828362220415252,
+        "z": 1060.205242605871,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-uniform-centre",
+      "category": "estimand",
+      "label": "holds",
+      "why": "Uniform(0,2) is symmetric about c = 1 with positive density there: b_0 = 1 + 1 = 2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0033346348475365,
+        "se": 0.0022207508463826155,
+        "z": 1.5015799061692492,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-two-corr",
+      "category": "estimand",
+      "label": "holds",
+      "why": "correlated normal regressors (affinely independent), t_3 noise symmetric about 0: b = beta",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": -2.005335823967689,
+        "se": 0.0030010552914252397,
+        "z": -1.7779825593132554,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-two-corr-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_1 = 1, not 2",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 0.9955526912839029,
+        "se": 0.0034213228480957634,
+        "z": -293.5844856837031,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-heavy-regressor",
+      "category": "estimand",
+      "label": "holds",
+      "why": "t_{3/2} regressor is in L^1 (not L^2), which is all the median estimand needs; noise independent symmetric",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-med-nonl1-regressor",
+      "category": "moments",
+      "label": "fails",
+      "why": "Cauchy regressor is not in L^1, so E[x~ sign(.)] is not defined [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-med-het",
+      "category": "estimand",
+      "label": "holds",
+      "why": "med(y|x) = 1 + 2x since h(x) eps is symmetric about 0 given x [incomplete: u shares draws with x]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0004127711081723,
+        "se": 0.0015069162155962948,
+        "z": 0.2739177559443457,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-het-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "med(y|x) = 1 + 2x, so the slope is 2 [incomplete: u shares draws with x]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0019739308680706,
+        "se": 0.0014723163731309725,
+        "z": -677.8611495093033,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-asym-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u independent of x: med(y|x) = 1 + med(u) + 2x, so the slope is 2 even for skewed u [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9982552984777955,
+        "se": 0.0035766581158549163,
+        "z": -0.48780215097172824,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-asym-intercept-mean",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_0 = 1 + med Gamma(2) = 1 + 1.678 (root of 1 - e^-m (1+m) = 1/2), not 1 + mean = 3 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.682483403910804,
+        "se": 0.0035761860767265564,
+        "z": -88.78637444386935,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-asym-intercept-beta0",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_0 = 1 + med Gamma(2) > 1 since Gamma(2) > 0 a.s. [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.6773683498618426,
+        "se": 0.0035328878226058118,
+        "z": 474.78675635521245,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-err-correlated-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "u = x + e: med(y|x) = 1 + 2x, so the slope is 2 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.997585244910303,
+        "se": 0.0027818701637630284,
+        "z": 358.60237400902713,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-err-correlated-true",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u = x + e: med(y|x) = 1 + 2x, so the slope is 2 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.00078592366922,
+        "se": 0.0027152280595709017,
+        "z": 0.28945033418077415,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-ident-regs",
+      "category": "estimand",
+      "label": "fails",
+      "why": "x1 = x2: the sign-score equations only pin b_1 + b_2, no unique solution",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "rank_deficient": true,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-const-regressor",
+      "category": "estimand",
+      "label": "fails",
+      "why": "x2 = 3 is collinear with the intercept: no unique solution",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "rank_deficient": true,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-med-j-gt-K",
+      "category": "estimand",
+      "label": "fails",
+      "why": "there is no coefficient 2 when K = 1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-hub-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "psi_1(u) has mean 0 given x for symmetric u, so b = (1, 2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.001982083299384,
+        "se": 0.002359313725630757,
+        "z": 0.8401101039897957,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-intercept",
+      "category": "estimand",
+      "label": "holds",
+      "why": "b_0 = beta0 + 0 = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 0.9982700120229484,
+        "se": 0.0023407608782658245,
+        "z": -0.7390707838270405,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-slope-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_1 = 2, not 1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0003019138621134,
+        "se": 0.0023708792609524057,
+        "z": 421.91179042170296,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-laplace",
+      "category": "estimand",
+      "label": "holds",
+      "why": "Laplace noise is symmetric about 0 with positive mass near 0 (k = 3/2): b = (1, 2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.0009905982074034,
+        "se": 0.002700251358085051,
+        "z": 0.36685407246899554,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-cauchy",
+      "category": "estimand",
+      "label": "holds",
+      "why": "psi_k is bounded, so no moment of the symmetric Cauchy noise is needed",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9943254202437835,
+        "se": 0.003567489162758489,
+        "z": -1.5906368589579098,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-shifted-centre",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u symmetric about 3: psi_1(u - 3) has mean 0, so b_0 = 1 + 3 = 4",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 3.9987186749809074,
+        "se": 0.0023432358732606877,
+        "z": -0.5468186253523045,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-shifted-centre-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_0 = 4, not 3",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 4.000388080956883,
+        "se": 0.002348617904216193,
+        "z": 425.9475665075216,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-uniform",
+      "category": "estimand",
+      "label": "holds",
+      "why": "Uniform(-1,1) symmetric about 0; with k = 1/2, E psi(u) = 0 only at the centre: b_0 = 0",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": -0.0007818604613920518,
+        "se": 0.0018289908013265856,
+        "z": -0.42748189921182794,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-two-corr",
+      "category": "estimand",
+      "label": "holds",
+      "why": "affinely independent correlated regressors, symmetric t_3 noise: b = beta",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": -2.0034604621371472,
+        "se": 0.002799916797570523,
+        "z": -1.2359160601307386,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-two-corr-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "b_2 = -2, not -1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": -2.0008489720023643,
+        "se": 0.002741966822640413,
+        "z": -365.0113355633471,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-het",
+      "category": "estimand",
+      "label": "holds",
+      "why": "psi_k(h(x) eps) is odd in eps given x, so its conditional mean is 0 at b = (1, 2) [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.000147842812217,
+        "se": 0.002668118815775525,
+        "z": 0.05541088025873858,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-asym-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u independent of x: E[x psi(u - t + 2(x - x'))] solved at b_1 = 2 for any law of u [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9930962092230142,
+        "se": 0.0029535583196545288,
+        "z": -2.3374486059897053,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-asym-intercept",
+      "category": "estimand",
+      "label": "fails",
+      "why": "at b_0 = 1 the residual is u > 0 a.s., so E psi_1(u) > 0 and the score is not 0 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 2.7394304895798522,
+        "se": 0.0029484816224952235,
+        "z": 589.9410992793698,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-err-correlated",
+      "category": "estimand",
+      "label": "holds",
+      "why": "u = x + e: y = 1 + 2x + e with e symmetric independent, so b_1 = 2 [incomplete]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "estimate": 1.9974955653305366,
+        "se": 0.0023633955807981456,
+        "z": -1.0596764628871809,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-ident-regs",
+      "category": "estimand",
+      "label": "fails",
+      "why": "x1 = x2: the Huber score equations are singular, no unique solution",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 200000,
+        "rank_deficient": true,
+        "consistent": true
+      }
+    },
+    {
+      "id": "reg-hub-j-gt-K",
+      "category": "estimand",
+      "label": "fails",
+      "why": "there is no coefficient 5 when K = 1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-exch",
+      "category": "structure",
+      "label": "holds",
+      "why": "rows are i.i.d. copies",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "100 independent singleton rows >= 40 (u may depend on x within a row)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-indep-few",
+      "category": "structure",
+      "label": "fails",
+      "why": "only 30 independent rows [incomplete: not refuted for vector rows]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-exp-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "x = e^Z is non-degenerate (so the OLS slope is defined) and u independent zero-mean: slope = beta1 = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 0.9980310918695341,
+        "z": -0.5991413647806042,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "reg-exp-slope-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the slope is beta1 = 1, not 2 [incomplete: the checker leaves this wrong ClusterLinear slope claim UNKNOWN]",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "REFUTED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 0.9952504362682011,
+        "z": -317.915953210249,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "reg-tanh-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "tanh(Z) is non-degenerate and bounded; u independent zero-mean",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 1.007504943349803,
+        "z": 0.7786620148903655,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "reg-logistic-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "sigmoid(Z) is non-degenerate and bounded; u independent zero-mean",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED",
+      "mc": {
+        "reps": 300,
+        "mean_slope": 1.051446128646973,
+        "z": 1.7596298371700354,
+        "consistent": "True"
+      }
+    },
+    {
+      "id": "reg-bad-n",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "n = 0",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-bad-no-regressors",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "K = 0 regressors",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-bad-beta-length",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "len(beta) = 2 != K = 1",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-bad-expr",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "Normal with sigma = 0 is ill-formed",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-bad-regressor-expr",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "Gamma with shape 0 is ill-formed",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-bad-id-clash",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "id x declared with two laws in one row",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-bad-huber-k0",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "Huber threshold k = 0",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "reg-bad-huber-kneg",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "Huber threshold k = -1",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "glm-bin-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "y|x ~ Bernoulli(sigmoid(1/2 - x)) is the true conditional mean, so the logit score vanishes at (1/2, -1); x is bounded and non-degenerate so (1, x) are affinely independent and the root is unique",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": -1.0077597724204004,
+        "se": 0.006989786622243452,
+        "z": -1.1101586986513463,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-bin-intercept",
+      "category": "estimand",
+      "label": "holds",
+      "why": "same unique root (1/2, -1); component 0 is the intercept 1/2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 0.4903099491834168,
+        "se": 0.003922363783921347,
+        "z": -2.470462035241325,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-bin-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the unique root has slope -1, not +1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": -1.0010311250756228,
+        "se": 0.007003224353968253,
+        "z": -285.7299757849074,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-bin-two-regressors",
+      "category": "estimand",
+      "label": "holds",
+      "why": "independent bounded uniform and Bernoulli regressors are affinely independent; the root is (0, 1, -1/2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": -0.4972791846387312,
+        "se": 0.00770912319419301,
+        "z": 0.35293447681809875,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-bin-two-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the unique root has coefficient 1 on x, not 1/2",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 1.0037500891215156,
+        "se": 0.006885278180502226,
+        "z": 73.16336042137532,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-pois-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "E[y|x] = exp(eta) so the Poisson score vanishes at beta; bounded independent non-degenerate regressors give a unique root",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 0.501773268317471,
+        "se": 0.004858759241397697,
+        "z": 0.3649631993210135,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-pois-intercept",
+      "category": "estimand",
+      "label": "holds",
+      "why": "intercept component of the unique root (1/2, 1/2, -1/2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 0.5007749496432579,
+        "se": 0.003172232558503441,
+        "z": 0.2442915609010259,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-pois-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the unique root has coefficient -1/2 on z",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": -0.49506457004869886,
+        "se": 0.0028742689948068048,
+        "z": -346.1974407567871,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-nb2-slope",
+      "category": "estimand",
+      "label": "holds",
+      "why": "NB2 with E[y|x] = exp(1 + x/2): the NB2 score x/(1+mu/theta)(y-mu) vanishes at beta; unique by strict monotonicity of exp",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 0.5029472968525145,
+        "se": 0.0029805104039771677,
+        "z": 0.9888564215651264,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-nb2-wrong-intercept",
+      "category": "estimand",
+      "label": "fails",
+      "why": "the unique root has intercept 1, not 0",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 0.9974676137510421,
+        "se": 0.0017178865156974859,
+        "z": 580.6364999297153,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-bin-normal-regressor",
+      "category": "estimand",
+      "label": "holds",
+      "why": "[incomplete] normal x is unbounded, but the score integrands x w (y - mu) are integrable (|y-mu| <= 1, E|x| < inf) and the root beta is unique",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 0.5011460983731797,
+        "se": 0.003972007567350072,
+        "z": 0.2885438543976174,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-pois-normal-regressor",
+      "category": "estimand",
+      "label": "holds",
+      "why": "[incomplete] exp(x/4) has every moment for normal x, so all Poisson score integrands are integrable; root beta unique",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 0.2466959021771639,
+        "se": 0.0018036831497166479,
+        "z": -1.831861556923217,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-pois-normal-wrong",
+      "category": "estimand",
+      "label": "fails",
+      "why": "[incomplete] the unique root has slope 1/4, not 1",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "draws": 300000,
+        "b_hat": 0.2523579011967495,
+        "se": 0.0017948160121823396,
+        "z": -416.55640117350134,
+        "consistent": true
+      }
+    },
+    {
+      "id": "glm-bin-collinear",
+      "category": "estimand",
+      "label": "fails",
+      "why": "[incomplete] x2 = 2 x1 a.s., so eta_b depends only on b1 + 2 b2 and the score roots form a line: no unique root",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "note": "singular design: coefficient not identified",
+        "consistent": null
+      }
+    },
+    {
+      "id": "glm-bin-constant-regressor",
+      "category": "estimand",
+      "label": "fails",
+      "why": "[incomplete] the regressor equals the intercept column, so only b0 + b1 is identified: no unique root",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "note": "singular design: coefficient not identified",
+        "consistent": null
+      }
+    },
+    {
+      "id": "glm-coef-out-of-range",
+      "category": "estimand",
+      "label": "fails",
+      "why": "[incomplete] there is no coefficient with index 3 (only the intercept and one slope)",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "note": "no such coefficient",
+        "consistent": null
+      }
+    },
+    {
+      "id": "glm-coef-other-name",
+      "category": "estimand",
+      "label": "fails",
+      "why": "[incomplete] the estimand ols_coef is not defined for a GLM DGP",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN",
+      "mc": {
+        "note": "no such coefficient",
+        "consistent": null
+      }
+    },
+    {
+      "id": "bad-glm-beta-length",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "two slopes for one regressor",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-glm-n0",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "a GLM sample needs n >= 1",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-glm-no-regressors",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "a GLM needs at least one regressor",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-glm-theta",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "NB2 dispersion theta must be positive",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-unconfounded",
+      "category": "structure",
+      "label": "holds",
+      "why": "W = 1{sigma(X) > U} and (Y0, Y1) = (X + e0, 2X + e1): given X they are functions of the independent draws u0 and (e0, e1)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-confounded",
+      "category": "structure",
+      "label": "fails",
+      "why": "given X, treatment and Y1 both increase in the unobserved v: P(W=1 | X, Y1) increases in Y1",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-value-not-draws",
+      "category": "structure",
+      "label": "fails",
+      "why": "given X = x1 + x2, x1 | X ~ N(X/2, 1/2) is still random and drives both sides",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-random-effect",
+      "category": "structure",
+      "label": "holds",
+      "why": "two observations sharing the random intercept a are independent given a",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-random-effect-marginal",
+      "category": "structure",
+      "label": "fails",
+      "why": "unconditionally Cov(a + e0, a + e1) = Var(a) = 1 != 0",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-collider",
+      "category": "structure",
+      "label": "fails",
+      "why": "explaining away: p and r are independent, but given p + r = s, r = s - p",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "ci-self",
+      "category": "structure",
+      "label": "fails",
+      "why": "e0 is independent of X, so e0 \u22a5 e0 | X would make the non-degenerate e0 a.s. constant",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-self-vector",
+      "category": "structure",
+      "label": "fails",
+      "why": "the component e0 occurs on both sides and is independent of X",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-mar",
+      "category": "structure",
+      "label": "holds",
+      "why": "missing at random: the missingness indicator 1{sigma(X) > U} depends on X and fresh noise only",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-mnar",
+      "category": "structure",
+      "label": "fails",
+      "why": "missing not at random: the indicator depends on Y0 = X + e0, i.e. on e0 given X",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-instrument",
+      "category": "structure",
+      "label": "holds",
+      "why": "instrument Z = X + z0 and confounder v use disjoint fresh draws given X",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "ci-instrument-invalid",
+      "category": "structure",
+      "label": "fails",
+      "why": "the instrument contains the confounder v: Cov(Z, v | X) = 1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-mediation",
+      "category": "structure",
+      "label": "holds",
+      "why": "sequential ignorability: mediator noise m0 and outcome noise y0 are independent given (T, X)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "ci-mediation-violated",
+      "category": "structure",
+      "label": "fails",
+      "why": "mediator and outcome share the noise w: covariance 1 given (T, X)",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cox-censoring-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "C ~ Gamma(2) independent of everything; C >= 0; |eta| = |x1/2| <= 1/2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cox-censoring-covariate",
+      "category": "structure",
+      "label": "holds",
+      "why": "C = c + (x1 + 1)/2 depends on X but given X only on c, independent of the event-time noise",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cox-censoring-partial",
+      "category": "structure",
+      "label": "holds",
+      "why": "[incomplete] C reads xa, part of X = xa + xb; T depends on X and fresh noise only, so C \u22a5 T | X still holds, but conditioning on X's value does not expose xa",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cox-censoring-unbounded",
+      "category": "structure",
+      "label": "fails",
+      "why": "the log-hazard eta = z1 is unbounded",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "mi-heteroskedastic",
+      "category": "structure",
+      "label": "holds",
+      "why": "E[h(X) e0 | X] = h(X) E[e0] = 0 with h bounded and e0 independent of X",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "mi-heteroskedastic-wrong",
+      "category": "structure",
+      "label": "fails",
+      "why": "the conditional mean is 0, not 1",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "mi-affine",
+      "category": "structure",
+      "label": "holds",
+      "why": "E[2 e0 h(X) + e1 + 3 | X] = 0 + 0 + 3",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "mi-uncorrelated-only",
+      "category": "structure",
+      "label": "fails",
+      "why": "x^2 - 1 is uncorrelated with x (E[x^3] = 0) but E[x^2 - 1 | x] = x^2 - 1 is not constant",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "mi-noise-mean-one",
+      "category": "structure",
+      "label": "fails",
+      "why": "E[h(X)(e0 + 1) | X] = h(X) > 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "mi-t2-noise",
+      "category": "structure",
+      "label": "holds",
+      "why": "t_2 has mean 0 and is integrable (2 > 1); h bounded",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "mi-cauchy-noise",
+      "category": "structure",
+      "label": "fails",
+      "why": "a Cauchy factor makes h(X) t non-integrable, so the conditional expectation contract fails",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "mi-independent-term",
+      "category": "structure",
+      "label": "holds",
+      "why": "e1 + 2 is independent of X with mean 2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-random-intercept",
+      "category": "structure",
+      "label": "holds",
+      "why": "x_gj = a_g + e_gj: given a_g the rows are functions of their own e_gj",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-random-intercept-marginal",
+      "category": "structure",
+      "label": "fails",
+      "why": "rows of a cluster share a_g: Cov(x_g1, x_g2) = Var(a) = 1",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-scaled-effect",
+      "category": "structure",
+      "label": "holds",
+      "why": "conditioning on 2a_g is conditioning on a_g",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-random-slope",
+      "category": "structure",
+      "label": "holds",
+      "why": "given intercept a_g and slope b_g, row j reads only its own x_gj, e_gj",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-random-slope-intercept-only",
+      "category": "structure",
+      "label": "fails",
+      "why": "given a_g the rows still share b_g: E[y_1 y_2 | a, x] - E[y_1|a,x]E[y_2|a,x] = x_1 x_2 Var(b) != 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-cluster-regressor",
+      "category": "structure",
+      "label": "holds",
+      "why": "cluster-level x_g and u_g conditioned on; rows differ only by e_gj",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-cluster-regressor-unconditioned",
+      "category": "structure",
+      "label": "fails",
+      "why": "every row of a cluster has the same non-degenerate x_g",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-iid",
+      "category": "structure",
+      "label": "holds",
+      "why": "i.i.d. rows (clusters of size 1) share no draw",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-broadcast-given-coin",
+      "category": "structure",
+      "label": "holds",
+      "why": "given the coin every row is constant, and constants are independent",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cci-broadcast-marginal",
+      "category": "structure",
+      "label": "fails",
+      "why": "all rows equal the fair coin: P(R1 = R2 = 1) = 1/2 != 1/4",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-ci-inconsistent-id",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "the contract binds ID x to Uniform(0,1) while the DGP binds it to N(0,1)",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-mi-sigma",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "a normal with sigma = -1",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-cox-reserved-id",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "cox.t is the reserved event-time draw",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "nd-normal",
+      "category": "structure",
+      "label": "holds",
+      "why": "N(0, 1) is not a point mass",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "nd-indicator",
+      "category": "structure",
+      "label": "holds",
+      "why": "1{X > 0} ~ Bernoulli(1/2)",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "nd-const",
+      "category": "structure",
+      "label": "fails",
+      "why": "the constant 3",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "nd-cancel",
+      "category": "structure",
+      "label": "fails",
+      "why": "X - X = 0 a.s.",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "cor-iv-relevant",
+      "category": "structure",
+      "label": "holds",
+      "why": "Cov(Z, Z/2 + V) = 1/2",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cor-nonlinear",
+      "category": "structure",
+      "label": "holds",
+      "why": "Cov(e^Z, Z) = E[Z e^Z] = e^(1/2) > 0 (Stein's identity)",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cor-iv-irrelevant",
+      "category": "structure",
+      "label": "fails",
+      "why": "Z and W + V are independent, so uncorrelated",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "cor-orthogonal",
+      "category": "structure",
+      "label": "fails",
+      "why": "Cov(Z + V, Z - V) = Var Z - Var V = 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "fr-indep",
+      "category": "structure",
+      "label": "holds",
+      "why": "independent non-degenerate regressors are affinely independent",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "fr-duplicate",
+      "category": "structure",
+      "label": "fails",
+      "why": "x1 - x1 = 0: the same regressor twice",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "fr-constant",
+      "category": "structure",
+      "label": "fails",
+      "why": "the regressor 2 is collinear with the intercept",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "fr-hidden",
+      "category": "structure",
+      "label": "fails",
+      "why": "2 x1 - x2 = 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "sg-normal",
+      "category": "moments",
+      "label": "holds",
+      "why": "N(0, 4): E exp(t X) = exp(4 t^2 / 2)",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "sg-normal-small",
+      "category": "moments",
+      "label": "fails",
+      "why": "a proxy is at least the variance 4",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "sg-uniform",
+      "category": "moments",
+      "label": "holds",
+      "why": "Hoeffding: (1 - (-1))^2 / 4",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "sg-uniform-tight",
+      "category": "moments",
+      "label": "holds",
+      "why": "U[-1, 1] is strictly sub-Gaussian: its optimal proxy is its variance 1/3",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "sg-sum",
+      "category": "moments",
+      "label": "holds",
+      "why": "independent proxies 1 + 1 add",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "sg-logistic",
+      "category": "moments",
+      "label": "holds",
+      "why": "sigma(X) in [0, 1]: Hoeffding proxy 1/4",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "sg-t",
+      "category": "moments",
+      "label": "fails",
+      "why": "t_5 has no exponential moments",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "sg-gamma",
+      "category": "moments",
+      "label": "fails",
+      "why": "E exp(t G) = infinity for t >= 1",
+      "dgptype": "UNKNOWN",
+      "local": "REFUTED",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "na-normal",
+      "category": "structure",
+      "label": "holds",
+      "why": "N(0, 1) has a density",
+      "dgptype": "CERTIFIED",
+      "local": "CERTIFIED",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "na-noise-plus-coin",
+      "category": "structure",
+      "label": "holds",
+      "why": "an independent continuous summand removes the atoms of the coin",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "na-product",
+      "category": "structure",
+      "label": "holds",
+      "why": "P(XZ = c) = E[P(X = c / Z | Z)] = 0 and P(Z = 0) = 0",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "na-coin",
+      "category": "structure",
+      "label": "fails",
+      "why": "P(B = 1) = 1/2",
+      "dgptype": "REFUTED",
+      "local": "REFUTED",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "na-indicator",
+      "category": "structure",
+      "label": "fails",
+      "why": "P(1{X > 0} = 1) = 1/2",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "na-clip",
+      "category": "structure",
+      "label": "fails",
+      "why": "P(clip(X) = 1) = P(X >= 1) > 0",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "na-cancel",
+      "category": "structure",
+      "label": "fails",
+      "why": "X - X = 0 a.s.",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "lip-sigmoid-sin",
+      "category": "structure",
+      "label": "holds",
+      "why": "|sigma'| <= 1/4 and |sin'| <= 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "lip-two-inputs",
+      "category": "structure",
+      "label": "holds",
+      "why": "|2 dx1| + |d tanh x2| <= 3 max |dx_i|",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "lip-slope",
+      "category": "structure",
+      "label": "fails",
+      "why": "slope 2 > 1",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "lip-noise",
+      "category": "structure",
+      "label": "fails",
+      "why": "X + e is not a function of X",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "lip-exp",
+      "category": "structure",
+      "label": "fails",
+      "why": "exp is not Lipschitz on R",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "dep-shared-affine",
+      "category": "structure",
+      "label": "holds",
+      "why": "Cov(Z + V, Z) = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "dep-shared-nonlinear",
+      "category": "structure",
+      "label": "holds",
+      "why": "a non-degenerate variable is not independent of itself",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "dep-confounding",
+      "category": "structure",
+      "label": "holds",
+      "why": "given X, treatment score and outcome share the confounder v: conditional covariance 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "dep-random-effect",
+      "category": "structure",
+      "label": "holds",
+      "why": "two observations sharing a random intercept: Cov = Var(a) = 1",
+      "dgptype": "CERTIFIED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "dep-square",
+      "category": "structure",
+      "label": "holds",
+      "why": "P(|X| < 1, X^2 > 1) = 0 != P(|X| < 1) P(X^2 > 1)",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "dep-independent",
+      "category": "structure",
+      "label": "fails",
+      "why": "distinct draws are independent",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "REFUTED"
+    },
+    {
+      "id": "dep-given-effect",
+      "category": "structure",
+      "label": "fails",
+      "why": "given the random intercept the observations are independent",
+      "dgptype": "REFUTED",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "dep-sign-abs",
+      "category": "structure",
+      "label": "fails",
+      "why": "for symmetric X, sign(X) and |X| are independent",
+      "dgptype": "UNKNOWN",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "bad-contract-center",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "Center(|t_1|) inside a contract: E|t_1| = inf",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    },
+    {
+      "id": "bad-contract-center-corr",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "undefined centring inside Correlated",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-contract-id-clash",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "contract declares x with another law than the DGP",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "UNKNOWN"
+    },
+    {
+      "id": "bad-contract-cox-id",
+      "category": "malformed",
+      "label": "malformed",
+      "why": "reserved event-time draw cox.t ~ Gamma(1) named with a normal law",
+      "dgptype": "INVALID_INPUT",
+      "local": "UNKNOWN",
+      "tags": "CERTIFIED"
+    }
+  ]
+}

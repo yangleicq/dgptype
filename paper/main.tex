@@ -1,0 +1,536 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,stmaryrd}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{listings}
+\usepackage{marvosym}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{black!2},
+  breaklines=true,
+  columns=fullflexible,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\newcommand{\dgptype}{\textsf{dgptype}}
+\newcommand{\certified}{\textsc{Certified}}
+\newcommand{\unknown}{\textsc{Unknown}}
+\newcommand{\refuted}{\textsc{Refuted}}
+\newcommand{\invalid}{\textsc{Invalid}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ids}{\operatorname{ids}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\irule}[3]{\dfrac{#1}{#2}\;\textsc{\scriptsize(#3)}}
+
+\begin{document}
+
+\title{DGPType: A Lean-Verified Assumption Checker for Statistical Data-Generating Processes}
+\titlerunning{DGPType: A Lean-Verified Assumption Checker for Statistical DGPs}
+\author{Lei Yang\textsuperscript{(\Letter)} \and Fei Jiang \and Tianyu Ding \and Yi Wang}
+\authorrunning{L. Yang et al.}
+\institute{Independent Researchers \\ \email{yangleicq@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+The guarantees of a statistical procedure hold only under assumptions on the data-generating process (DGP): finite moments, overlap of propensity scores, independent clusters, or a well-defined target parameter. Simulation studies routinely compose DGPs whose assumptions nobody checks. We present \dgptype{}, a static checker for compositional DGPs written in Python as abstract syntax trees (ASTs). Given a DGP and a \emph{contract}, a checker written in Lean~4 and compiled to a native binary returns \certified{}, \refuted{} or \unknown{}. Contracts are of two kinds. \emph{Assumption contracts} state what a method's theorem requires of the DGP: support and overlap, moment and tail bounds, independence, conditional independence and dependence, exchangeability and cluster structure, distributional laws, and regularity conditions such as non-degeneracy, full rank and Lipschitz continuity. \emph{Target contracts} state which population quantity an estimator aims at: the coefficient vector that least-squares, median, Huber or generalized linear regression targets, an average treatment effect, or a policy value. We prove in Lean, against a measure-theoretic semantics built in Mathlib from infinite product measures, that \certified{} implies the contract and \refuted{} implies its negation; the theorems have no hypotheses and depend only on Lean's standard axioms. The checker never answers wrongly: on a 390-specification benchmark labelled by the authors independently of the checker, it decides 245 of the 354 well-formed queries and answers \unknown{} on the other 109, rejects all 36 malformed inputs, and makes no unsound verdict. Two baselines that judge each primitive in isolation fare worse: a sound one certifies 26 of the 194 valid specifications, against 157 for \dgptype{}, and an unsound one makes 40 wrong verdicts. In a simulation study of clustered regression, \dgptype{} certifies all 973 proposals that satisfy the statistical contract, including 560 outside the original parameter bounds, and none of the 27 that violate it. On ten published simulation designs whose equations we encode (20 checks, including unconfoundedness, missingness at random and exogeneity), it certifies 15 and refutes 5, with no unsound verdict.
+\keywords{Probabilistic programs \and Statistical assumptions \and Lean 4 \and Verified static analysis \and Simulation studies}
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A statistical method comes with a theorem, and the theorem comes with assumptions about the data-generating process (DGP). Inverse-propensity weighting (IPW) needs propensity scores, the probabilities of treatment given the covariates, bounded away from 0 and 1~\cite{crump2009overlap,khan2010irregular}; cluster-robust standard errors, which allow arbitrary correlation within a cluster, need independent clusters and finite fourth moments~\cite{cameron2015cluster}; a coverage claim for a regression slope needs the slope to be the quantity the simulation actually targets. Simulation studies are the standard way to evaluate such methods~\cite{morris2019simulation}, and the DGPs they use are written in NumPy, R or a probabilistic programming language, where the assumptions survive only as comments. When an assumption silently fails, the study can blame the method: \S\ref{sec:overview} shows a coverage study that would report 62\% coverage for a 95\% interval that works as intended.
+
+Three examples show why these assumptions resist ad hoc checking.
+
+\emph{Composition breaks local reasoning.} A standard normal covariate $X$ and the logistic link $\sigma$ are both unobjectionable, but the propensity $\sigma(X)$ violates every overlap bound $[\eta,1-\eta]$ with $\eta>0$, because $X$ is unbounded. Replace $X$ by a normal truncated to $[-2,2]$ and $\sigma(X)\in[0.119,0.881]$ holds almost surely. A checker must propagate supports through the expression.
+
+\emph{Exchangeability is not independence.} Draw one fair coin $B$ and copy it into every row of every cluster. The rows are exchangeable---every permutation leaves the joint law unchanged---yet clusters 1 and 2 are perfectly dependent: $\Pr(X_{1}=X_{2}=1)=1/2\neq 1/4$. Exchangeability and cluster independence are incomparable---neither implies the other---so a checker cannot collapse dependence into a single linear scale from i.i.d.\ downward.
+
+\emph{Moments depend on dependence.} A Student-$t_\nu$ variable lies in $L^p$, i.e.\ has a finite $p$-th absolute moment, exactly for $p<\nu$, so a single integer moment order cannot capture the open interval $p<3$ of $t_3$, and a Gaussian is in every $L^p$ but not in $L^\infty$ (bounded variables). For $X,Y\sim t_5$, the product $XY$ is in $L^4$ when $X$ and $Y$ are independent and not when $Y=X$. No finite sample can detect the absence of a moment, so testing cannot replace reasoning.
+
+Interactive theorem provers can state all of this---Lean's mathematical library Mathlib~\cite{mathlib2020lean} has measure-theoretic probability, $L^p$ spaces and independence---but asking a statistician to prove measurability and integrability for every simulation is impractical, and Mathlib's measures are not executable.
+
+\paragraph{Approach.} \dgptype{} separates a one-time proof from a proof-free runtime (Figure~\ref{fig:arch}). Users build a DGP in Python as an abstract syntax tree (AST). Its leaves are primitive random draws such as \lean{Draw("x", Normal(0, 1))}; its inner nodes are operations (\lean{Add}, \lean{Mul}, \lean{Exp}, \ldots) and \emph{designs}, which fix how draws are shared across rows and clusters (\lean{ClusterLinear}, \ldots). Users then ask whether the DGP satisfies a \emph{contract}. Statistically, contracts are of two kinds. An \emph{assumption contract} states what a method's theorem requires of the DGP, such as overlap, $x\in L^4$ or independent clusters. A \emph{target contract} states which population quantity an estimator aims at, such as the ordinary-least-squares (OLS) slope or the average treatment effect. For the checker and its proof the two kinds are the same: each contract is a predicate on the law of the DGP, and one soundness theorem covers all of them, so the rest of the paper simply says ``contract''. A checker written in Lean~4~\cite{demoura2021lean4} and compiled to a native binary validates the AST, rejecting malformed ones, and answers \certified{}, \refuted{} or \unknown{}. We prove once, in Lean, that the checker is \emph{sound}: \certified{} implies the contract and \refuted{} implies its negation, for a mathematical meaning of the AST defined in Mathlib. \unknown{} means the rules can neither certify nor refute. Some of these queries could be decided by further rules; others, such as whether an arbitrary composition of $\exp$, $\sin$ and products is almost surely constant, are unlikely to be decidable at all. Answering \unknown{} rather than guessing is what keeps the checker sound. The proof is about the code that runs, so there is no gap between paper rules and implementation; the remaining trusted components are the JSON glue and a NumPy/SciPy sampler, which we test statistically. The checker settles the assumptions of a simulation study; the simulation then measures the finite-sample behaviour that no proof gives.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  node distance=5mm and 5mm,
+  box/.style={draw=black!65, rounded corners=2pt, align=center, inner sep=3pt, minimum height=12mm},
+  verified/.style={box, fill=blue!5, draw=blue!50!black},
+  proof/.style={box, fill=yellow!10, draw=orange!60!black},
+  trusted/.style={box, fill=black!6, draw=black!55, densely dashed},
+  verdict/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, font=\sffamily\scriptsize\bfseries, minimum width=18mm},
+  arr/.style={-{Stealth[length=2mm]}, semithick, draw=black!75},
+  proofarr/.style={-{Stealth[length=2mm]}, semithick, densely dotted, draw=blue!60!black}
+]
+  % Runtime row
+  \node[box, fill=white] (ast) {\textbf{AST: DGP $q$ + contract $c$}\\[1pt]
+    {\color{blue!55!black}$x\sim\mathrm{TruncNormal}(0,1;[-2,2])$}\\
+    {\color{blue!55!black}$q=\lean{PropensityModel}(x,\sigma(x))$}\\
+    {\color{blue!55!black}$c=\lean{HasSupport}(\tfrac1{20},\tfrac{19}{20})$}};
+  \node[trusted, right=of ast] (json) {\textbf{JSON}\\serializer\\+ parser};
+  \node[verified, right=7mm of json] (val) {\textbf{1. Validation}\\parameters, shapes,\\one law per ID};
+  \node[verified, right=of val] (ana) {\textbf{2. Static analyses}\\support, $L^p$/$L^\infty$, symmetry,\\independence, estimands\\[1pt]
+    {\color{blue!55!black}$\sigma([-2,2])\subseteq[\tfrac1{10},\tfrac9{10}]\subseteq[\tfrac1{20},\tfrac{19}{20}]$}};
+  \begin{scope}[on background layer]
+    \node[trusted, inner sep=5pt, fit=(val)(ana), label={[font=\sffamily\scriptsize\bfseries]above:Lean~4 binary \lean{dgptype-check}: verified \lean{check}, trusted compiler and runtime}] (binbox) {};
+  \end{scope}
+
+  % Verdicts
+  \node[verdict, fill=green!12, draw=green!50!black, line width=0.9pt, right=8mm of ana, yshift=5mm] (cert) {CERTIFIED};
+  \node[verdict, fill=red!10, draw=red!55!black, below=1.5mm of cert] (ref) {REFUTED};
+  \node[verdict, fill=orange!12, draw=orange!60!black, below=1.5mm of ref] (unk) {UNKNOWN};
+  \node[verdict, fill=black!8, draw=black!50, below=1.5mm of unk] (inv) {INVALID};
+
+  % Offline proof row
+  \node[proof, below=13mm of ast] (mod) {\textbf{\lean{Model.canonical}}\\Mathlib infinite\\product measures};
+  \node[proof, right=11mm of mod] (sem) {\textbf{\lean{ProbSemantics}}\\37 predicates,\\246 laws};
+  \node[proof, right=11mm of sem] (thm) {\textbf{Soundness of \lean{check}}, for every $S:\lean{ProbSemantics}$:\\
+    \lean{check q c = certified} $\Rightarrow$ \lean{S.satisfies q c}\\
+    \lean{check q c = refuted}\phantom{i} $\Rightarrow$ $\neg$\,\lean{S.satisfies q c}};
+  \begin{scope}[on background layer]
+    \node[draw=orange!60!black, dashed, rounded corners=3pt, fill=yellow!4, inner sep=5pt, fit=(mod)(sem)(thm), label={[font=\sffamily\scriptsize\bfseries, text=orange!60!black]below:One-time proof in Lean~4 + Mathlib (offline): 0 \lean{sorry}, Lean's three standard axioms}] (proofbox) {};
+  \end{scope}
+  \node[trusted, anchor=north] (samp) at (cert |- proofbox.north) {\textbf{NumPy/SciPy sampler}\\datasets from $q$\\(supported designs)\\$\to$ simulation study};
+
+  % Runtime arrows
+  \draw[arr] (ast) -- (json);
+  \draw[arr] (json) -- (val);
+  \draw[arr] (val) -- (ana);
+  \draw[arr, line width=0.9pt, draw=green!40!black] (ana.east) -- (cert.west);
+  \draw[arr] (ana.east) -- (ref.west);
+  \draw[arr] (ana.east) -- (unk.west);
+  \draw[arr] ([xshift=7mm]val.south) -- ([xshift=7mm,yshift=-2.5mm]val.south |- binbox.south) -| ([xshift=-3mm]inv.west) -- (inv.west);
+  \coordinate (gate) at ([xshift=3mm]samp.east |- cert.east);
+  \draw[arr, line width=0.9pt, draw=green!40!black] (cert.east) -- (gate) |- node[pos=0.25, right, align=left]{only if\\certified} (samp.east);
+
+  % Proof arrows
+  \draw[arr, draw=orange!60!black] (mod) -- node[above]{instance} node[below]{of} (sem);
+  \draw[arr, draw=orange!60!black] (sem) -- node[above]{assumed} (thm);
+  \coordinate (proofx) at ([xshift=-5mm]val.south);
+  \draw[proofarr] (thm.north -| proofx) -- node[left, text=blue!60!black]{about the code that runs} (binbox.south -| proofx);
+\end{tikzpicture}%
+}
+\caption{Architecture and trust boundary of \dgptype{}. Runtime (top): the compiled Lean~4 binary decides a Python query without user proofs; malformed ASTs are rejected as INVALID, and only \certified{} queries reach the sampler and the simulation study. Offline (bottom): soundness is proved for every semantics satisfying \lean{ProbSemantics}, and \lean{Model.canonical} instantiates that interface in Mathlib, so the theorems are not vacuous. Blue: verified checker; yellow: proof; dashed grey: trusted and tested. Blue text traces the overlap query of Listing~\ref{lst:overview}.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Key ideas.} Four ideas make a verified checker for this domain possible. First, shared randomness is explicit: each draw carries an ID, so independence becomes disjointness of ID sets, and every analysis can see when two expressions share a draw. Second, dependence structure is not a single scale: exchangeability, cluster independence and conditional independence are separate judgments with separate rules and proofs, and conditional independence is decided by replacing the conditioning expressions with holes and comparing the draws that remain. Third, the semantics is one infinite product measure with a coordinate per (ID, law) pair, so every AST has a meaning, independence of disjoint draws is a Mathlib fact, and the main theorems need no hypotheses. Fourth, natural definitions of statistical contracts can be subtly wrong in a proof assistant, for instance because Mathlib gives non-integrable integrals and covariances a default value; three contract definitions had to be repaired before their laws became true (\S\ref{sec:sound}).
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item An assumption language for statistical DGPs and a checker with five interacting analyses (\S\ref{sec:lang}): supports, with exact rational enclosures of $\sigma$, $\tanh$ and $\exp$, for overlap; $L^p$ and $L^\infty$ moments that use independence for products; exchangeability and cluster independence as \emph{orthogonal} facts; conditional independence, mean independence and dependence, covering unconfoundedness, missingness at random, instruments and non-informative censoring; and distributional and target contracts, from Gaussianity and the positive dependence of $p$-values to average treatment effects, policy values and the coefficient vectors of least-squares, median, Huber and generalized linear regressions.
+\item A Lean~4 mechanization of the executable checker: proofs that \certified{} and \refuted{} are correct for any semantics satisfying an interface of probabilistic laws, and a concrete Mathlib model of that interface on infinite product measures; the resulting theorems have no hypotheses and use only Lean's three standard axioms (\S\ref{sec:sound}).
+\item A Python library with a sampler for the supported designs, used as the assumption gatekeeper of a falsification harness, a tool that searches for DGPs on which a statistical claim fails (\S\ref{sec:impl}).
+\item An evaluation on an author-labelled benchmark (labels derived independently of the checker) against two local baselines, on generated ASTs up to 5\,000 nodes, inside the harness, and on an equation-audited case study of ten published simulation designs (\S\ref{sec:eval}).
+\end{itemize}
+
+% ===========================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Program logics for probabilistic programs.} Probabilistic separation logic~\cite{barthe2020psl} reads separating conjunction as independence; Lilac~\cite{li2023lilac} extends it to continuous distributions and conditioning, Ellora~\cite{barthe2018ellora} supports assertion-based reasoning about expectations and probabilities, and Polaris and Clutch~\cite{tassarotti2019csl,gregersen2024clutch} bring probabilistic reasoning to Iris. These logics prove rich properties of general programs with manual proofs per program. \dgptype{} restricts the language to DGP combinators so that a sound checker, verified once, answers the assumption questions that statisticians ask without proofs. Our rule that draws with disjoint IDs are independent (\S\ref{sec:sound}) is the restricted, automatic counterpart of separating conjunction; independence from disjoint randomness also underlies Bluebell~\cite{bao2025bluebell} and structural causal models~\cite{pearl2009causality}.
+
+\paragraph{Automated analysis of probabilistic programs.} PSI~\cite{gehr2016psi} computes exact symbolic densities; Mora and Polar~\cite{bartocci2020mora,moosbrugger2022polar} compute moment invariants of polynomial probabilistic loops; central-moment and tail analyses bound costs~\cite{wang2021cma,kura2019tail}. These tools target exact quantities of a program and are not themselves verified; \dgptype{} answers qualitative assumption contracts---existence of moments, overlap, independence structure, an estimand---and its implementation is proved sound.
+
+\paragraph{Verified checkers and formal probability.} Verified compilers and static analyzers~\cite{leroy2009compcert,jourdan2015verasco} established that an analyzer can be proved sound against a formal semantics; verified interval computations~\cite{melquiond2008interval} are the closest relative of our enclosures. Probability has been formalized in Isabelle~\cite{hoelzl2011measure}, in Coq~\cite{audebaud2009alea,affeldt2014infotheo,affeldt2023skernels} and in Lean's Mathlib~\cite{mathlib2020lean}, which provides the measure theory we build on. We know of no prior verified executable checker for statistical assumptions.
+
+\paragraph{Statistical languages and testing.} Tea, Tisane and rTisane~\cite{jun2019tea,jun2022tisane,jun2024rtisane} select statistical analyses from declared study designs and assumptions, checking some assumptions empirically on data; probabilistic programming languages~\cite{carpenter2017stan,bingham2019pyro,abrilpla2023pymc,narayanan2016hakaru,holtzen2020dice} target inference; ProbFuzz and Storm~\cite{dutta2018probfuzz,dutta2019storm} test and debug probabilistic programming systems. None of them certifies properties of a simulated DGP. Guidance for simulation studies~\cite{morris2019simulation} asks authors to state the DGP and its assumptions; \dgptype{} makes the statement checkable.
+
+% ===========================================================================
+\section{Overview}
+\label{sec:overview}
+
+Listing~\ref{lst:overview} shows the Python interface on the three examples above. A \lean{Draw(id, d)} is a primitive random variable; equal IDs denote the same variable, distinct IDs independent ones. Numeric parameters are exact rationals.
+
+\begin{lstlisting}[language=Python,caption={The examples of \S\ref{sec:intro} in \dgptype{}. Verdicts are those returned by the binary.},label={lst:overview},captionpos=b]
+from fractions import Fraction as F
+from dgptype import *
+overlap = HasSupport(F(1, 20), F(19, 20))                       # P(e(X) in [0.05, 0.95]) = 1
+x = Draw("x", TruncNormal(0, 1, -2, 2))
+check(PropensityModel(x, Logistic(x)), overlap)                 # CERTIFIED
+z = Draw("x", Normal(0, 1))
+check(PropensityModel(z, Logistic(z)), overlap)                 # REFUTED
+coin = ConstantBroadcast(G=40, m=10, dist=Bernoulli(F(1, 2)))
+check(coin, RowExchangeable())                                  # CERTIFIED
+check(coin, ClusterIndep(2))                                    # REFUTED
+a, b = Draw("a", StudentT(5)), Draw("b", StudentT(5))
+check(ScalarDGP(Mul(a, b)), InLp(4))                            # CERTIFIED  (independent factors)
+check(ScalarDGP(Mul(a, a)), InLp(4))                            # REFUTED    (a^2 in L^4 iff a in L^8)
+check(ScalarDGP(Mul(a, Draw("a", Normal(0, 1)))), InLp(2))     # INVALID: one id, two laws
+\end{lstlisting}
+
+The checker's answer for the overlap example comes from an interval enclosure: the truncated normal has support $[-2,2]$, and since $e^2\le 3^2$, $\sigma([-2,2])\subseteq[1/(1+9),\,9/10]\subseteq[0.05,0.95]$. For the Gaussian it applies a refutation rule backed by a Mathlib theorem: a law with positive density everywhere puts positive mass on $\{\sigma(X)<\eta\}$.
+
+Listing~\ref{lst:regression} is the kind of DGP the falsification harness of \S\ref{sec:impl} generates: a clustered regression $y=\beta_0+\beta_1x+u$ with a covariate that has a cluster component, a random intercept and a random slope (cluster-level shifts of the intercept and of the slope), and multiplicative heteroskedasticity, an error scale that depends on $x$, with Student-$t_5$ noise. The contract asks for at least 40 independent clusters, for $\beta_1$ to be the population OLS slope of $y$ on $x$ in every row, and for $x,u\in L^4$: what cluster-robust inference on $\beta_1$ needs.
+
+\begin{lstlisting}[language=Python,caption={A clustered regression from the falsification harness, and its contract.},label={lst:regression},captionpos=b]
+x   = Add(SqrtScale(F(1, 2), Draw("a", Normal(0, 1))), SqrtScale(F(1, 2), Draw("w", Normal(0, 1))))
+eps = SqrtScale(F(3, 5), Draw("e", StudentT(5)))                # unit variance
+u   = Add(Scale(F(1, 2), Draw("u", Normal(0, 1))),             # random intercept
+      Add(Mul(x, Scale(F(1, 2), Draw("v", Normal(0, 1)))),      # random slope
+          Mul(Exp(Scale(F(1, 2), Tanh(x))), eps)))              # heteroskedastic noise
+q = ClusterLinear([10] * 40, cluster_ids=["a", "u", "v"], beta0=1, beta1=F(3, 2), x=x, u=u)
+check(q, Conj(ClusterIndep(40), Conj(NamedTarget("ols_slope", F(3, 2)), DesignInLp(4))))  # CERTIFIED
+\end{lstlisting}
+
+The error $u$ is \emph{not} independent of $x$---its scale depends on $x$, and the random slope multiplies $x$---but each summand is uncorrelated with $x$. This \emph{exogeneity} is what makes $\beta_1$ the population slope: a summand $h\cdot\varepsilon$ whose factor $\varepsilon$ is mean-zero, square-integrable and drawn independently of $x$ and $h$ has $\Cov(x,h\varepsilon)=\E[xh]\E[\varepsilon]-\E[x]\E[h]\E[\varepsilon]=0$.
+
+Exogeneity is easy to break without noticing. Suppose a stress test makes the error skewed by adding $0.1\,w^3$. Because $w$ is also a component of $x$, the error is now correlated with the regressor, and the population slope becomes $3/2+0.3/\sqrt2\approx1.71$. A coverage study that keeps comparing its intervals with the declared $\beta_1=3/2$ finds that nominal 95\% cluster-robust intervals (CR1, $t_{39}$ critical values) cover $3/2$ in only 62.2\% of 2\,000 simulated datasets, and would conclude that cluster-robust inference fails. The intervals are fine: they cover the true slope in 92.2\% of the datasets, about as often as in the unmodified design (92.6\%). The simulation tested the wrong target. \dgptype{} does not certify the modified contract (it answers \unknown{}), so a harness that requires \certified{} rejects the DGP before simulating it. With $0.25\,w^3$, coverage of $3/2$ falls to 9.4\%.
+
+% ===========================================================================
+\section{The Assumption Language and Checker}
+\label{sec:lang}
+
+\subsection{Syntax and validation}
+
+\begin{lstlisting}[caption={Abstract syntax (\lean{DGPType/Syntax.lean}). All parameters are rationals.},label={lst:syntax},captionpos=b]
+Dist     ::= Normal(mu,s) | TruncNormal(mu,s,a,b) | StudentT(nu) | Uniform(a,b) | Bernoulli(p) | Gamma(k)
+           | Categorical([q1,...,qK])
+Expr     ::= Draw(id,d) | Const(c) | Add(e,e) | Scale(c,e) | SqrtScale(c,e) | Mul(e,e)
+           | Logistic(e) | Tanh(e) | Exp(e) | Clip(e,a,b) | Abs(e) | Ncdf(e) | Sin(e)
+           | Ind(e,c) | Center(e)
+DGP      ::= Scalar(e) | IID(n,e) | Clustered(G,m,lvl,e_c,e_r) | ConstantBroadcast(G,m,d)
+           | PropensityModel(e_x,e_p) | LinearClustered(G,m,lvl,b0,b1,e_x,e_u,e_e)
+           | ClusterLinear(sizes,cluster_ids,b0,b1,x,u) | PotentialOutcomes(n,e_x,e_p,e_y0,e_y1)
+           | TwoSample(n1,n2,e1,e2) | GLM(n,e_x,e_eta,b1) | BanditOPE(n,e_p,e_r)
+           | IIDVec(n,[e1,...,ek]) | GaussianPValues(m,mu,blocks,rho) | Bandit(n,q,mu,pi,m)
+           | LinearVec(n,[x1,...,xK],b0,[b1,...,bK],u) | GLMVec(n,fam,[x1,...,xK],b0,[b1,...,bK])
+           | AR1(n,phi,eps) | SurvivalCox(n,xs,b0,beta,e_c) | MultinomialLogit(n,xs,etas)
+           | WeightedCovShift(n,e_x,e_w)
+Fam      ::= BinomialLogit | PoissonLog | NB2Log(theta)
+Contract ::= HasSupport(lo,hi) | InLp(p) | Bounded | DesignInLp(p) | RowExchangeable
+           | ClusterIndep(minG) | NamedTarget(name,v) | Gaussian | JointlyGaussian | EqualLaw
+           | EqualScale | Symmetric(c) | NullsUniform | Prds | Overlap(eta) | Component(j,c)
+           | NamedCoef(name,j,v) | HuberCoef(k,j,v) | Stationary | IndepCensoring
+           | WeightedExchangeable | CondIndep([a,...],[b,...],[c,...]) | MeanIndep(e,[c,...],m)
+           | Dependent([a,...],[b,...],[c,...]) | ClusterCondIndep([c,...]) | NonDegenerate
+           | Correlated(a,b) | FullRankDesign | SubGaussian(c) | NoAtoms | Lipschitz(e,[x,...],L)
+           | Conj(c,c)
+\end{lstlisting}
+
+\lean{SqrtScale(c,e)} denotes $\sqrt{c}\,e$ and lets rational ASTs express irrational standard deviations, such as a unit-variance $t_\nu$ or an intra-cluster correlation $\rho$ via $\sqrt{\rho}\,a_g+\sqrt{1-\rho}\,w$. In a row design, IDs in \lean{cluster\_ids} are drawn once per cluster and all others once per row. Scalar contracts (\lean{HasSupport}, \lean{InLp}, \lean{Bounded}) refer to the primary expression of a single-observation DGP: the expression itself, or the propensity of a \lean{PropensityModel}. \lean{IIDVec(n,[e1,...,ek])} has $n$ i.i.d.\ vector rows whose components may share draws, and \lean{Component(j,c)} asks contract \lean{c} of the $j$-th component as an \lean{IID} design. \lean{GaussianPValues(m,mu,blocks,rho)} denotes one vector of $m$ one-sided $p$-values $p_i=1-\Phi(z_i)$, where $z$ is Gaussian with mean \lean{mu}, unit variances and correlation $\rho$ inside consecutive blocks (a one-factor construction for $\rho\ge0$, the exchangeable eigen-decomposition for $\rho<0$). \lean{Bandit(n,q,mu,pi,m)} is a tabular contextual bandit with contexts $C\sim\mathrm{Categorical}(q)$, logging and target policies $\mu(\cdot\mid c)$, $\pi(\cdot\mid c)$, and reward means $m(c,a)$; its \emph{policy value} is the expected reward of $\pi$, which an off-policy estimator recovers from data logged under $\mu$.
+
+\lean{LinearVec} has $n$ i.i.d.\ rows with regressors $x_1,\dots,x_K$ and response $y=\beta_0+\sum_k\beta_kx_k+u$, where $u$ may share draws with the regressors, so heteroskedastic noise $h(x)\,\varepsilon$ is \lean{Mul(h,eps)}. \lean{GLMVec} has $n$ i.i.d.\ rows with linear predictor $\eta=\beta_0+\sum_k\beta_kx_k$ and $y\mid x$ Bernoulli$(\sigma(\eta))$, Poisson$(e^\eta)$, or negative binomial with mean $\mu=e^\eta$ and variance $\mu+\mu^2/\theta$ (NB2), realized as a Poisson--Gamma mixture.
+
+Before any analysis, \lean{check} validates the whole query: the DGP and every expression the contract mentions. Primitives must satisfy their parameter constraints ($\sigma>0$, $a<b$, $\nu>0$, $p\in[0,1]$, $k>0$, categorical weights nonnegative and summing to one), \lean{SqrtScale} needs $c\ge 0$, and \lean{Clip} needs $a\le b$. Sizes must be positive, and policy tables must be probability vectors of matching shape. A $p$-value design needs $m\ge1$, blocks that partition the $m$ coordinates, $-1<\rho<1$, and $1+(b-1)\rho\ge0$ for every block size $b$ (positive semi-definiteness). Regression designs need $K\ge1$ regressors and one coefficient per regressor, and the NB2 dispersion and the Huber threshold must be positive. Every occurrence of an ID must declare the same distribution, including the draws a design generates itself (the event-time noise of \lean{SurvivalCox} and the coin of \lean{ConstantBroadcast}). Validation is global so that no rule can mask a malformed subtree it ignores, such as one under \lean{Scale(0,\_)}. Finally, every \lean{Center(e)} needs a finite mean: if $e\notin L^1$ is proved the query is \invalid{}, and if $e\in L^1$ cannot be established it is \unknown{}. Other invalid ASTs return \invalid{}.
+
+Table~\ref{tab:contracts} in Appendix~\ref{app:contracts} gives the meaning of each contract in the semantics of \S\ref{sec:sound}, where $\llbracket e\rrbracket$ is the random variable denoted by $e$ and a row design has rows $(g,j)$ with observables $(x_{gj},y_{gj})$.
+
+
+\subsection{Analyses}
+
+This section explains how the checker reaches a verdict. The checker is a set of mutually independent functions on a validated AST. Each follows the structure of the AST, derives a fact about an expression from facts about its parts, and returns a verdict in $\{\certified{},\unknown{},\refuted{}\}$. Conjunctions certify when both conjuncts do and refute when one does. We show the main analyses; Appendix~\ref{app:contracts} covers the remaining contracts. Refutation rules mirror the certification rules shown.
+
+\paragraph{Support and overlap.} Each expression gets an interval with extended-rational endpoints by interval arithmetic for \lean{Add}, \lean{Scale}, \lean{Mul} and \lean{Clip}, and for \lean{SqrtScale} via the rational bound $\sqrt{c}\le\max(1,c)$. Monotone links get rational enclosures from $e^{t}\le 3^{\lceil t\rceil}$ for $t\ge 0$:
+\[
+\irule{\supp(e)=[a,b],\ a,b\in\mathbb{Q}}{\supp(\lean{Logistic}(e))=[\underline\sigma(a),\overline\sigma(b)]}{Supp-Log}
+\qquad
+\irule{\supp(e)\subseteq[\mathit{lo},\mathit{hi}]}{e:\lean{HasSupport}(\mathit{lo},\mathit{hi})}{Supp}
+\]
+with $\underline\sigma(a)=(1+3^{\lceil -a\rceil})^{-1}$ for $a<0$ and $1/2$ otherwise, symmetrically for $\overline\sigma$; $\tanh$ maps into $[-1,1]$ and $\exp$ of a bounded interval into a bounded one. The checker refutes when a primitive's support sticks out of the queried interval. It also refutes $\sigma(e)\in[\mathit{lo},\mathit{hi}]$ with $0<\mathit{lo}$ or $\mathit{hi}<1$ when $e$ has \emph{full support}, i.e.\ charges both tails $(-\infty,-M)$ and $(M,+\infty)$ for every $M$. Full support holds for \lean{Normal} and \lean{StudentT} and propagates through non-zero \lean{Scale}, positive \lean{SqrtScale} and independent \lean{Add}.
+
+\paragraph{Moments.} \lean{InLp(p)} is answered for the queried $p\ge1$, and boundedness ($L^\infty$) is a separate judgment, because neither ``highest moment'' nor $L^\infty\Rightarrow L^p$ alone describes Gaussians and Student-$t$ laws:
+\begin{gather*}
+\irule{1\le p<\nu}{\lean{StudentT}(\nu):L^p}{Lp-T}
+\qquad
+\irule{e_1:L^p\quad e_2:L^p}{\lean{Add}(e_1,e_2):L^p}{Lp-Add}
+\\[4pt]
+\irule{e_1:L^\infty\quad e_2:L^p}{\lean{Mul}(e_1,e_2):L^p}{Lp-MulBdd}
+\qquad
+\irule{e_1:L^{2p}\quad e_2:L^{2p}}{\lean{Mul}(e_1,e_2):L^p}{Lp-H\"older}
+\\[4pt]
+\irule{\ids(e_1)\cap\ids(e_2)=\emptyset\quad e_1:L^p\quad e_2:L^p}{\lean{Mul}(e_1,e_2):L^p}{Lp-MulInd}
+\end{gather*}
+Normal, truncated normal, uniform, Bernoulli and Gamma laws are in every $L^p$; $\sigma$, $\tanh$, \lean{Clip} and $\exp$ of a bounded-above expression are bounded; and $\exp(e)$ lies in every finite $L^p$ whenever $e$ has a finite moment-generating function on $\R$ (affine combinations of Gaussian and bounded expressions, certifying lognormal designs). Refutation: $t_\nu\notin L^p$ for $p\ge\nu$, Gaussians, $t$ and Gamma laws are unbounded, non-zero scaling and independent sums ($\ids(e_1)\cap\ids(e_2)=\emptyset$) preserve both $L^p$ and $L^\infty$ failures, self-squares satisfy $e\cdot e\in L^p\iff e\in L^{2p}$, and $\exp(e)$ is unbounded whenever $e$ has full support.
+
+\paragraph{Symmetry and independence.} \lean{RowExchangeable} and \lean{ClusterIndep(minG)} are separate judgments with no implication between them. \lean{IID}, \lean{IIDVec}, \lean{LinearVec}, \lean{Potential\allowbreak Outcomes}, \lean{GLM} and \lean{BanditOPE} designs have both; \lean{TwoSample} designs are cluster-independent for any arms, whose rows read disjoint coordinates, and exchangeable when \lean{EqualLaw} is certified; \lean{Clustered}, \lean{Linear\allowbreak Clustered} and \lean{Cluster\allowbreak Linear} with at least \lean{minG} clusters are cluster-independent by construction of their designs; \lean{Constant\allowbreak Broadcast} is exchangeable and, for $G\ge2$ and a non-degenerate law, \emph{refuted} as cluster-independent.
+
+\paragraph{Conditional independence.} \lean{CondIndep(as,bs,cs)} states $A\perp B\mid C$ for the vectors $A,B,C$ of the listed expressions. The checker replaces every occurrence of an expression of \lean{cs} inside \lean{as} and \lean{bs} by a \emph{hole} and collects the draws that remain. It certifies when the remaining draws of \lean{as}, those of \lean{bs}, and the draws of \lean{cs} are pairwise disjoint. Conditioning is on the \emph{value} of an expression, not on its draws: with $X=x_1+x_2$, a treatment that depends on $x_1$ alone is not certified independent of an outcome that does too. This one rule covers the causal and missing-data assumptions that are conditional independences: unconfoundedness $W\perp(Y(0),Y(1))\mid X$ of an explicit treatment $W=\mathbf 1\{\sigma(X)>U\}$ whose noise $U$ the outcomes do not share; missingness at random given $X$; an instrument $Z=X+z$ independent of the confounder given $X$; sequential ignorability of a mediator; and non-informative censoring $C\perp T\mid X$ (\lean{IndepCensoring}), with the event time written $T=E\,e^{-\eta}$ under a reserved draw. The proof fills the holes with the values of \lean{cs}: then $A=F(C,\omega)$ and $B=G(C,\omega)$, where $F(z,\cdot)$ and $G(z,\cdot)$ read disjoint coordinates that are independent of $C$. Hence $\mathrm{law}(C,A,B)=(\mathrm{id}\times(\kappa_A\times\kappa_B))\circ\mathrm{law}(C)$ with $\kappa_A(z)=\mathrm{law}(F(z,\cdot))$ and $\kappa_B(z)=\mathrm{law}(G(z,\cdot))$. Uniqueness of conditional distributions identifies $\kappa_A$ and $\kappa_B$ with the conditional laws, and Mathlib's characterization of \lean{CondIndepFun} by conditional distributions concludes.
+
+Two rules refute $A\perp B\mid C$. First, a non-degenerate expression independent of $C$ that occurs on both sides would be conditionally independent of itself; its conditional law is its law, so it would be independent of itself and hence constant. Second, a \emph{covariance witness}. Suppose $a\in$\,\lean{as} and $b\in$\,\lean{bs} split as $a=h_a(C)+x$ and $b=h_b(C)+y$, where $h_a,h_b$ are functions of the values of \lean{cs} and $x=\sum_k\alpha_k\xi_k$, $y=\sum_k\beta_k\xi_k$ are affine in independent draws $\xi_k\in L^2$ that are independent of $C$. Given $C=z$, the laws of $a$ and $b$ are those of $x$ and $y$ shifted by $h_a(z)$ and $h_b(z)$. Under $A\perp B\mid C$ the law of $(C,a,b)$ therefore factors, and removing the shifts gives $\mathrm{law}(x,y)=\mathrm{law}(x)\otimes\mathrm{law}(y)$, hence $\Cov(x,y)=\sum_k\alpha_k\beta_k\Var(\xi_k)=0$. The checker refutes when every $\xi_k$ is non-degenerate and all products $\alpha_k\beta_k$ have one sign, one of them non-zero: every term of the sum then has that sign and one is non-zero. No variance needs to be computed, and the draws need not be Gaussian. Non-degeneracy matters: for $\xi\sim\mathrm{Bernoulli}(0)$ the products can be positive while the covariance vanishes. With $C$ empty, the witness shows that observations sharing a random effect are dependent, although they are independent given it.
+
+\paragraph{Mean independence.} \lean{MeanIndep(e,cs,m)} states $\E[e\mid C]=m$, the exogeneity condition of regression, which lies between uncorrelatedness and independence. It is derived compositionally: an expression independent of $C$ has $\E[e\mid C]=\E[e]$; a product $h\cdot u$, with $h$ a function of the values of \lean{cs}, $u$ independent of $C$, $\E[u]=0$ and $h,u\in L^1$, has conditional mean $h\,\E[u]=0$; sums and scalings combine; a different derived constant is refuted. Thus $h(x)\,\varepsilon$ is certified mean-independent of $x$, while $x^2-1$, uncorrelated with a standard normal $x$, is not.
+
+\paragraph{Further contracts.} Appendix~\ref{app:contracts} gives the rules for the remaining contracts: dependence, the negation of conditional independence, which states that confounding is present or that observations sharing a random effect are dependent; conditional independence of the rows of a cluster given its random effects; regularity conditions (non-degeneracy, correlation, full rank, sub-Gaussian tails, absence of atoms, Lipschitz constants); distributional laws (Gaussianity, equality in law, symmetry, uniform null $p$-values); positive dependence of $p$-values; and the coefficient vectors of least-squares, median, Huber regression (which bounds the influence of large residuals) and generalized linear models.
+
+\paragraph{Estimands.} \lean{NamedTarget("ols\_slope", v)} states that in every row $\Var(x)\neq0$ and $\Cov(x,y)=v\Var(x)$, i.e.\ $v$ is the population OLS slope. For \lean{ClusterLinear} with $y=\beta_0+\beta_1x+u$ the checker requires $v=\beta_1$, $x\in L^2$ non-degenerate, and that every summand of $u$ pass the exogeneity test of \S\ref{sec:overview}:
+\begin{gather*}
+\irule{x:L^2\quad \varepsilon:L^2\quad h:L^2\quad \E[\varepsilon]=0\quad \ids(\varepsilon)\cap(\ids(x)\cup\ids(h))=\emptyset}{x\perp_{\mathrm{cov}}h\cdot\varepsilon}{Unc-Het}
+\\[4pt]
+\irule{x:L^2\quad \Var(x)>0\quad \forall t\in\mathrm{summands}(u).\ x\perp_{\mathrm{cov}}t}{\lean{ClusterLinear}(\ldots,\beta_1,x,u):\lean{NamedTarget}(\text{ols\_slope},\beta_1)}{OLS}
+\end{gather*}
+A bare summand $\varepsilon$ is the case $h=1$. Mean facts are computed exactly ($\E[\mathrm{Uniform}(a,b)]=(a+b)/2$, $\E[t_\nu]=0$ for $\nu>1$, $\E[\mathrm{Gamma}(k)]=k$, linearity). For \lean{PotentialOutcomes(\allowbreak n,\allowbreak e\_x,\allowbreak e\_p,\allowbreak e\_y0,\allowbreak e\_y1)}, the average treatment effect \lean{NamedTarget(\allowbreak "ate",\allowbreak v)} is the conjunction of (i) uniform overlap of the propensity expression, $\exists\eta>0.\ \Pr(\eta\le e_p\le 1-\eta)=1$, and (ii) $\E[Y(1)-Y(0)]=v$, including additive cancellation $Y(1)=Y(0)+\delta$ when $Y(0)\in L^1$ is nonlinear. Unconfoundedness is the separate contract \lean{CondIndep(\allowbreak [W],\allowbreak [Y0,Y1],\allowbreak [X])} for an explicit treatment $W$. Three further constructors follow the same pattern. \lean{TwoSample(\allowbreak n1,\allowbreak n2,\allowbreak e1,\allowbreak e2)} checks \lean{NamedTarget(\allowbreak "mean\_diff",\allowbreak v)} via $\E[e_1-e_2]=v$. \lean{GLM(\allowbreak n,\allowbreak e\_x,\allowbreak e\_eta,\allowbreak b1)} checks \lean{NamedTarget(\allowbreak "glm\_slope",\allowbreak b1)}: the declared coefficient and a bounded linear predictor $\eta\in L^\infty$, without a score equation (contrast \lean{glm\_coef}, Appendix~\ref{app:contracts}). \lean{BanditOPE(\allowbreak n,\allowbreak e\_p,\allowbreak e\_r)} checks \lean{NamedTarget(\allowbreak "policy\_value",\allowbreak v)} via uniform overlap of the logging propensity $e_p$ and $\E[e_r]=v$, and refutes full-support logistic propensities. All target contracts are statements about the population law of the DGP; the behaviour of estimators, such as bias, standard errors and coverage, is what the simulation study then measures.
+
+% ===========================================================================
+\section{Semantics and Mechanized Soundness}
+\label{sec:sound}
+
+This section makes precise what a \certified{} verdict means---a statement about the probability law of the DGP---and how the proof that the checker is correct is organised: an interface of probabilistic laws (\S\ref{sec:interface}), a concrete model in Mathlib that satisfies it (\S\ref{sec:model}), one rule followed from checker to Mathlib (\S\ref{sec:endtoend}), and what remains trusted (\S\ref{sec:trust}).
+
+\subsection{A semantic interface}
+\label{sec:interface}
+
+Soundness is proved in two layers. The first is a Lean structure \lean{ProbSemantics} that packages 37 semantic predicates (25 on expressions, 12 on DGPs) with the 246 laws the checker relies on. Among them are interval laws per constructor, the Minkowski and H\"older inequalities, the independent-product law, independence of draws with disjoint IDs, the covariance identity behind (\textsc{Unc-Het}), the probability integral transform, the inverse-propensity-weighting identity for tabular bandits, the rules for conditional expectations, and one law per structural rule.
+The laws about single draws are not abstract: a field \lean{draw\_inLp} states that \lean{exprInLp (Draw id d) p} holds iff the Mathlib law \lean{d.law} has a finite $p$-th moment, and so on, so every fact about a primitive distribution is a Mathlib theorem. Among them is \lean{lawInLp\_studentT\_iff}, $t_\nu\in L^p\iff p<\nu$, which we prove from the integrability of $|y|^s(1+y^2/\nu)^{-(\nu+1)/2}$. A contract's meaning is \lean{S.satisfies q c}, defined by cases on the contract. By structural induction over the checker,
+\begin{align*}
+\lean{check\_sound} &: \lean{check q c = certified} \to \lean{S.satisfies q c}\\
+\lean{check\_refute\_sound} &: \lean{check q c = refuted} \to \neg\,\lean{S.satisfies q c}
+\end{align*}
+for every \lean{S : ProbSemantics}. Both are corollaries of one theorem,
+\[
+\lean{check\_holds} : \lean{(check q c).Holds (S.satisfies q c)},
+\]
+where \lean{v.Holds P} is $P$ for \certified{}, $\neg P$ for \refuted{} and trivially true otherwise, so the proof visits each branch of the checker once. On its own, this layer would leave open whether the interface is satisfiable; an inconsistent set of laws would make both theorems vacuous.
+
+\subsection{A concrete model}
+\label{sec:model}
+
+The second layer constructs \lean{Model.canonical : ProbSemantics} and proves every law. Expressions are interpreted on $\Omega_E=\R^{\mathit{Key}}$, $\mathit{Key}=\mathit{String}\times\mathit{Dist}$, with the product measure $P_E=\bigotimes_{k}\mathrm{law}(k)$ (\lean{Measure.infinitePi}); a draw reads its coordinate and the other constructors act pointwise. Keying by the pair (ID, law) makes the model defined on every AST, including invalid ones, which never reach a verdict. Disjoint ID sets read disjoint coordinate blocks, which gives independence and with it the independent-product $L^p$ law and the covariance identity.
+
+DGPs are interpreted on $\Omega_D=\R^{\mathbb{N}\times\mathbb{N}\times\mathit{Key}}$ with coordinates (cluster $g$, slot $s$, key). Each constructor determines a \emph{design}: cluster sizes, global IDs, cluster-level IDs and the row observables $(x,y)$. Row $j$ of cluster $g$ reads key $k$ from slot $(0,0,k)$ if $k$ is global, $(g,0,k)$ if cluster-level and $(g,j{+}1,k)$ otherwise. This reindexing is injective for each row, so every row has law $P_E$ (\lean{map\_env}), which transfers expression-level facts to rows. Exchangeability is invariance of the joint law of all rows under every permutation of the row index type; cluster independence is mutual independence (\lean{iIndepFun}) of the per-cluster row vectors, which holds when the clusters read disjoint coordinates. The counterexample of \S\ref{sec:intro} becomes a theorem: the broadcast coin violates cluster independence for $G\ge2$. Vector rows of \lean{IIDVec} and the rows of the two \lean{TwoSample} arms get their own joint-law and \lean{iIndepFun} statements, and \lean{GaussianPValues} and \lean{Bandit} are interpreted on $P_E$ through generated expressions and reserved draw IDs.
+
+Three definitions needed care. Uncorrelatedness was first stated as ``$u\in L^2$ and $\Cov(x,u)=0$''. The law ``$x\perp u_1$ and $x\perp u_2$ imply $x\perp u_1+u_2$'' is false under that definition: Mathlib gives the covariance of a non-integrable $x$ a conventional ``junk'' value, and a Cauchy $x$ is a counterexample. The final definition requires $x\in L^2$ as well. Second, the OLS target must hold \emph{per row} with $\Var(x)\neq0$ for the identity $\Cov(x,y)=\beta_1\Var(x)$ to determine $\beta_1$; without the variance condition a constant regressor would satisfy every slope. Third, for the same reason, every coefficient contract asserts a \emph{unique} root and, for GLMs, integrability of every score integrand. Otherwise a collinear design would admit several coefficient vectors, and Mathlib's junk value $0$ for non-integrable integrals would make any vector a root.
+
+\begin{theorem}[Concrete soundness]
+For every \lean{q : DGP} and \lean{c : Contract}, \lean{check q c = certified} implies \lean{Model.canonical.satisfies q c}, and \lean{check q c = refuted} implies its negation.
+\end{theorem}
+\noindent The Lean names are \lean{Model.check\_\allowbreak sound\_\allowbreak canonical} and \lean{Model.check\_\allowbreak refute\_\allowbreak sound\_\allowbreak canonical}.
+
+\lean{\#print axioms} on both theorems lists only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, Lean's standard axioms. The development contains no \lean{sorry} or \lean{admit}, which would skip a proof, and no \lean{native\_decide}, which would trust compiled evaluation. Table~\ref{tab:loc} gives its size.
+
+\begin{table}[t]
+\centering
+\caption{The Lean development (Lean and Mathlib \texttt{v4.36.0}).}
+\label{tab:loc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrl@{}}
+\toprule
+File & Lines & Content \\
+\midrule
+\lean{Syntax}, \lean{Checker} & 2\,165 & AST, validation, executable checker \\
+\lean{Laws} & 1\,306 & laws of the seven primitives \\
+\lean{Soundness} & 3\,026 & interface, \lean{check\_sound}, \lean{check\_refute\_sound} \\
+\lean{Model/*}, \lean{Model} & 10\,693 & product-measure model, canonical theorems \\
+\lean{Main}, \lean{ConcreteModel}, \lean{AxiomAudit}, \lean{DGPType} & 537 & JSON front end, counterexample, audit \\
+\midrule
+Total & 17\,727 & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{One rule, end to end}
+\label{sec:endtoend}
+
+We follow the exogeneity rule (\textsc{Unc-Het}) of Listing~\ref{lst:regression} from the checker to Mathlib. The other laws follow the same three steps.
+
+\emph{Checker.} The rule is a Boolean function on the AST. It accepts a summand $h\cdot\varepsilon$ of the error when $\varepsilon$ has exact mean $0$, both factors are certified in $L^2$, and $\varepsilon$ reads no draw of $x$ or $h$:
+\begin{lstlisting}
+def exogPair (xIds : List String) (h eps : Expr) : Bool :=
+  eps.isZeroMean && checkInLpExpr eps 2 == .certified &&
+  checkInLpExpr h 2 == .certified &&
+  listsDisjoint eps.drawIds (xIds ++ h.drawIds)
+\end{lstlisting}
+
+\emph{Law.} The soundness proof never reasons about probability directly. It uses a field of \lean{ProbSemantics} whose hypotheses mirror the four conjuncts:
+\begin{lstlisting}
+uncorr_mul_left : forall x h eps, exprInLp x 2 -> exprInLp h 2 ->
+  exprInLp eps 2 -> exprHasMean eps 0 ->
+  listsDisjoint eps.drawIds (x.drawIds ++ h.drawIds) = true ->
+  exprUncorr x (.mul h eps)
+\end{lstlisting}
+The soundness lemma for \lean{exogPair} turns each Boolean conjunct into the matching hypothesis, using the soundness of the $L^p$ analysis (\lean{checkInLpExpr\_sound}) and of exact means (\lean{mean\_sound}); disjointness passes through unchanged.
+
+\emph{Model.} In \lean{Model.canonical}, \lean{exprUncorr x u} is \lean{MemLp x 2} $\wedge$ \lean{MemLp u 2} $\wedge$ $\Cov(x,u)=0$ under $P_E$. The 46-line proof shows that the pair $(x,h)$ and $\varepsilon$ read disjoint coordinate blocks of the product measure and are therefore independent (\lean{indepFun\_of\_disjoint}, which rests on \lean{Measure.infinitePi}). Mathlib's \lean{IndepFun.integral\_mul\_eq\_mul\_integral} then gives $\E[xh\varepsilon]=\E[xh]\,\E[\varepsilon]=0$ and $\E[h\varepsilon]=\E[h]\,\E[\varepsilon]=0$, and \lean{covariance\_eq\_sub} turns these into $\Cov(x,h\varepsilon)=0$. Every fact the checker relies on is checked this way, down to Mathlib's measure theory.
+
+\subsection{Trust boundary}
+\label{sec:trust}
+
+The theorem covers the function \lean{check} that the binary runs. Outside it are (i) the Lean compiler and runtime, (ii) the JSON parser in \lean{Main.lean} and the Python serializer, which encode rationals exactly as numerator/denominator pairs and are covered by regression tests, and (iii) the sampler of \S\ref{sec:impl}, which turns the AST into floating-point arrays. The semantics is a definition and must be read to be trusted: the definitions sit in \lean{Model/Basic.lean} and at the head of each model file, and each contract is a short Mathlib predicate.
+
+% ===========================================================================
+\section{Implementation}
+\label{sec:impl}
+
+\paragraph{Python library.} The package defines frozen dataclasses for the AST and contracts, serializes them to canonical JSON and calls \lean{dgptype-check}. The binary also has a batch mode (one request per line) used for timing.
+
+\paragraph{Sampler.} \lean{sample(q, rng)} draws a dataset with NumPy and SciPy for row, cluster, vector, two-sample, regression, GLM, Gaussian $p$-value and tabular-bandit designs; \lean{AR1}, \lean{SurvivalCox}, \lean{MultinomialLogit} and \lean{WeightedCovShift} can be checked but not yet sampled. The sampler follows the Lean model: a draw key is read once per row, once per cluster or once per dataset according to the design, distinct keys are independent, and the same validation rejects the same ASTs. For \lean{Center(e)} it subtracts the exact population mean when a closed form exists (primitives with a finite mean, affine and independent-product combinations, and $\exp$ of affine normal combinations), and otherwise rejects the expression unless Monte Carlo centring is requested. Floating-point sampling is outside the theorem, so the sampler is tested statistically (42 test cases): Kolmogorov--Smirnov (KS) tests of every primitive against its exact law, exact-centring tests, tests that equal keys are one draw and distinct keys independent, cluster-level sharing, the intra-cluster correlation, and recovery of the OLS slope. Vector rows, two-sample arms, Gaussian $p$-values and tabular bandits have their own samplers, tested for shared draws within a row, KS uniformity of null $p$-values and the mean IPW reward. The harness below has its own hand-written sampler. Two-sample KS tests on independent units (one row per cluster, cluster means, per-dataset slope and variances; 400 datasets) check that it draws from the law the certificate is about, for all 24 specification shapes; in a mutation run they detect a 15\% change of the error scale ($p\approx8\cdot10^{-54}$) and a shift of $\beta_1$ by $0.1$ ($p\approx8\cdot10^{-12}$).
+
+\paragraph{Integration.} A \emph{falsification harness} searches for DGPs on which a statistical claim fails, such as the nominal coverage of a cluster-robust confidence interval for a regression slope. Proposers, including LLMs, suggest DGPs, and the harness tests the claim on each with anytime-valid tests, which remain valid however long the search runs. A proposal is a fair counterexample only if it satisfies the method's assumptions, so we use \dgptype{} as the harness's assumption gatekeeper. For its clustered-regression family, the harness translates each proposal into a \lean{ClusterLinear} AST (Listing~\ref{lst:regression} is one) and requires a \certified{} verdict for \lean{ClusterIndep(G\_min)} $\wedge$ \lean{NamedTarget("ols\_slope", }$\beta_1$\lean{)} $\wedge$ \lean{DesignInLp(4)} before any simulation; any other verdict rejects the proposal.
+
+% ===========================================================================
+\section{Evaluation}
+\label{sec:eval}
+
+We ask: \textbf{RQ1} Are verdicts correct, and how often does \dgptype{} decide? \textbf{RQ2} What does compositional reasoning add over local checking? \textbf{RQ3} How does checking time scale with AST size? \textbf{RQ4} What does \dgptype{} contribute as a gatekeeper? We also run a case study on published simulation DGPs (\S\ref{sec:litcase}). All numbers come from scripts in the artifact, run on an Apple M5 Pro laptop (Python 3.12, Lean 4.36).
+
+\subsection{RQ1--RQ2: labelled benchmark}
+
+\paragraph{Benchmark.} 390 author-labelled specifications in five categories: support and overlap (36), moments (44, of which 8 sub-Gaussian tails), symmetry, independence and distributional contracts (162, of which 36 conditional independence within and outside clusters, censoring and mean independence, 8 conditional dependence, and 24 non-degeneracy, correlation, full rank, atoms and Lipschitz constants), estimands (112), malformed ASTs (36, four of them in contract expressions). Each carries a label---the contract \emph{holds} (194), \emph{fails} (160) or the AST is \emph{malformed}---derived by hand from the semantics independently of the checker, with a one-line justification in the benchmark file.
+
+As an independent check, we simulate 204 benchmark records with the sampler. The 187 records with a yes/no outcome all agree with their labels; the other 17 are descriptive. Supports are checked with $2\cdot10^5$ draws; OLS slopes by the mean slope over 300 datasets ($|z|<4$ for ``holds''); Gaussianity, equal laws, symmetry and null uniformity by KS tests; equal variances by a fourth-moment $z$-test; means and bandit values by $z$-tests; PRDS by monotonicity of $\Pr(p_j\ge c\mid p_i\le t)$ in $t$; 68 coefficient labels by least-squares, least-absolute-deviation, Huber and GLM fits on large samples; and collinear designs by the rank of the sample design matrix.
+We wrote the cases knowing the checker's rules and deliberately included valid specifications outside them: cancellations ($X-X$), symmetry arguments ($\Cov(x,a^2)=0$ for symmetric $a$ shared with $x$), a non-zero error mean that only shifts the intercept, degenerate broadcasts, equal laws without a renaming ($Z_1+Z_2$ versus $\sqrt2\,Z_3$), equal variances of a uniform and a normal, and coefficient vectors identified by arguments the rules do not know (quadratic regressors, heteroskedastic symmetric errors for median regression, unbounded GLM regressors).
+
+\paragraph{Baselines.} Both baselines see each primitive in isolation: its parameters, support, $L^p$ membership and boundedness. \emph{Tag} conjunction is an intentionally naive per-primitive metadata baseline: it gives a composite expression a property iff all its primitives have it, treats dependence as a single linear hierarchy (i.i.d.\ $\Rightarrow$ exchangeable $\Rightarrow$ cluster-independent), and reads the declared coefficient directly as the slope. \emph{Local} is the sound restriction of the same information: it decides only single-primitive expressions and constructor-level structure.
+
+\begin{table}[t]
+\centering
+\caption{RQ1--RQ2: verdicts on 194 valid and 160 invalid specifications and detection of 36 malformed ones (C/U/R = \certified{}/\unknown{}/\refuted{}). Unsound = valid refuted + invalid certified.}
+\label{tab:rq1}
+\footnotesize
+\input{tables/rq1_rq2.tex}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:rq1} gives the verdicts (top) and the split by category (bottom: certified valid, refuted invalid, unsound count in parentheses). \dgptype{} makes no unsound verdict, detects all malformed ASTs, certifies 157 of 194 valid specifications and refutes 88 of 160 invalid ones (including 13 of 19 invalid moment specifications via the independent-sum, self-square, $\exp$, missing-moment and variance-proxy refutation rules, and the dependence specifications in which a shared draw enters both sides affinely, via the covariance witness).
+
+Its 37 \unknown{} answers on valid specifications fall outside its rules: cancellations ($X-X$) and symmetry arguments; precision lost to interval arithmetic (the square of a uniform) and to the rational enclosures of $\sigma$, $\exp$ and $\sqrt{\cdot}$; designs with more structure than their constructor shows (clustered rows that happen to be i.i.d., a single cluster); equal laws that need more than a renaming; dependence through a nonlinear map ($e^Z$ and $Z$, $X$ and $X^2$); and coefficient vectors identified by arguments the rules do not know (quadratic regressors, heteroskedastic or asymmetric errors for median and Huber regression, unbounded GLM regressors). Its 72 \unknown{} answers on invalid specifications are violations without a refutation rule, for example products of bounded and unbounded factors, exponentials of Student-$t$ variables, asymmetric laws (Gamma, Bernoulli$(1/3)$, asymmetric clipping), hidden collinearity ($x$ and $2x$), conditional dependence that enters only through a nonlinear map (confounding through $\sigma$, a collider, missingness not at random), uncorrelated expressions that share draws ($Z+V$ and $Z-V$), and Gamma tails, which have all moments but are not sub-Gaussian.
+
+Local checking is sound but certifies only 26 of 194 valid cases, and no estimand, overlap or dependence contract. Tag conjunction certifies 67 but makes 40 unsound verdicts. Among others, it certifies $X^2\in L^4$ for $X\sim t_5$, the slope of endogenous regressions, cluster independence of the broadcast coin, the conditional independence of two independent causes given their sum (a collider), and a repeated regressor as full rank; it refutes $\sigma(X)\in[0,1]$, $0\cdot t_3\in L^4$ and the boundedness of $\exp(\tanh Z)$. Per-primitive metadata cannot be composed without tracking ranges, dependence and shared draws.
+
+\subsection{RQ3: scaling}
+
+We benchmarked 30 random ASTs per size from 10 to 5\,000 nodes across four families (random sum/product trees, \lean{ClusterLinear} designs, deep unary chains, and adversarial left-deep product chains). Realistic DGPs are small (10--53 nodes, median 24), where checking takes a few microseconds inside the binary and 17--20\,ms end-to-end (dominated by process start-up and JSON). At 5\,000 nodes, median in-binary checking stays under 2\,ms for random ASTs and is 10.2\,ms (20.7\,ms p99) for 2\,500-deep adversarial chains. Tabulating $L^{p}, L^{2p}, L^{4p},\dots$ per node eliminated an earlier exponential blow-up in product nesting depth (46\,s at depth 18), and the tabulated checker agreed with the original on 5\,000 differential tests.
+
+\subsection{RQ4: gatekeeper in a falsification harness}
+
+\begin{table}[t]
+\centering
+\caption{RQ4. Top: overhead per in-class proposal, 1\,000 proposals per class. Bottom: 1\,000 proposals from a relaxed class against the analytical ground truth $u\in L^4$.}
+\label{tab:rq4}
+\footnotesize
+\input{tables/rq4_integration.tex}
+\end{table}
+
+We drew 1\,000 proposals from the harness's assumption class $S_{\mathrm{v1}}$, 1\,000 from its variant with skewed covariates, and 1\,000 from a relaxed class ($t$ degrees of freedom down to 2.05, Gamma shape down to 0.25, stronger heteroskedasticity, correlation up to 0.999). All in-class proposals are certified (Table~\ref{tab:rq4}, top). On these two timed in-class suites, certification takes a median of 18.3--18.7\,ms per proposal (p99 31.3--33.7\,ms), almost all of it process start-up (RQ3), as much as drawing about 86 datasets; it is paid once per proposal, whereas evaluating a coverage claim on a proposal simulates many datasets. On the relaxed class (Table~\ref{tab:rq4}, bottom; evaluated for accuracy without per-proposal timing), the ground truth is analytical: $x\in L^4$ always, and $u\in L^4$ iff the noise is not Student-$t$ or has more than 4 degrees of freedom. \dgptype{} certifies all 973 valid proposals and blocks all 27 invalid ones (actively refuting 16 via the independent-sum $L^p$ rule and returning \unknown{} on the remaining 11 heteroskedastic-product cases). The harness's original check answers a different question: whether a generator lies inside the parameter bounds of its assumption class, not whether it satisfies the statistical contract. It also blocks all 27 invalid proposals, but rejects 560 valid ones that lie outside those bounds. The bounds are correct but conservative; the 560 measure how much wider the set of generators satisfying the contract is, and \dgptype{} lets a harness admit that whole set.
+
+\subsection{Case study: published simulation DGPs}
+\label{sec:litcase}
+
+To test \dgptype{} beyond author-written benchmarks, we encoded ten published simulation designs from cluster-robust regression, heteroskedasticity-robust inference, robust estimation, conformal prediction, causal inference and missing-data studies (Table~\ref{tab:litcase}; 20 checks). Each encoding is classified as \emph{Exact} (equations encoded directly), \emph{Red.}\ (a reduction that preserves the queried property, isolating the error law, the propensity or the clipped overlap range), or \emph{Adapt.}\ (an illustrative single-covariate adaptation). Verdicts are judged against the semantics of the encoded ASTs.
+
+\begin{table}[t]
+\centering
+\caption{Equation-audited case study of ten published simulation designs (20 checks: 15 \certified{}, 5 \refuted{}, 0 unsound against the encoded ASTs; C/R = \certified{}/\refuted{}). \lean{Clust}, \lean{DesLp}, \lean{Supp}, \lean{RowExch}, \lean{ols(v)}, and \lean{ate(v)} abbreviate \lean{ClusterIndep}, \lean{DesignInLp}, \lean{HasSupport}, \lean{RowExchangeable}, \lean{NamedTarget("ols\_slope", v)}, and \lean{NamedTarget("ate", v)} (uniform overlap $\wedge\;\E[Y(1)-Y(0)]=v$); \lean{exog} is \lean{MeanIndep(u,[x],0)}, \lean{unconf} is \lean{CondIndep([W],[Y0,Y1],X)} for the explicit treatment $W=\mathbf 1\{e(X)>U\}$, with $X$ all covariates entering the treatment and outcome equations (for Nie and Wager: $x_1,\dots,x_5$ in Setup~A and $x_1,x_2,x_3$ in Setup~C; the published experiments add coordinates that enter neither), and \lean{MAR} is \lean{CondIndep([R],[Y],[Z])} for the missingness indicator $R$.}
+\label{tab:litcase}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tables/rq5_literature.tex}}
+\end{table}
+
+Four patterns stand out in Table~\ref{tab:litcase}. First, \dgptype{} certifies classic regression designs automatically: Cameron et al.'s heteroskedastic clustered regression~\cite{cameron2008bootstrap} (exact, $\beta_1=1$), Romano and Wolf's bounded-design heteroskedastic regression~\cite{romano2017wls} (exact, $\beta_1=0$), Pustejovsky and Tipton's random-slope panel adaptation with $t_5$ noise~\cite{pustejovsky2018small}, Godfrey's $t_5$ error law, just inside $L^4$~\cite{godfrey2006tests}, and Imbens and Koles\'ar's lognormal covariate $X=\exp(Z)\in L^4$~\cite{imbens2016robust}. Second, procedure-specific contracts separate stress tests from assumption-compliant regimes on the \emph{same} error law: Sun et al.'s $t_{1.5}$ error~\cite{sun2020adaptive} is \certified{} for Adaptive Huber's $L^{5/4}$ requirement and \refuted{} for OLS's $L^2$; Lei et al.'s i.i.d.\ $t_2$ data~\cite{lei2018conformal} is \certified{} for conformal \lean{RowExchangeable} and \refuted{} for $L^2$.
+
+Third, the checker makes overlap boundaries explicit on causal and missing-data designs. Nie and Wager~\cite{nie2021rlearner} draw $Y=b(X)+(W-\tfrac12)\tau(X)+\sigma\varepsilon$, which we encode as the potential outcomes $Y(0)=b-\tau/2+\varepsilon$ and $Y(1)=b+\tau/2+\varepsilon$ ($\sigma=1$; the noise scale enters none of the queried contracts). Setup~A has active covariates $x_1,\dots,x_5\sim\mathcal{U}(0,1)$, propensity $\mathrm{trim}_{0.1}\sin(\pi x_1x_2)$, baseline $\sin(\pi x_1x_2)+2(x_3-\tfrac12)^2+x_4+\tfrac12x_5$ and treatment effect $\tau(x)=(x_1+x_2)/2$ (mean $1/2$). The only change is $\pi\mapsto355/113$, which keeps the overlap range $[0.1,0.9]$ and the covariates that treatment and outcomes read; the design is \certified{} for \lean{ate(1/2)}. Setup~C uses the unclipped propensity $\sigma(-(x_2+x_3))$ with Gaussian covariates and $\tau=1$; we replace the softplus baseline $2\log(1+e^{x_1+x_2+x_3})$ by its argument, which reads the same covariates and cancels in $Y(1)-Y(0)$. \dgptype{} refutes \lean{ate(1)} because its uniform-overlap conjunct fails. For the Gaussian-logistic propensities of \texttt{DoubleML}'s \texttt{make\_irm\_data}~\cite{bach2022doubleml,chernozhukov2018dml} (a 3-covariate slice that keeps the unbounded Gaussian index) and of Kang and Schafer~\cite{kang2007demystifying} (the exact 4-covariate formula), the table queries the 1\% bound \lean{HasSupport(0.01,0.99)}, and both verdicts refute exactly that bound. The rule behind them gives more: the Gaussian index has full support, so it refutes every bound $[\eta,1-\eta]$, and strict uniform overlap $\Pr(\eta\le e(X)\le 1-\eta)=1$ fails for every $\eta>0$.
+
+Fourth, assumptions that these papers state only in words are now checked: the exogeneity $\E[u\mid x]=0$ of the three regression designs, including the heteroskedastic errors $3x\nu$ and $x\varepsilon$, which are not independent of $x$; the unconfoundedness of both Nie and Wager setups, given all covariates entering their treatment and outcome equations, and of \texttt{DoubleML}'s treatment, each written as $\mathbf 1\{e(X)>U\}$ as their code draws it; and missingness at random in Kang and Schafer's design. All seven are \certified{}. Conditioning on fewer covariates than the treatment reads is not enough: in Setup~A, unconfoundedness given $x_1$ alone is not certified, since the treatment and $\tau$ both read $x_2$.
+
+\paragraph{Threats to validity.} The benchmark is small and written by the authors with knowledge of the rules; we mitigate this with label justifications, Monte Carlo checks of the support and estimand labels, and deliberate out-of-rule cases, and release it for extension. Soundness does not depend on the benchmark---it is a theorem---but precision does. RQ4 uses one family of the harness; the relaxed class has few invalid proposals (2.7\%) because the proposer draws degrees of freedom uniformly.
+
+% ===========================================================================
+\section{Conclusion}
+
+\dgptype{} gives statistical simulation a checker with a theorem behind it: a Lean-verified, sound checker for the assumptions that inference methods need, callable from Python without proofs, and with a sampler for the supported designs. Natural extensions are PRDS beyond equicorrelated blocks, which needs association inequalities for product measures that Mathlib does not yet have; identification under heteroskedastic or dependent errors for median and Huber regression, and for GLMs with unbounded regressors; richer causal estimands (instrumental variables and local average treatment effects); nested designs of arbitrary depth with hierarchical exchangeability, where \lean{CondIndep} already gives independence given the level above; refutation rules for asymmetric laws, heteroskedastic products, hidden collinearity and time-series dependence; and generating the Python sampler from the Lean model.
+
+\paragraph{Artifact availability.} The complete Lean~4 development, Python library, 390-specification benchmark, evaluation scripts, and reproducible Docker artifact are maintained in the accompanying code repository and will be permanently archived upon publication.
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\appendix
+\section{Further contracts}
+\label{app:contracts}
+
+Table~\ref{tab:contracts} gives the meaning of every contract. The paragraphs below give the rules for the contracts not covered in \S\ref{sec:lang}.
+
+\begin{table}[t]
+\centering
+\caption{Contracts and their meaning (\lean{ProbSemantics.satisfies} in the concrete model).}
+\label{tab:contracts}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll@{}}
+\toprule
+Contract & Meaning \\
+\midrule
+\lean{HasSupport(lo,hi)} & $\Pr(\llbracket e\rrbracket\in[\mathit{lo},\mathit{hi}])=1$, $e$ the primary expression \\
+\lean{InLp(p)}, \lean{Bounded} & $\llbracket e\rrbracket\in L^p$, resp.\ $L^\infty$ (Mathlib \lean{MemLp}) \\
+\lean{DesignInLp(p)} & $\llbracket x\rrbracket,\llbracket u\rrbracket\in L^p$ for \lean{ClusterLinear} \\
+\lean{RowExchangeable} & joint law of the rows invariant under row permutations \\
+\lean{ClusterIndep(minG)} & $\ge\mathit{minG}$ clusters; clusters mutually independent \\
+\lean{NamedTarget(ols\_slope,v)} & each row: $x,y\in L^2$, $\Var(x)\ne0$, $\Cov(x,y)=v\Var(x)$ \\
+\lean{NamedTarget(ate,v)} & $\exists\eta>0.\ \Pr(\eta\le e(X)\le 1-\eta)=1$ and $\E[Y(1)-Y(0)]=v$ \\
+\lean{NamedTarget(mean\_diff,v)} & two-sample mean contrast: $e_1,e_2\in L^1$ and $\E[e_1]-\E[e_2]=v$ \\
+\lean{NamedTarget(glm\_slope,v)} & declared coefficient $v=\beta_1$ plus bounded linear predictor $\eta\in L^\infty$ (no score equation) \\
+\lean{NamedTarget(policy\_value,v)} & \lean{BanditOPE}: $\exists\eta>0.\ \Pr(\eta\le e_p\le 1-\eta)=1$ and $\E[R]=v$ \\
+ & \lean{Bandit}: overlap for some $\eta>0$ and $\E_\mu[\pi(A\mid C)\,m(C,A)/\mu(A\mid C)]=v$ \\
+\lean{NamedTarget(mean,v)} & i.i.d.\ row mean $\E[\llbracket e\rrbracket]=v$ (with $e\in L^1$) \\
+\lean{Gaussian} & $\llbracket e\rrbracket\sim\mathcal{N}(\mu,v)$ for some $\mu$ and $v\ge0$ ($v=0$: a Dirac mass) \\
+\lean{JointlyGaussian} & every linear combination $\sum_j a_j\llbracket e_j\rrbracket$ of an \lean{IIDVec} row is Gaussian \\
+\lean{EqualLaw}, \lean{EqualScale} & \lean{TwoSample} arms: equal laws, resp.\ $e_1,e_2\in L^2$ and $\Var(e_1)=\Var(e_2)$ \\
+\lean{Symmetric(c)} & $\llbracket e\rrbracket-c$ and $c-\llbracket e\rrbracket$ have the same law \\
+\lean{NullsUniform} & $p_i\sim\mathrm{U}[0,1]$ for every $i$ with $\mu_i=0$ \\
+\lean{Overlap(eta)} & $\eta>0$ and $\eta\le\mu(a\mid c)$ (\lean{Bandit}) or $\eta\le\mathrm{softmax}_k(0,\eta_1,\dots)$ a.s.\ (\lean{MultinomialLogit}) \\
+\lean{Component(j,c)} & component $j$ of an \lean{IIDVec} row, as an \lean{IID} design, satisfies $c$ \\
+\lean{Prds} & for every null $i$ and increasing measurable $D$, $\Pr(p\in D\mid p_i=t)$ has a version nondecreasing in $t$ \\
+\lean{NamedCoef(ols\_coef,j,v)} & $\tilde x=(1,x)\in L^2$, $y\in L^2$, the normal equations $\E[\tilde x(y-\tilde x^\top b)]=0$ have a unique root $b$, and $b_j=v$ \\
+\lean{NamedCoef(median\_coef,j,v)} & $\tilde x\in L^1$ and the sign-score equation $\E[\tilde x\,\mathrm{sgn}(y-\tilde x^\top b)]=0$ ($\mathrm{sgn}(0)=0$) has a unique root $b$ with $b_j=v$ \\
+\lean{HuberCoef(k,j,v)} & the same with $\psi_k(t)=\max(-k,\min(k,t))$ in place of $\mathrm{sgn}$ \\
+\lean{NamedCoef(glm\_coef,j,v)} & all score integrands are integrable and $\E[\tilde x\,w(\tilde x^\top b)(y-\mu(\tilde x^\top b))]=0$ has a unique root $b$ with $b_j=v$ \\
+\lean{Stationary} & \lean{AR1}: stability and innovation-moment conditions ($|\phi|<1$ and $\varepsilon\in L^2$) \\
+\lean{IndepCensoring} & \lean{SurvivalCox}: $C\perp T\mid X$ for the censoring time $C$ and the event time $T=E\,e^{-\eta}$, $E\sim\mathrm{Exp}(1)$ (reserved draw), $C\ge0$ a.s., and $\eta\in L^\infty$ \\
+\lean{CondIndep(as,bs,cs)} & $A\perp B\mid C$ for the vectors $A,B,C$ of the listed expressions: Mathlib's \lean{CondIndepFun} for the joint law of $(C,A,B)$ \\
+\lean{Dependent(as,bs,cs)} & $\neg(A\perp B\mid C)$: the negation of \lean{CondIndep} \\
+\lean{MeanIndep(e,cs,m)} & $e\in L^1$ and $\E[e\mid\sigma(C)]=m$ a.s.\ (Mathlib's conditional expectation) \\
+\lean{ClusterCondIndep(cs)} & in every cluster, the rows $R_j=(x_j,y_j)$ are mutually conditionally independent given the values $C$ of \lean{cs}: Mathlib's \lean{iCondIndepFun} for the joint law of $(C,R_1,\dots,R_m)$ \\
+\lean{NonDegenerate} & the law of $e$ is not a point mass \\
+\lean{Correlated(a,b)} & $a,b\in L^2$ and $\Cov(a,b)\neq0$ (e.g.\ instrument relevance) \\
+\lean{FullRankDesign} & \lean{LinearVec}, \lean{GlmVec}: $1,x_1,\dots,x_K$ affinely independent a.s.\ (identification) \\
+\lean{SubGaussian(c)} & $e-\E e$ has Mathlib's \lean{HasSubgaussianMGF} with variance proxy $c\ge0$: $\E e^{t(e-\E e)}\le e^{ct^2/2}$ for all $t$ \\
+\lean{NoAtoms} & $\Pr(e=c)=0$ for every $c$ (no ties) \\
+\lean{Lipschitz(e,xs,L)} & $|e(\omega)-e(\omega')|\le L\max_i|x_i(\omega)-x_i(\omega')|$ for all $\omega,\omega'$: $e$ is an $L$-Lipschitz function of $x_1,\dots,x_k$ \\
+\lean{WeightedExchangeable} & \lean{WeightedCovShift}: weight positivity and integrability ($w>0$ a.s.\ and $w\in L^1$) \\
+\lean{Conj(c1,c2)} & both \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Dependence.} Some assumptions are dependences: confounding is present, a random effect makes the observations of a cluster dependent, censoring is informative. \lean{Dependent(as,bs,cs)} states $\neg(A\perp B\mid C)$. It is certified by the two refutation rules of \lean{CondIndep} (a shared non-degenerate expression independent of $C$, or the covariance witness, which is applied to the parts of $a$ and $b$ that remain after removing the functions of $C$) and refuted by its certification rule (disjoint remaining draws), so its soundness theorems reuse those of \lean{CondIndep} and add no law. \lean{Correlated(a,b)} states $\Cov(a,b)\neq0$, which implies marginal dependence, \lean{Dependent([a],[b],[])}, but not dependence given other variables: $a=c+x$ and $b=c+y$ with independent $c,x,y$ are correlated yet independent given $c$. \lean{Dependent} also covers $e^Z$ against itself, where the shared expression enters nonlinearly. Dependence visible only through nonlinear functions, as between $X$ and $X^2$, stays \unknown{}: the tempting rule ``two non-constant functions of one draw are dependent'' is unsound, since $\mathrm{sign}(X)$ and $|X|$ are independent for symmetric $X$.
+
+\paragraph{Rows within a cluster.} \lean{ClusterCondIndep(cs)} states the assumption behind random-effects models: within a cluster, rows are independent given the cluster effects. It is certified when \lean{cs} reads only draws shared within a cluster (cluster-level or global IDs) and every draw of the row observables outside the holes of \lean{cs} is row-level. Given a random intercept $a$, the rows of $x_{gj}=a_g+e_{gj}$ are certified; with a random slope, $u=a+b\,x+e$, conditioning on $a$ alone is not enough, since the rows still share $b$. The proof reindexes the coordinates of cluster $g$ into a shared block $t$ and one block $r_j$ per row; the blocks are independent copies of the expression-level product measure, $C=c(t)$ and $R_j=F(C,r_j)$. Fubini gives $P(C\in B,\ R_j\in A_j\ \forall j\in S)=\int_B\prod_{j\in S}P(F(z,\cdot)\in A_j)\,d\,\mathrm{law}(C)$, which identifies every conditional probability given $C$ as a product, and Mathlib's characterization of \lean{iCondIndepFun} by conditional expectations of intersections concludes.
+
+\paragraph{Regularity contracts.} Six contracts state conditions that theorems assume of a single variable or a design. \lean{NonDegenerate} reuses the non-degeneracy analysis of the moment rules and refutes expressions without draws. \lean{Correlated(a,b)} is instrument relevance, $\Cov(Z,X)\neq0$: it is certified by the covariance witness of \lean{CondIndep} (affine expressions in non-degenerate, finite-variance draws whose coefficient products on shared draws have one sign, one of them non-zero) and refuted for expressions with disjoint draws, which are independent and hence uncorrelated. \lean{FullRankDesign} exposes the affine-independence check of the regression estimands as a contract and refutes a constant or repeated regressor. \lean{SubGaussian(c)} uses Mathlib's \lean{HasSubgaussianMGF}: a normal draw has proxy $\sigma^2$ (from its moment-generating function), a bounded expression has Hoeffding's proxy $(b-a)^2/4$ with $[a,b]$ the derived support, proxies scale by $k^2$ and add over independent summands, and a larger claimed proxy is implied. It is refuted when a refuted $L^p$ moment exists (a sub-Gaussian variable has all moments, so Student-$t$ laws are refuted) or when a normal draw is given a proxy below its variance; light-tailed but not sub-Gaussian laws such as Gamma, which have all moments, remain \unknown{}. \lean{NoAtoms} certifies continuous draws, non-zero scalings, injective maps and $|\cdot|$, an independent sum with one atomless summand and an independent product of atomless factors (both by Fubini: $\Pr(X+Y=c)=\int\Pr(X=c-y)\,d\,\mathrm{law}(Y)$), and refutes finitely valued expressions (Bernoulli and categorical draws, indicators). \lean{Lipschitz(e,xs,L)} computes a constant compositionally on the evaluation with holes: $1$ at a hole, $l_1+l_2$ for sums, $|c|\,l$ under scaling, $l/4$ for $\sigma$ (from $\sigma'=\sigma(1-\sigma)\le1/4$), $l$ for $\tanh=2\sigma(2\,\cdot)-1$, $\sin$, $|\cdot|$, clipping and centring; draws outside the holes, $\exp$ and products return no constant.
+
+\paragraph{Distributional contracts.} \lean{Gaussian} is certified for affine combinations of normal draws in which IDs may repeat ($x=Z_1$, $y=\rho Z_1+\sqrt{1-\rho^2}\,Z_2$): such an expression is a constant plus a finite real combination of independent normal coordinates. The same class gives \lean{JointlyGaussian} on \lean{IIDVec}, and a bounded non-degenerate expression is refuted, since a Gaussian law is a Dirac mass or unbounded. \lean{EqualLaw} is certified when $e_2$ is $e_1$ with its draws renamed by a map that is injective on $\ids(e_1)$ and keeps every declared law; the checker computes a candidate renaming and then verifies it, so soundness does not depend on how it was found. It is refuted when exact means, or exact variances of independent normal sums, differ; \lean{EqualScale} compares the exact variances ($\Var(\sqrt{c}\,e)=c\Var(e)$, independent sums add). \lean{Symmetric(c)} derives a centre: $\mu$ for normals and for truncations symmetric about $\mu$, $0$ for $t_\nu$, $(a+b)/2$ for uniforms, $1/2$ for a fair coin, $kc$ under scaling, $c_1+c_2$ for independent sums, $0$ under the odd maps $\sin$, $\tanh$ and symmetric \lean{Clip}, $1/2$ under $\sigma$ and $\Phi$, and $0$ for $X_a-X_b$ with distinct IDs and equal laws, which covers the Laplace law $\sqrt{1/2}\,(G_1-G_2)$ with $G_i\sim\mathrm{Gamma}(1)$. A different derived centre is refuted, because a law is symmetric about at most one point. \lean{NullsUniform} is certified for every valid \lean{GaussianPValues}: each null $z_i$ is a unit-variance Gaussian, and $1-\Phi(Z)\sim\mathrm{U}[0,1]$ by the probability integral transform, which we prove because Mathlib lacks it. For \lean{Bandit}, \lean{Overlap(eta)} is decided exactly on the rational tables. For \lean{NamedTarget("policy\_value", v)}, the target is certified when every supported context has $\mu(a\mid c)>0$ and $v=\sum_c q_c\sum_a\pi(a\mid c)\,m(c,a)$ (which the model proves equal to the IPW mean), refuted when the value differs or some supported $(c,a)$ has $\mu(a\mid c)=0<\pi(a\mid c)$, and returns \unknown{} when a supported context has an unused zero-logging action ($\mu(a\mid c)=\pi(a\mid c)=0$).
+
+\paragraph{Positive dependence.} \lean{Prds} is positive regression dependence on the nulls in the strong form of Benjamini and Yekutieli, the condition under which the Benjamini--Hochberg procedure controls the false discovery rate. It is certified for every valid \lean{GaussianPValues} with $\rho\ge0$. The proof avoids association inequalities, which Mathlib lacks for continuous product measures, and uses Gaussian regression instead. In a block with factor $f$, $V=f-\sqrt\rho\,z_i$ is uncorrelated with $z_i$ and jointly Gaussian with it, hence independent of it. So every $z_j$ is $\rho z_i$, or $0$ outside the block, plus noise independent of $z_i$. Because $p=1-\Phi(z)$ is decreasing in each coordinate, $t\mapsto\Pr(p\in D\mid p_i=t)$ is nondecreasing for increasing $D$, and Fubini turns this into a version of the conditional probability. For $\rho<0$, \lean{Prds} is refuted when a null shares its block with another coordinate $j$: $\Pr(p_j\ge\frac12\mid p_i=t)$ is then strictly decreasing, so no nondecreasing version exists. Other $\rho<0$ designs are \unknown{}.
+
+\paragraph{Coefficient vectors.} For \lean{LinearVec} and \lean{GLMVec} the coefficient contracts are identification theorems: each states that a population estimating equation has a \emph{unique} root and names one of its coordinates. All of them need affine independence of $1,x_1,\dots,x_K$ ($d_0+\sum_kd_kx_k=0$ a.s.\ forces $d=0$), which is nonsingularity of $\E[\tilde x\tilde x^\top]$ for $x\in L^2$. It is certified when the regressors split into draw-disjoint groups, each a single non-degenerate expression or a set of rational-affine combinations of independent non-degenerate draws with linearly independent coefficient rows (exact Gaussian elimination). For draw-disjoint groups the proof uses that an expression independent of a function of itself is a.s.\ constant. Non-degeneracy propagates through the strictly increasing maps $\exp$, $\sigma$, $\tanh$ and $\Phi$. \lean{ols\_coef} is certified when $x$ and $u$ are in $L^2$ and every regressor passes (\textsc{Unc-Het}) or is drawn independently of $u$; the unique root is then $(\beta_0+\E[u],\beta)$, which covers heteroskedastic $u=h(x)\,\varepsilon$ and non-centred independent errors. \lean{median\_coef} and \lean{HuberCoef} need $x\in L^1$, $u$ drawn independently of every regressor, a centre $c$ of symmetry of $u$ (as derived for \lean{Symmetric} above), and mass of $u$ near $c$, i.e.\ $\Pr(|u-c|<w)>0$ for all $w>0$. The root is then $(\beta_0+c,\beta)$: $\phi(w)=\E[\psi(u-c-w)]$ is odd and strictly negative for $w>0$, so $\E[w\,\phi(w)]<0$ for $w=\tilde x^\top d\ne0$ (the $\mathrm{sgn}(0)=0$ score agrees with median regression for continuous errors but differs at atoms such as $\mathrm{Bernoulli}(1/4)$). \lean{glm\_coef} is certified for bounded affinely independent regressors. By the tower property the score is $\E[\tilde x\,w(\eta_b)(\mu(\eta^*)-\mu(\eta_b))]$, with $w\equiv1$ for the canonical links and $w=1/(1+e^\eta/\theta)$ for NB2, and strict monotonicity of $\mu$ gives uniqueness. Each contract is refuted when its identification conditions hold and $v$ is not the true coordinate. The linear contracts are also refuted when $j>K$, when a regressor is a known constant, or when two regressors coincide, since the root is then not unique; out-of-range GLM coordinates return \unknown{}.
+
+\end{document}

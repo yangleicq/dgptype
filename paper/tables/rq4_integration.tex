@@ -1,0 +1,24 @@
+% (a) per-proposal overhead
+\begin{tabular}{lrrrr}
+\toprule
+Class $S$ & Certified & \texttt{certify} (ms) & Dataset draw (ms) & Full \texttt{verify} (ms) \\
+ & & median / p99 & median / p99 & median / p99 \\
+\midrule
+$S_{\mathrm{v1}}$ & 100.0\% & 18.7 / 33.7 & 0.22 / 0.34 & 19.0 / 32.3 \\
+$S_{\mathrm{v1}}$ + skewed $x$ & 100.0\% & 18.3 / 31.3 & 0.20 / 0.32 & 18.4 / 31.1 \\
+\bottomrule
+\end{tabular}
+
+
+\medskip
+% (b) confusion matrix, out-of-class draws
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{\texttt{dgptype}} & \multicolumn{2}{c}{structural check vs.\ $S_{\mathrm{v1}}$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Ground truth ($u\in L^4$) & Certified & Not certified & Passed & Blocked \\
+\midrule
+Valid ($n=973$) & 973 & 0 & 413 & 560 \\
+Invalid ($n=27$) & 0 & 27 & 0 & 27 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,27 @@
+{
+  "reps": 2000,
+  "seed": 1,
+  "rows": [
+    {
+      "c": "0",
+      "verdict": "CERTIFIED",
+      "true_slope": 1.5,
+      "coverage_declared": 0.9255,
+      "coverage_true": 0.9255
+    },
+    {
+      "c": "1/10",
+      "verdict": "UNKNOWN",
+      "true_slope": 1.7121320343559643,
+      "coverage_declared": 0.622,
+      "coverage_true": 0.922
+    },
+    {
+      "c": "1/4",
+      "verdict": "UNKNOWN",
+      "true_slope": 2.0303300858899105,
+      "coverage_declared": 0.0935,
+      "coverage_true": 0.928
+    }
+  ]
+}

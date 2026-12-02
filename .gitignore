@@ -1,0 +1,14 @@
+# Lean build output (Mathlib cache and compiled checker)
+lean/.lake/
+# Python
+python/.venv/
+__pycache__/
+.pytest_cache/
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+.DS_Store

@@ -1,0 +1,271 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{abrilpla2023pymc}
+Abril-Pla, O., Andreani, V., Carroll, C., Dong, L., Fonnesbeck, C.J., Kochurov,
+  M., Kumar, R., Lao, J., Luhmann, C.C., Martin, O.A., Osthege, M., Vieira, R.,
+  Wiecki, T., Zinkov, R.: {PyMC}: a modern, and comprehensive probabilistic
+  programming framework in {Python}. PeerJ Computer Science  \textbf{9},  e1516
+  (2023). \doi{10.7717/peerj-cs.1516}
+
+\bibitem{affeldt2023skernels}
+Affeldt, R., Cohen, C., Saito, A.: Semantics of probabilistic programs using
+  s-finite kernels in {Coq}. In: Proceedings of the 12th {ACM} {SIGPLAN}
+  International Conference on Certified Programs and Proofs ({CPP} 2023). pp.
+  3--16. ACM (2023). \doi{10.1145/3573105.3575691}
+
+\bibitem{affeldt2014infotheo}
+Affeldt, R., Hagiwara, M., S{\'e}nizergues, J.: Formalization of {Shannon}'s
+  theorems. Journal of Automated Reasoning  \textbf{53}(1),  63--103 (2014).
+  \doi{10.1007/s10817-013-9298-1}
+
+\bibitem{audebaud2009alea}
+Audebaud, P., Paulin-Mohring, C.: Proofs of randomized algorithms in {Coq}.
+  Science of Computer Programming  \textbf{74}(8),  568--589 (2009).
+  \doi{10.1016/j.scico.2007.09.002}
+
+\bibitem{bach2022doubleml}
+Bach, P., Chernozhukov, V., Kurz, M.S., Spindler, M.: {DoubleML} -- an
+  object-oriented implementation of double machine learning in {Python}.
+  Journal of Machine Learning Research  \textbf{23}(53), ~1--6 (2022)
+
+\bibitem{bao2025bluebell}
+Bao, J., D'Osualdo, E., Farzan, A.: Bluebell: An alliance of relational lifting
+  and independence for probabilistic reasoning. Proc. ACM Program. Lang.
+  \textbf{9}(POPL),  1719--1749 (2025). \doi{10.1145/3704894}
+
+\bibitem{barthe2018ellora}
+Barthe, G., Espitau, T., Gaboardi, M., Gr{\'e}goire, B., Hsu, J., Strub, P.Y.:
+  An assertion-based program logic for probabilistic programs. In: Ahmed, A.
+  (ed.) Programming Languages and Systems -- 27th European Symposium on
+  Programming, {ESOP} 2018. Lecture Notes in Computer Science, vol. 10801, pp.
+  117--144. Springer, Cham (2018). \doi{10.1007/978-3-319-89884-1_5}
+
+\bibitem{barthe2020psl}
+Barthe, G., Hsu, J., Liao, K.: A probabilistic separation logic. Proc. ACM
+  Program. Lang.  \textbf{4}(POPL),  1--30 (2020). \doi{10.1145/3371123}
+
+\bibitem{bartocci2020mora}
+Bartocci, E., Kov{\'a}cs, L., Stankovi{\v c}, M.: Mora -- automatic generation
+  of moment-based invariants. In: Biere, A., Parker, D. (eds.) Tools and
+  Algorithms for the Construction and Analysis of Systems -- 26th International
+  Conference, {TACAS} 2020, Part I. Lecture Notes in Computer Science, vol.
+  12078, pp. 492--498. Springer, Cham (2020).
+  \doi{10.1007/978-3-030-45190-5_28}
+
+\bibitem{bingham2019pyro}
+Bingham, E., Chen, J.P., Jankowiak, M., Obermeyer, F., Pradhan, N., Karaletsos,
+  T., Singh, R., Szerlip, P., Horsfall, P., Goodman, N.D.: Pyro: Deep universal
+  probabilistic programming. Journal of Machine Learning Research
+  \textbf{20}(28), ~1--6 (2019)
+
+\bibitem{cameron2008bootstrap}
+Cameron, A.C., Gelbach, J.B., Miller, D.L.: Bootstrap-based improvements for
+  inference with clustered errors. The Review of Economics and Statistics
+  \textbf{90}(3),  414--427 (2008). \doi{10.1162/rest.90.3.414}
+
+\bibitem{cameron2015cluster}
+Cameron, A.C., Miller, D.L.: A practitioner's guide to cluster-robust
+  inference. Journal of Human Resources  \textbf{50}(2),  317--372 (2015).
+  \doi{10.3368/jhr.50.2.317}
+
+\bibitem{carpenter2017stan}
+Carpenter, B., Gelman, A., Hoffman, M.D., Lee, D., Goodrich, B., Betancourt,
+  M., Brubaker, M., Guo, J., Li, P., Riddell, A.: {Stan}: A probabilistic
+  programming language. Journal of Statistical Software  \textbf{76}(1),  1--32
+  (2017). \doi{10.18637/jss.v076.i01}
+
+\bibitem{chernozhukov2018dml}
+Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey,
+  W., Robins, J.: Double/debiased machine learning for treatment and structural
+  parameters. The Econometrics Journal  \textbf{21}(1),  C1--C68 (2018).
+  \doi{10.1111/ectj.12097}
+
+\bibitem{crump2009overlap}
+Crump, R.K., Hotz, V.J., Imbens, G.W., Mitnik, O.A.: Dealing with limited
+  overlap in estimation of average treatment effects. Biometrika
+  \textbf{96}(1),  187--199 (2009). \doi{10.1093/biomet/asn055}
+
+\bibitem{dutta2018probfuzz}
+Dutta, S., Legunsen, O., Huang, Z., Misailovic, S.: Testing probabilistic
+  programming systems. In: Proceedings of the 2018 26th {ACM} Joint Meeting on
+  European Software Engineering Conference and Symposium on the Foundations of
+  Software Engineering ({ESEC/FSE} 2018). pp. 574--586. ACM (2018).
+  \doi{10.1145/3236024.3236057}
+
+\bibitem{dutta2019storm}
+Dutta, S., Zhang, W., Huang, Z., Misailovic, S.: Storm: Program reduction for
+  testing and debugging probabilistic programming systems. In: Proceedings of
+  the 2019 27th {ACM} Joint Meeting on European Software Engineering Conference
+  and Symposium on the Foundations of Software Engineering ({ESEC/FSE} 2019).
+  pp. 729--739. ACM (2019). \doi{10.1145/3338906.3338972}
+
+\bibitem{gehr2016psi}
+Gehr, T., Misailovic, S., Vechev, M.: {PSI}: Exact symbolic inference for
+  probabilistic programs. In: Chaudhuri, S., Farzan, A. (eds.) Computer Aided
+  Verification -- 28th International Conference, {CAV} 2016, Part I. Lecture
+  Notes in Computer Science, vol.~9779, pp. 62--83. Springer, Cham (2016).
+  \doi{10.1007/978-3-319-41528-4_4}
+
+\bibitem{godfrey2006tests}
+Godfrey, L.G.: Tests for regression models with heteroskedasticity of unknown
+  form. Computational Statistics \& Data Analysis  \textbf{50}(10),  2715--2733
+  (2006). \doi{10.1016/j.csda.2005.04.004}
+
+\bibitem{gregersen2024clutch}
+Gregersen, S.O., Aguirre, A., Haselwarter, P.G., Tassarotti, J., Birkedal, L.:
+  Asynchronous probabilistic couplings in higher-order separation logic. Proc.
+  ACM Program. Lang.  \textbf{8}(POPL),  753--784 (2024). \doi{10.1145/3632868}
+
+\bibitem{holtzen2020dice}
+Holtzen, S., den Broeck, G.V., Millstein, T.: Scaling exact inference for
+  discrete probabilistic programs. Proc. ACM Program. Lang.
+  \textbf{4}(OOPSLA),  1--31 (2020). \doi{10.1145/3428208}
+
+\bibitem{hoelzl2011measure}
+H{\"o}lzl, J., Heller, A.: Three chapters of measure theory in {Isabelle/HOL}.
+  In: van Eekelen, M., Geuvers, H., Schmaltz, J., Wiedijk, F. (eds.)
+  Interactive Theorem Proving -- Second International Conference, {ITP} 2011.
+  Lecture Notes in Computer Science, vol.~6898, pp. 135--151. Springer, Berlin,
+  Heidelberg (2011). \doi{10.1007/978-3-642-22863-6_12}
+
+\bibitem{imbens2016robust}
+Imbens, G.W., Koles{\'a}r, M.: Robust standard errors in small samples: Some
+  practical advice. The Review of Economics and Statistics  \textbf{98}(4),
+  701--712 (2016). \doi{10.1162/REST_a_00552}
+
+\bibitem{jourdan2015verasco}
+Jourdan, J.H., Laporte, V., Blazy, S., Leroy, X., Pichardie, D.: A
+  formally-verified {C} static analyzer. In: Proceedings of the 42nd Annual
+  {ACM} {SIGPLAN}-{SIGACT} Symposium on Principles of Programming Languages
+  ({POPL} 2015). pp. 247--259. ACM (2015). \doi{10.1145/2676726.2676966}
+
+\bibitem{jun2019tea}
+Jun, E., Daum, M., Roesch, J., Chasins, S., Berger, E., Just, R., Reinecke, K.:
+  Tea: A high-level language and runtime system for automating statistical
+  analysis. In: Proceedings of the 32nd Annual {ACM} Symposium on User
+  Interface Software and Technology ({UIST} 2019). pp. 591--603. ACM (2019).
+  \doi{10.1145/3332165.3347940}
+
+\bibitem{jun2024rtisane}
+Jun, E., Misback, E., Heer, J., Just, R.: r{T}isane: Externalizing conceptual
+  models for data analysis prompts reconsideration of domain assumptions and
+  facilitates statistical modeling. In: Proceedings of the {CHI} Conference on
+  Human Factors in Computing Systems ({CHI} 2024). pp. 1--16. ACM (2024).
+  \doi{10.1145/3613904.3642267}
+
+\bibitem{jun2022tisane}
+Jun, E., Seo, A., Heer, J., Just, R.: Tisane: Authoring statistical models via
+  formal reasoning from conceptual and data relationships. In: {CHI} Conference
+  on Human Factors in Computing Systems ({CHI} 2022). pp. 1--16. ACM (2022).
+  \doi{10.1145/3491102.3501888}
+
+\bibitem{kang2007demystifying}
+Kang, J.D.Y., Schafer, J.L.: Demystifying double robustness: A comparison of
+  alternative strategies for estimating a population mean from incomplete data.
+  Statistical Science  \textbf{22}(4),  523--539 (2007).
+  \doi{10.1214/07-STS227}
+
+\bibitem{khan2010irregular}
+Khan, S., Tamer, E.: Irregular identification, support conditions, and inverse
+  weight estimation. Econometrica  \textbf{78}(6),  2021--2042 (2010).
+  \doi{10.3982/ECTA7372}
+
+\bibitem{kura2019tail}
+Kura, S., Urabe, N., Hasuo, I.: Tail probabilities for randomized program
+  runtimes via martingales for higher moments. In: Vojnar, T., Zhang, L. (eds.)
+  Tools and Algorithms for the Construction and Analysis of Systems -- 25th
+  International Conference, {TACAS} 2019, Part II. Lecture Notes in Computer
+  Science, vol. 11428, pp. 135--153. Springer, Cham (2019).
+  \doi{10.1007/978-3-030-17465-1_8}
+
+\bibitem{lei2018conformal}
+Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R.J., Wasserman, L.:
+  Distribution-free predictive inference for regression. Journal of the
+  American Statistical Association  \textbf{113}(523),  1094--1111 (2018).
+  \doi{10.1080/01621459.2017.1307116}
+
+\bibitem{leroy2009compcert}
+Leroy, X.: Formal verification of a realistic compiler. Communications of the
+  ACM  \textbf{52}(7),  107--115 (2009). \doi{10.1145/1538788.1538814}
+
+\bibitem{li2023lilac}
+Li, J.M., Ahmed, A., Holtzen, S.: Lilac: A modal separation logic for
+  conditional probability. Proc. ACM Program. Lang.  \textbf{7}(PLDI),
+  148--171 (2023). \doi{10.1145/3591226}
+
+\bibitem{melquiond2008interval}
+Melquiond, G.: Proving bounds on real-valued functions with computations. In:
+  Armando, A., Baumgartner, P., Dowek, G. (eds.) Automated Reasoning -- 4th
+  International Joint Conference, {IJCAR} 2008. Lecture Notes in Computer
+  Science, vol.~5195, pp. 2--17. Springer, Berlin, Heidelberg (2008).
+  \doi{10.1007/978-3-540-71070-7_2}
+
+\bibitem{moosbrugger2022polar}
+Moosbrugger, M., Stankovi{\v c}, M., Bartocci, E., Kov{\'a}cs, L.: This is the
+  moment for probabilistic loops. Proc. ACM Program. Lang.
+  \textbf{6}(OOPSLA2),  1497--1525 (2022). \doi{10.1145/3563341}
+
+\bibitem{morris2019simulation}
+Morris, T.P., White, I.R., Crowther, M.J.: Using simulation studies to evaluate
+  statistical methods. Statistics in Medicine  \textbf{38}(11),  2074--2102
+  (2019). \doi{10.1002/sim.8086}
+
+\bibitem{demoura2021lean4}
+de~Moura, L., Ullrich, S.: The {Lean} 4 theorem prover and programming
+  language. In: Platzer, A., Sutcliffe, G. (eds.) Automated Deduction -- {CADE}
+  28 -- 28th International Conference on Automated Deduction. Lecture Notes in
+  Computer Science, vol. 12699, pp. 625--635. Springer, Cham (2021).
+  \doi{10.1007/978-3-030-79876-5_37}
+
+\bibitem{narayanan2016hakaru}
+Narayanan, P., Carette, J., Romano, W., chieh Shan, C., Zinkov, R.:
+  Probabilistic inference by program transformation in {Hakaru} (system
+  description). In: Kiselyov, O., King, A. (eds.) Functional and Logic
+  Programming -- 13th International Symposium, {FLOPS} 2016. Lecture Notes in
+  Computer Science, vol.~9613, pp. 62--79. Springer, Cham (2016).
+  \doi{10.1007/978-3-319-29604-3_5}
+
+\bibitem{nie2021rlearner}
+Nie, X., Wager, S.: Quasi-oracle estimation of heterogeneous treatment effects.
+  Biometrika  \textbf{108}(2),  299--319 (2021). \doi{10.1093/biomet/asaa076}
+
+\bibitem{pearl2009causality}
+Pearl, J.: Causality: Models, Reasoning, and Inference. Cambridge University
+  Press, 2nd edn. (2009). \doi{10.1017/CBO9780511803161}
+
+\bibitem{pustejovsky2018small}
+Pustejovsky, J.E., Tipton, E.: Small-sample methods for cluster-robust variance
+  estimation and hypothesis testing in fixed effects models. Journal of
+  Business \& Economic Statistics  \textbf{36}(4),  672--683 (2018).
+  \doi{10.1080/07350015.2016.1247004}
+
+\bibitem{romano2017wls}
+Romano, J.P., Wolf, M.: Resurrecting weighted least squares. Journal of
+  Econometrics  \textbf{197}(1),  1--19 (2017).
+  \doi{10.1016/j.jeconom.2016.10.003}
+
+\bibitem{sun2020adaptive}
+Sun, Q., Zhou, W.X., Fan, J.: Adaptive {Huber} regression. Journal of the
+  American Statistical Association  \textbf{115}(529),  254--265 (2020).
+  \doi{10.1080/01621459.2018.1543124}
+
+\bibitem{tassarotti2019csl}
+Tassarotti, J., Harper, R.: A separation logic for concurrent randomized
+  programs. Proc. ACM Program. Lang.  \textbf{3}(POPL),  1--30 (2019).
+  \doi{10.1145/3290377}
+
+\bibitem{mathlib2020lean}
+{The mathlib Community}: The {Lean} mathematical library. In: Proceedings of
+  the 9th {ACM} {SIGPLAN} International Conference on Certified Programs and
+  Proofs ({CPP} 2020). pp. 367--381. ACM (2020). \doi{10.1145/3372885.3373824}
+
+\bibitem{wang2021cma}
+Wang, D., Hoffmann, J., Reps, T.: Central moment analysis for cost accumulators
+  in probabilistic programs. In: Proceedings of the 42nd {ACM} {SIGPLAN}
+  International Conference on Programming Language Design and Implementation
+  ({PLDI} 2021). pp. 559--573. ACM (2021). \doi{10.1145/3453483.3454062}
+
+\end{thebibliography}

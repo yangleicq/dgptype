@@ -1,0 +1,24 @@
+[project]
+name = "dgptype"
+version = "0.1.0"
+description = "Python front end for the Lean 4-verified statistical assumption checker dgptype"
+license = "Apache-2.0"
+authors = [
+  { name = "Lei Yang" }, { name = "Fei Jiang" }, { name = "Tianyu Ding" }, { name = "Yi Wang" },
+]
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "scipy>=1.13"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dgptype"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
