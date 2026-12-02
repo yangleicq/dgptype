@@ -19,6 +19,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/dgptype"]
 
+# Bundles lean/.lake/build/bin/dgptype-check (or $DGPTYPE_CHECK_BINARY) into a platform wheel.
+[tool.hatch.build.targets.wheel.hooks.custom]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"

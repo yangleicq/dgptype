@@ -26,17 +26,40 @@ z = Draw("x", Normal(0, 1))
 check(PropensityModel(z, Logistic(z)), overlap)      # REFUTED: a Gaussian index has full support
 ```
 
+**New to `dgptype`?** Start with the tutorial notebook
+[`examples/check_your_simulation.ipynb`](examples/check_your_simulation.ipynb): it checks overlap,
+certifies a clustered regression, then shows how a small change to the error makes a simulation test
+the wrong slope (62% coverage for an interval that works as intended), and how the checker flags it
+before any data are drawn.
+
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | [`lean/`](lean/) | Lean 4 project: the AST, the executable checker `check`, the soundness proofs, the concrete Mathlib model, and the `dgptype-check` JSON command-line tool |
 | [`python/`](python/) | Python package `dgptype`: AST dataclasses, `check` (calls the Lean binary), the NumPy/SciPy sampler `sample`, and tests |
+| [`examples/`](examples/) | Tutorial notebook |
 | [`eval/`](eval/) | Evaluation scripts and their outputs (`eval/results/`) for the paper |
 | [`artifact/`](artifact/) | `Dockerfile` and `reproduce.sh`, which rebuild the proofs and rerun every check and experiment |
 | [`paper/`](paper/) | LaTeX source and PDF of the paper |
+| [`.github/workflows/`](.github/workflows/) | CI: platform wheels, the proofs and the axiom audit |
 
 ## Installation
+
+### Use the checker (no Lean needed)
+
+Platform wheels bundle the compiled checker for macOS 11 or later (Apple silicon and Intel) and
+Linux (x86-64 and ARM64). They are built by CI and attached to each
+[GitHub release](../../releases). With Python 3.12 or later:
+
+```bash
+pip install dgptype-<version>-<platform>.whl
+```
+
+The bundled binary is compiled from `lean/`, and the soundness proof is about that code, so you do
+not need Lean to use the checker; you need it only to check the proofs yourself.
+
+### Build from source and check the proofs
 
 Requirements: [elan](https://github.com/leanprover/elan) (the Lean toolchain is pinned in
 `lean/lean-toolchain`) and [uv](https://docs.astral.sh/uv/) with Python 3.12 or later.
@@ -51,7 +74,10 @@ uv run pytest -q
 ```
 
 `lake build` produces `lean/.lake/build/bin/dgptype-check`, which the Python package finds
-automatically.
+automatically. To build only the checker, without compiling Mathlib, run `lake build dgptype-check`
+(about a minute; on macOS set `MACOSX_DEPLOYMENT_TARGET=11.0` first). `cd python && uv build --wheel`
+then produces a platform wheel that bundles it. The package looks for the binary in the
+`DGPTYPE_CHECK` environment variable, then in the wheel, then in `lean/.lake/build/bin/`.
 
 ---
 

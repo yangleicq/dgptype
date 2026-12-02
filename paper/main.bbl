@@ -31,6 +31,12 @@ Bach, P., Chernozhukov, V., Kurz, M.S., Spindler, M.: {DoubleML} -- an
   object-oriented implementation of double machine learning in {Python}.
   Journal of Machine Learning Research  \textbf{23}(53), ~1--6 (2022)
 
+\bibitem{bagnall2023zar}
+Bagnall, A., Stewart, G., Banerjee, A.: Formally verified samplers from
+  probabilistic programs with loops and conditioning. Proceedings of the {ACM}
+  on Programming Languages  \textbf{7}({PLDI}),  1--24 (2023).
+  \doi{10.1145/3591220}
+
 \bibitem{bao2025bluebell}
 Bao, J., D'Osualdo, E., Farzan, A.: Bluebell: An alliance of relational lifting
   and independence for probabilistic reasoning. Proc. ACM Program. Lang.
@@ -60,6 +66,12 @@ Bingham, E., Chen, J.P., Jankowiak, M., Obermeyer, F., Pradhan, N., Karaletsos,
   T., Singh, R., Szerlip, P., Horsfall, P., Goodman, N.D.: Pyro: Deep universal
   probabilistic programming. Journal of Machine Learning Research
   \textbf{20}(28), ~1--6 (2019)
+
+\bibitem{boeck2024lasapp}
+B{\"o}ck, M., Schr{\"o}der, M., Cito, J.: Language-agnostic static analysis of
+  probabilistic programs. In: Proceedings of the 39th {IEEE/ACM} International
+  Conference on Automated Software Engineering ({ASE} 2024). pp. 78--90. ACM
+  (2024). \doi{10.1145/3691620.3695031}
 
 \bibitem{cameron2008bootstrap}
 Cameron, A.C., Gelbach, J.B., Miller, D.L.: Bootstrap-based improvements for

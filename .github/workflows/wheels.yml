@@ -1,0 +1,98 @@
+# Build platform wheels that bundle the compiled `dgptype-check` binary, test them in a clean
+# environment, and publish them on version tags. Building the checker does not compile Mathlib:
+# `Main.lean` imports only `DGPType.Syntax` and `DGPType.Checker`, so `lake build dgptype-check`
+# fetches the Mathlib sources (pinned in lake-manifest.json) but compiles only the checker.
+# The proofs are checked by the separate `proofs` job.
+name: wheels
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  wheel:
+    name: wheel (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-14: arm64; macos-15-intel: x86_64; ubuntu-*-arm needs a public repository or a paid plan
+        os: [macos-14, macos-15-intel, ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.os }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Lake packages
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake/packages
+          key: lake-packages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}
+
+      - name: Build dgptype-check
+        working-directory: lean
+        run: lake build dgptype-check
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Build wheel
+        working-directory: python
+        run: uv build --wheel
+
+      - name: Test the wheel in a clean environment
+        working-directory: python
+        run: |
+          uv venv /tmp/wheeltest -p 3.12
+          VIRTUAL_ENV=/tmp/wheeltest uv pip install dist/*.whl pytest
+          /tmp/wheeltest/bin/python -m pytest -q -p no:cacheprovider tests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.os }}
+          path: python/dist/*.whl
+
+  proofs:
+    name: proofs and axiom audit
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build all proofs with the prebuilt Mathlib cache
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build
+      - name: Axiom audit
+        working-directory: lean
+        run: |
+          lake env lean AxiomAudit.lean | tee audit.txt
+          ! grep -q sorryAx audit.txt
+
+  release:
+    name: attach wheels to the GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [wheel, proofs]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.whl

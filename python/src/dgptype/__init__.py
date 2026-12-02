@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import enum
 import json
+import os
 import subprocess
 from dataclasses import dataclass
 from fractions import Fraction
@@ -1078,19 +1079,32 @@ Contract = (Contract | CondIndep | MeanIndep | ClusterCondIndep | NonDegenerate 
 
 
 # --------------------------------------------------------------------------- Lean binary bridge
-DEFAULT_BIN = Path(__file__).resolve().parents[3] / "lean" / ".lake" / "build" / "bin" / "dgptype-check"
+_BUNDLED_BIN = Path(__file__).resolve().parent / "bin" / "dgptype-check"
+_SOURCE_BIN = Path(__file__).resolve().parents[3] / "lean" / ".lake" / "build" / "bin" / "dgptype-check"
+
+
+def _find_binary() -> Path:
+    """Locate `dgptype-check`: the `DGPTYPE_CHECK` environment variable, then the binary bundled in a
+    platform wheel, then the binary built by `lake build` in a source checkout."""
+    env = os.environ.get("DGPTYPE_CHECK")
+    if env:
+        return Path(env)
+    return _BUNDLED_BIN if _BUNDLED_BIN.is_file() else _SOURCE_BIN
+
+
+DEFAULT_BIN = _find_binary()
 
 
 def check(dgp: DGP, contract: Contract, *, binary: str | Path = DEFAULT_BIN) -> Verdict:
     """Invoke the Lean 4-verified executable checker on a canonical JSON AST."""
     payload = json.dumps({"dgp": dgp.to_json(), "contract": contract.to_json()})
-    proc = subprocess.run(
-        [str(binary)],
-        input=payload,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
+    try:
+        proc = subprocess.run([str(binary)], input=payload, text=True, capture_output=True, check=False)
+    except FileNotFoundError:
+        raise FileNotFoundError(
+            f"dgptype-check not found at {binary}. Install a platform wheel, which bundles the binary, "
+            "run `lake build` in lean/ of a source checkout, or set DGPTYPE_CHECK to the binary's path."
+        ) from None
     if proc.returncode != 0:
         raise RuntimeError(f"dgptype-check failed (exit {proc.returncode}): {proc.stdout} {proc.stderr}")
     resp = json.loads(proc.stdout)
