@@ -259,7 +259,7 @@ Combine any contracts with `Conj(c1, c2)` (certifies iff both certify; refutes i
 | `Bounded()` | Scalar / primary-expr DGPs | $e \in L^\infty$ | Refutes Normal, $t_\nu$, Gamma, independent sums, and $\exp(e)$ with full-support $e$ |
 | `DesignInLp(p)` | `ClusterLinear` | $x \in L^p \land u \in L^p$ | Refutes if either $x$ or $u$ is refuted in $L^p$ |
 | `RowExchangeable()` | Row / vector / two-sample / Cox / multinomial | Joint law invariant under all row permutations | — |
-| `ClusterIndep(min_G)` | Clustered / row / vector / two-sample / Cox / multinomial | $\ge \text{min\_G}$ mutually independent clusters | Refutes `ConstantBroadcast` for $G \ge 2$ and non-degenerate `dist` |
+| `ClusterIndep(min_G)` | Clustered / row / vector / two-sample / Cox / multinomial | At least `min_G` mutually independent clusters | Refutes `ConstantBroadcast` for $G \ge 2$ and non-degenerate `dist` |
 | `Gaussian()` | Scalar / primary-expr DGPs | $e \sim \mathcal{N}(\mu, v)$ ($v \ge 0$) | Refutes bounded non-degenerate expressions |
 | `JointlyGaussian()` | `IIDVec` | Every linear combination of row components is Gaussian | Refutes if any component is bounded non-degenerate |
 | `Symmetric(center)` | Scalar / primary-expr DGPs | $e - c =_d c - e$ | Refutes if a different exact center of symmetry is derived |
