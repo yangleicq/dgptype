@@ -28,6 +28,7 @@ from dgptype import (
     Uniform,
     Verdict,
     check,
+    check_batch,
 )
 
 X = Draw("x", Normal(0, 1))
@@ -93,3 +94,26 @@ def test_covariance_witness_needs_non_degenerate_draws(p):
     y = Draw("y", Normal(0, 1))
     assert check(ScalarDGP(X), Dependent([Add(b, X)], [Add(b, y)], [])) == Verdict.UNKNOWN
     assert check(ScalarDGP(X), Correlated(Add(b, X), Add(b, y))) == Verdict.UNKNOWN
+
+
+def test_check_batch_empty():
+    assert check_batch([]) == []
+
+
+def test_check_batch_matches_check():
+    queries = [
+        (ScalarDGP(X), InLp(4)),
+        (ScalarDGP(Draw("t", StudentT(3))), InLp(4)),
+        (ScalarDGP(X), CondIndep([UNDECIDED], [X], [])),
+        (ScalarDGP(X), CondIndep([UNDEFINED], [X], [])),
+    ]
+    assert check_batch(queries) == [check(q, c) for q, c in queries]
+
+
+def test_dgptype_check_env_resolved_dynamically(monkeypatch, tmp_path):
+    missing = tmp_path / "no-such-dgptype-check"
+    monkeypatch.setenv("DGPTYPE_CHECK", str(missing))
+    with pytest.raises(FileNotFoundError, match="no-such-dgptype-check"):
+        check(ScalarDGP(X), InLp(2))
+    with pytest.raises(FileNotFoundError, match="no-such-dgptype-check"):
+        check_batch([(ScalarDGP(X), InLp(2))])

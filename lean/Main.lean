@@ -9,7 +9,7 @@ open DGPType
 
 Reads a canonical JSON request `{"dgp": ..., "contract": ...}` from stdin,
 runs the Lean-verified executable checker `DGPType.check`, and prints a JSON
-response `{"verdict": "CERTIFIED" | "UNKNOWN" | "REFUTED"}` to stdout.
+response `{"verdict": "CERTIFIED" | "UNKNOWN" | "REFUTED" | "INVALID_INPUT"}` to stdout.
 -/
 
 private def parseRat (j : Json) : Except String Rat := do

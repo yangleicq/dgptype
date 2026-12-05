@@ -6,6 +6,7 @@ import enum
 import json
 import os
 import subprocess
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -448,7 +449,6 @@ DGP = (
     | BanditOPE
 )
 
-# BEGIN t1pv
 @dataclass(frozen=True)
 class GaussianPValues:
     """``m`` one-sided Gaussian p-values ``p_i = 1 - Phi(z_i)`` with ``z_i ~ N(mu_i, 1)``,
@@ -473,10 +473,8 @@ class GaussianPValues:
 
 
 DGP = DGP | GaussianPValues
-# END t1pv
 
 
-# BEGIN t1vec
 @dataclass(frozen=True)
 class IIDVec:
     """`n` i.i.d. rows, each a vector `(e_0, ..., e_{k-1})` of expressions over shared draw IDs
@@ -493,9 +491,7 @@ class IIDVec:
 
 
 DGP = DGP | IIDVec
-# END t1vec
 
-# BEGIN t2glm
 @dataclass(frozen=True)
 class GlmFamily:
     """GLM response family: ``binomial_logit`` (Bernoulli, ``mu = sigmoid(eta)``), ``poisson_log``
@@ -541,10 +537,8 @@ class GlmVec:
 
 
 DGP = DGP | GlmVec
-# END t2glm
 
 
-# BEGIN t2reg
 @dataclass(frozen=True)
 class LinearVec:
     """``n`` i.i.d. rows of a vector linear regression ``y = beta0 + sum_k beta[k-1] x_k + u``
@@ -573,7 +567,6 @@ class LinearVec:
 
 
 DGP = DGP | LinearVec
-# END t2reg
 
 
 # --------------------------------------------------------------------------- Contracts
@@ -644,7 +637,6 @@ class DesignInLp:
 
 Contract = HasSupport | InLp | Bounded | RowExchangeable | ClusterIndep | NamedTarget | Conj | DesignInLp
 
-# BEGIN t1sym
 @dataclass(frozen=True)
 class Symmetric:
     """The law of the DGP's primary expression is symmetric about ``center``:
@@ -657,9 +649,7 @@ class Symmetric:
 
 
 Contract = Contract | Symmetric
-# END t1sym
 
-# BEGIN t1pv
 @dataclass(frozen=True)
 class NullsUniform:
     """Every null (``mu_i = 0``) p-value of a ``GaussianPValues`` DGP is ``U[0, 1]``."""
@@ -669,9 +659,7 @@ class NullsUniform:
 
 
 Contract = Contract | NullsUniform
-# END t1pv
 
-# BEGIN t2prds
 @dataclass(frozen=True)
 class Prds:
     """PRDS of the null one-sided p-values ``p_i = 1 - Phi(z_i)`` of a ``GaussianPValues`` DGP:
@@ -684,10 +672,8 @@ class Prds:
 
 
 Contract = Contract | Prds
-# END t2prds
 
 
-# BEGIN t1cat
 # --------------------------------------------------------------------------- Tier 1: categorical / bandit
 def _rat_list(xs: Any) -> list[dict[str, int]]:
     return [_rat_json(x) for x in xs]
@@ -755,10 +741,8 @@ class Overlap:
 Dist = Dist | Categorical
 DGP = DGP | Bandit
 Contract = Contract | Overlap
-# END t1cat
 
 
-# BEGIN t1vec
 @dataclass(frozen=True)
 class Component:
     """Component `j` (0-based) of an `IIDVec` row satisfies `contract`."""
@@ -803,9 +787,7 @@ class EqualScale:
 
 
 Contract = Contract | Component | Gaussian | JointlyGaussian | EqualLaw | EqualScale
-# END t1vec
 
-# BEGIN t2coef
 @dataclass(frozen=True)
 class NamedCoef:
     """Coefficient ``j`` (0 = intercept, ``k >= 1`` = regressor ``k``) of the named population
@@ -820,10 +802,8 @@ class NamedCoef:
 
 
 Contract = Contract | NamedCoef
-# END t2coef
 
 
-# BEGIN t2reg
 @dataclass(frozen=True)
 class HuberCoef:
     """Coefficient ``j`` of the population Huber regression with threshold ``k > 0``
@@ -838,10 +818,8 @@ class HuberCoef:
 
 
 Contract = Contract | HuberCoef
-# END t2reg
 
 
-# BEGIN t3
 @dataclass(frozen=True)
 class AR1:
     """First-order autoregressive time series ``X_t = phi * X_{t-1} + eps_t``."""
@@ -937,10 +915,8 @@ class WeightedExchangeable:
 
 DGP = DGP | AR1 | SurvivalCox | MultinomialLogit | WeightedCovShift
 Contract = Contract | Stationary | IndepCensoring | WeightedExchangeable
-# END t3
 
 
-# BEGIN condindep
 @dataclass(frozen=True)
 class CondIndep:
     """Conditional independence ``A ⊥ B | C`` of the vectors of row expressions ``a``, ``b``
@@ -992,7 +968,6 @@ class ClusterCondIndep:
         return {"kind": "cluster_cond_indep", "cs": [x.to_json() for x in self.c]}
 
 
-# BEGIN props
 @dataclass(frozen=True)
 class NonDegenerate:
     """The primary expression is non-degenerate: its law is not a point mass."""
@@ -1070,17 +1045,16 @@ class Dependent:
             "bs": [e.to_json() for e in self.b],
             "cs": [e.to_json() for e in self.c],
         }
-# END props
 
 
 Contract = (Contract | CondIndep | MeanIndep | ClusterCondIndep | NonDegenerate | Correlated
             | FullRankDesign | SubGaussian | NoAtoms | Lipschitz | Dependent)
-# END condindep
 
 
 # --------------------------------------------------------------------------- Lean binary bridge
 _BUNDLED_BIN = Path(__file__).resolve().parent / "bin" / "dgptype-check"
-_SOURCE_BIN = Path(__file__).resolve().parents[3] / "lean" / ".lake" / "build" / "bin" / "dgptype-check"
+_PARENTS = Path(__file__).resolve().parents
+_SOURCE_BIN = (_PARENTS[3] if len(_PARENTS) > 3 else _PARENTS[-1]) / "lean" / ".lake" / "build" / "bin" / "dgptype-check"
 
 
 def _find_binary() -> Path:
@@ -1095,29 +1069,56 @@ def _find_binary() -> Path:
 DEFAULT_BIN = _find_binary()
 
 
-def check(dgp: DGP, contract: Contract, *, binary: str | Path = DEFAULT_BIN) -> Verdict:
+def _not_found_error(binary: Path) -> FileNotFoundError:
+    return FileNotFoundError(
+        f"dgptype-check not found at {binary}. Install a platform wheel, which bundles the binary, "
+        "run `lake build` in lean/ of a source checkout, or set DGPTYPE_CHECK to the binary's path."
+    )
+
+
+def check(dgp: DGP, contract: Contract, *, binary: str | Path | None = None) -> Verdict:
     """Invoke the Lean 4-verified executable checker on a canonical JSON AST."""
+    bin_path = _find_binary() if binary is None else Path(binary)
     payload = json.dumps({"dgp": dgp.to_json(), "contract": contract.to_json()})
     try:
-        proc = subprocess.run([str(binary)], input=payload, text=True, capture_output=True, check=False)
+        proc = subprocess.run([str(bin_path)], input=payload, text=True, capture_output=True, check=False)
     except FileNotFoundError:
-        raise FileNotFoundError(
-            f"dgptype-check not found at {binary}. Install a platform wheel, which bundles the binary, "
-            "run `lake build` in lean/ of a source checkout, or set DGPTYPE_CHECK to the binary's path."
-        ) from None
+        raise _not_found_error(bin_path) from None
     if proc.returncode != 0:
         raise RuntimeError(f"dgptype-check failed (exit {proc.returncode}): {proc.stdout} {proc.stderr}")
     resp = json.loads(proc.stdout)
     return Verdict(resp["verdict"])
 
 
+def check_batch(
+    queries: Iterable[tuple[DGP, Contract]], *, binary: str | Path | None = None
+) -> list[Verdict]:
+    """Check multiple ``(dgp, contract)`` pairs in a single ``dgptype-check --batch`` invocation."""
+    items = list(queries)
+    if not items:
+        return []
+    bin_path = _find_binary() if binary is None else Path(binary)
+    payload = "\n".join(
+        json.dumps({"dgp": dgp.to_json(), "contract": contract.to_json()}, separators=(",", ":"))
+        for dgp, contract in items
+    ) + "\n"
+    try:
+        proc = subprocess.run(
+            [str(bin_path), "--batch"], input=payload, text=True, capture_output=True, check=False
+        )
+    except FileNotFoundError:
+        raise _not_found_error(bin_path) from None
+    if proc.returncode != 0:
+        raise RuntimeError(f"dgptype-check --batch failed (exit {proc.returncode}): {proc.stdout} {proc.stderr}")
+    lines = [line for line in proc.stdout.splitlines() if line.strip()]
+    if len(lines) != len(items):
+        raise RuntimeError(
+            f"dgptype-check --batch returned {len(lines)} lines for {len(items)} queries"
+        )
+    return [Verdict(json.loads(line)["verdict"]) for line in lines]
+
+
 from .sample import Sample, sample  # noqa: E402  (sample.py imports the AST classes above)
-# BEGIN t1vec
 from .sample import sample_two_sample, sample_vec  # noqa: E402
-# END t1vec
-# BEGIN t2reg
 from .sample import sample_linear_vec  # noqa: E402
-# END t2reg
-# BEGIN t2glm
 from .sample import sample_glm  # noqa: E402
-# END t2glm

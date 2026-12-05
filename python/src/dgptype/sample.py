@@ -56,25 +56,15 @@ from . import (
     TruncNormal,
     Uniform,
 )
-# BEGIN t1cat
 from . import Bandit, Categorical
-# END t1cat
 from . import DGP as DGPType
-# BEGIN t1pv
 from . import GaussianPValues
-# END t1pv
 from . import Dist as DistType
 from . import Expr as ExprType
 
-# BEGIN t1vec
 from . import IIDVec, TwoSample
-# END t1vec
-# BEGIN t2reg
 from . import LinearVec
-# END t2reg
-# BEGIN t2glm
 from . import GlmVec
-# END t2glm
 
 _Key = tuple[str, str]
 
@@ -112,11 +102,9 @@ def _check_dist(d: DistType) -> None:
             ok = 0 <= _q(p) <= 1
         case Gamma(k):
             ok = _q(k) > 0
-        # BEGIN t1cat
         case Categorical(probs):
             ps = [_q(p) for p in probs]
             ok = len(ps) > 0 and all(p >= 0 for p in ps) and sum(ps) == 1
-        # END t1cat
         case _:
             raise TypeError(f"not a distribution: {d!r}")
     if not ok:
@@ -176,11 +164,9 @@ def _draw(d: DistType, rng: np.random.Generator, size: int) -> np.ndarray:
             return (rng.random(size) < _f(p)).astype(float)
         case Gamma(k):
             return rng.gamma(_f(k), 1.0, size)
-        # BEGIN t1cat
         case Categorical(probs):
             p = np.array([_f(x) for x in probs])
             return rng.choice(len(p), size=size, p=p / p.sum()).astype(float)
-        # END t1cat
     raise TypeError(f"not a distribution: {d!r}")
 
 
@@ -204,10 +190,8 @@ def _exact_dist_mean(d: DistType) -> float | None:
             return _f(p)
         case Gamma(k):
             return _f(k)
-        # BEGIN t1cat
         case Categorical(probs):
             return float(sum(i * _q(p) for i, p in enumerate(probs)))
-        # END t1cat
     return None
 
 
@@ -434,12 +418,10 @@ def sample(
     has no exact closed-form mean in the sampler, ``NotImplementedError`` is raised unless
     ``allow_approx_center=True`` is explicitly passed.
     """
-    # BEGIN t1cat
     if isinstance(q, Bandit):
         if n is not None:
             raise ValueError("Bandit fixes its own size; do not pass n")
         return sample_bandit(q, rng)
-    # END t1cat
     D = _design(q, n)
     sizes = np.asarray(D.sizes)
     cl = np.repeat(np.arange(len(sizes)), sizes)
@@ -462,7 +444,6 @@ def sample(
     return Sample(cluster=cl, x=x, y=y)
 
 
-# BEGIN t1cat
 # --------------------------------------------------------------------------- tabular bandit
 @dataclass(frozen=True)
 class BanditSample:
@@ -531,8 +512,6 @@ def sample_bandit(q: Bandit, rng: np.random.Generator) -> BanditSample:
     lp, tp, rw = mu_a[ctx, act], pi_a[ctx, act], m_a[ctx, act]
     ipw = np.divide(tp, lp, out=np.zeros(n), where=lp > 0) * rw
     return BanditSample(ctx, act, lp, tp, rw, ipw)
-# END t1cat
-# BEGIN t1pv
 def _pv_validate(q: "GaussianPValues") -> None:
     """``pvValid`` of the Lean checker (``DGP.valid`` of ``gaussianPValues``)."""
     rho = _q(q.rho)
@@ -573,8 +552,6 @@ def sample_pvalues(q: "GaussianPValues", rng: np.random.Generator, reps: int) ->
         start += b
     z += np.asarray([_f(x) for x in q.mu])
     return special.ndtr(-z)  # 1 - Phi(z), numerically stable in the upper tail
-# END t1pv
-# BEGIN t1vec
 def _rows(
     exprs: list[ExprType],
     n: int,
@@ -623,8 +600,6 @@ def sample_two_sample(
         _rows([q.e1], q.n1, rng, allow_approx_center=allow_approx_center)[:, 0],
         _rows([q.e2], q.n2, rng, allow_approx_center=allow_approx_center)[:, 0],
     )
-# END t1vec
-# BEGIN t2reg
 def sample_linear_vec(
     q: LinearVec,
     rng: np.random.Generator,
@@ -640,8 +615,6 @@ def sample_linear_vec(
     rows = _rows(list(q.xs) + [q.u], q.n, rng, allow_approx_center=allow_approx_center)
     x, u = rows[:, :k], rows[:, k]
     return x, _f(q.beta0) + x @ np.asarray([_f(b) for b in q.beta]) + u
-# END t2reg
-# BEGIN t2glm
 def sample_glm(
     q: GlmVec,
     rng: np.random.Generator,
@@ -671,4 +644,3 @@ def sample_glm(
         mu = np.exp(eta)
         y = rng.negative_binomial(theta, theta / (theta + mu)).astype(float)
     return x, y
-# END t2glm

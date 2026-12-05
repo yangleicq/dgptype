@@ -79,7 +79,18 @@ jobs:
         working-directory: lean
         run: |
           lake env lean AxiomAudit.lean | tee audit.txt
-          ! grep -q sorryAx audit.txt
+          expected=$(grep -c '^#print axioms' AxiomAudit.lean)
+          seen=$(grep -Ec "depends on axioms|does not depend on any axioms" audit.txt || true)
+          [ "$expected" -gt 0 ] && [ "$seen" -eq "$expected" ] \
+            || { echo "audit output has $seen axiom reports, expected $expected"; exit 1; }
+          if grep -q 'sorryAx' audit.txt; then echo "sorryAx found in axiom audit"; exit 1; fi
+          if grep -Ev "depends on axioms: \[|does not depend on any axioms" audit.txt | grep -q .; then
+            echo "unexpected output from the axiom audit (error or warning)"; exit 1
+          fi
+          bad=$(grep -o 'axioms: \[.*\]' audit.txt | sed 's/^axioms: \[//; s/\]$//' | tr ',' '\n' \
+                  | sed 's/^ *//; s/ *$//' | grep -v '^$' | grep -Evx 'propext|Classical\.choice|Quot\.sound' || true)
+          [ -z "$bad" ] || { echo "non-standard axioms: $bad"; exit 1; }
+          printf '%s theorems audited; only propext, Classical.choice, Quot.sound used.\n' "$expected"
 
   release:
     name: attach wheels to the GitHub release
