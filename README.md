@@ -3,8 +3,8 @@
 **A Lean-verified assumption checker for statistical data-generating processes.**
 
 Paper: *DGPType: A Lean-Verified Assumption Checker for Statistical Data-Generating Processes*,
-by Lei Yang, Fei Jiang, Tianyu Ding and Yi Wang. The arXiv link will be added here once the paper is
-posted; the LaTeX source and PDF are in [`paper/`](paper/).
+by Lei Yang, Fei Jiang, Tianyu Ding and Yi Wang, [arXiv:2612.06863](https://arxiv.org/abs/2612.06863)
+([PDF](https://arxiv.org/pdf/2612.06863)). The LaTeX source is in [`paper/`](paper/).
 
 Simulation studies evaluate statistical methods on data-generating processes (DGPs), but the
 assumptions behind each method (overlap of propensity scores, finite moments, independent clusters,
@@ -41,7 +41,7 @@ before any data are drawn.
 | [`examples/`](examples/) | Tutorial notebook |
 | [`eval/`](eval/) | Evaluation scripts and their outputs (`eval/results/`) for the paper |
 | [`artifact/`](artifact/) | `Dockerfile` and `reproduce.sh`, which rebuild the proofs and rerun every check and experiment |
-| [`paper/`](paper/) | LaTeX source and PDF of the paper |
+| [`paper/`](paper/) | LaTeX source of the paper (PDF on [arXiv](https://arxiv.org/abs/2612.06863)) |
 | [`.github/workflows/`](.github/workflows/) | CI: platform wheels, the proofs and the axiom audit |
 
 ## Installation
@@ -638,10 +638,13 @@ depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
 ```bibtex
 @misc{yang2026dgptype,
-  title  = {{DGPType}: A Lean-Verified Assumption Checker for Statistical Data-Generating Processes},
-  author = {Yang, Lei and Jiang, Fei and Ding, Tianyu and Wang, Yi},
-  year   = {2026},
-  note   = {arXiv preprint}
+  title         = {{DGPType}: A Lean-Verified Assumption Checker for Statistical Data-Generating Processes},
+  author        = {Yang, Lei and Jiang, Fei and Ding, Tianyu and Wang, Yi},
+  year          = {2026},
+  eprint        = {2612.06863},
+  archivePrefix = {arXiv},
+  primaryClass  = {stat.ME},
+  url           = {https://arxiv.org/abs/2612.06863}
 }
 ```
 

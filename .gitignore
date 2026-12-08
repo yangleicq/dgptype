@@ -11,5 +11,6 @@ paper/*.out
 paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
+paper/*.pdf
 .DS_Store
 python/dist/
