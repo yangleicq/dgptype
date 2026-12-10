@@ -61,6 +61,17 @@ Bartocci, E., Kov{\'a}cs, L., Stankovi{\v c}, M.: Mora -- automatic generation
   12078, pp. 492--498. Springer, Cham (2020).
   \doi{10.1007/978-3-030-45190-5_28}
 
+\bibitem{benjamini1995controlling}
+Benjamini, Y., Hochberg, Y.: Controlling the false discovery rate: A practical
+  and powerful approach to multiple testing. Journal of the Royal Statistical
+  Society: Series B (Methodological)  \textbf{57}(1),  289--300 (1995).
+  \doi{10.1111/j.2517-6161.1995.tb02031.x}
+
+\bibitem{benjamini2001control}
+Benjamini, Y., Yekutieli, D.: The control of the false discovery rate in
+  multiple testing under dependency. The Annals of Statistics  \textbf{29}(4),
+  1165--1188 (2001). \doi{10.1214/aos/1013699998}
+
 \bibitem{bingham2019pyro}
 Bingham, E., Chen, J.P., Jankowiak, M., Obermeyer, F., Pradhan, N., Karaletsos,
   T., Singh, R., Szerlip, P., Horsfall, P., Goodman, N.D.: Pyro: Deep universal
