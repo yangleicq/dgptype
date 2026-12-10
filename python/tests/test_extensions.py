@@ -3,9 +3,11 @@ and PotentialOutcomes / NamedTarget('ate', val) (#3)."""
 from __future__ import annotations
 
 from fractions import Fraction as F
+
 import numpy as np
 
 from dgptype import (
+    GLM,
     Add,
     BanditOPE,
     Bernoulli,
@@ -16,7 +18,6 @@ from dgptype import (
     Const,
     Draw,
     Exp,
-    GLM,
     HasSupport,
     InLp,
     Logistic,

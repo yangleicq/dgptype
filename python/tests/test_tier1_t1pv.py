@@ -14,8 +14,8 @@ from scipy import stats
 from dgptype import (
     Draw,
     GaussianPValues,
-    NullsUniform,
     Normal,
+    NullsUniform,
     ScalarDGP,
     Verdict,
     check,

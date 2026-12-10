@@ -6,6 +6,7 @@ from fractions import Fraction
 
 from dgptype import (
     DEFAULT_BIN,
+    IID,
     Add,
     Bernoulli,
     Bounded,
@@ -15,7 +16,6 @@ from dgptype import (
     ConstantBroadcast,
     Draw,
     HasSupport,
-    IID,
     InLp,
     LinearClustered,
     Logistic,

@@ -17,36 +17,43 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Callable
 
 import numpy as np
 from scipy import special, stats
 
+from . import DGP as DGPType
 from . import (
     GLM,
     IID,
-    BanditOPE,
     Abs,
     Add,
+    Bandit,
+    BanditOPE,
     Bernoulli,
+    Categorical,
     Center,
     Clip,
-    ClusterLinear,
     Clustered,
+    ClusterLinear,
     Const,
     ConstantBroadcast,
     Draw,
     Exp,
     Gamma,
+    GaussianPValues,
+    GlmVec,
+    IIDVec,
     Ind,
     LinearClustered,
+    LinearVec,
     Logistic,
-    Ncdf,
-    PotentialOutcomes,
     Mul,
+    Ncdf,
     Normal,
+    PotentialOutcomes,
     PropensityModel,
     RatLike,
     ScalarDGP,
@@ -56,17 +63,11 @@ from . import (
     StudentT,
     Tanh,
     TruncNormal,
+    TwoSample,
     Uniform,
 )
-from . import Bandit, Categorical
-from . import DGP as DGPType
-from . import GaussianPValues
 from . import Dist as DistType
 from . import Expr as ExprType
-
-from . import IIDVec, TwoSample
-from . import LinearVec
-from . import GlmVec
 
 _Key = tuple[str, str]
 
@@ -529,7 +530,7 @@ def sample_bandit(q: Bandit, rng: np.random.Generator) -> BanditSample:
     lp, tp, rw = mu_a[ctx, act], pi_a[ctx, act], m_a[ctx, act]
     ipw = np.divide(tp, lp, out=np.zeros(n), where=lp > 0) * rw
     return BanditSample(ctx, act, lp, tp, rw, ipw)
-def _pv_validate(q: "GaussianPValues") -> None:
+def _pv_validate(q: GaussianPValues) -> None:
     """``pvValid`` of the Lean checker (``DGP.valid`` of ``gaussianPValues``)."""
     rho = _q(q.rho)
     sizes = list(q.block_sizes)
@@ -545,7 +546,7 @@ def _pv_validate(q: "GaussianPValues") -> None:
         raise ValueError("GaussianPValues: the block correlation matrix is not positive semi-definite")
 
 
-def sample_pvalues(q: "GaussianPValues", rng: np.random.Generator, reps: int) -> np.ndarray:
+def sample_pvalues(q: GaussianPValues, rng: np.random.Generator, reps: int) -> np.ndarray:
     """``reps`` independent replicates of the p-value vector of ``q``, shape ``(reps, m)``.
 
     Mirrors the Lean denotation (``pvZ`` / ``pvP`` in ``Checker.lean``): ``p_i = 1 - Phi(z_i)`` with

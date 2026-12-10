@@ -1120,10 +1120,15 @@ def check_batch(
     return [Verdict(json.loads(line)["verdict"]) for line in lines]
 
 
-from .sample import Sample, sample  # noqa: E402  (sample.py imports the AST classes above)
-from .sample import sample_two_sample, sample_vec  # noqa: E402
-from .sample import sample_linear_vec  # noqa: E402
-from .sample import sample_glm  # noqa: E402
+# sample.py imports the AST classes above, so it is imported last.
+from .sample import (  # noqa: E402
+    Sample,
+    sample,
+    sample_glm,
+    sample_linear_vec,
+    sample_two_sample,
+    sample_vec,
+)
 
 __all__ = [
     "AR1", "Abs", "Add", "Bandit", "BanditOPE", "Bernoulli", "Bounded", "Categorical", "Center", "Clip",

@@ -9,8 +9,8 @@ from scipy import stats
 from dgptype import (
     IID,
     Add,
-    Bounded,
     Bernoulli,
+    Bounded,
     Clip,
     ClusterIndep,
     Component,
