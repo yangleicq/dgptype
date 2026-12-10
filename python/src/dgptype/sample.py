@@ -596,6 +596,7 @@ def sample_two_sample(
     """Draw one dataset from ``TwoSample``: arm-1 values (length ``n1``) and arm-2 values (``n2``)."""
     if q.n1 < 1 or q.n2 < 1:
         raise ValueError("TwoSample needs n1, n2 >= 1")
+    _check_consistent(_decls(q.e1) + _decls(q.e2))  # the checker validates both arms together
     return (
         _rows([q.e1], q.n1, rng, allow_approx_center=allow_approx_center)[:, 0],
         _rows([q.e2], q.n2, rng, allow_approx_center=allow_approx_center)[:, 0],

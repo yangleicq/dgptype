@@ -179,6 +179,14 @@ def test_sample_vec_validation():
         sample_vec(IIDVec(5, [N("x"), Un("x", 0, 1)]), rng)
 
 
+def test_two_sample_rejects_id_clash_across_arms():
+    # the checker answers INVALID when one ID has two laws across the arms; the sampler must agree
+    clash = TwoSample(5, 5, N("x"), Un("x", 0, 1))
+    assert check(clash, EqualLaw()) is I
+    with pytest.raises(ValueError):
+        sample_two_sample(clash, np.random.default_rng(0))
+
+
 def test_sampler_agrees_with_jointly_gaussian_verdicts():
     rng = np.random.default_rng(2)
     # certified: every linear combination of a sample is consistent with a normal law
