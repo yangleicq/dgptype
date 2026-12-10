@@ -458,7 +458,7 @@ assert check(ScalarDGP(x), Lipschitz(m, [x], F(5, 4))) is Verdict.CERTIFIED
 
 | Function | Supported DGP Constructors | Return Value |
 |---|---|---|
-| `sample(q, rng, n=None)` | `ScalarDGP`, `PropensityModel` (pass `n`), `IID`, `Clustered`, `ConstantBroadcast`, `LinearClustered`, `ClusterLinear`, `PotentialOutcomes`, `Bandit` | `Sample(cluster, x, y)` (or `BanditSample` for `Bandit`) |
+| `sample(q, rng, n=None)` | `ScalarDGP`, `PropensityModel` (pass `n`), `IID`, `Clustered`, `ConstantBroadcast`, `LinearClustered`, `ClusterLinear`, `PotentialOutcomes`, `GLM` (rows `(e_x, e_eta)`), `BanditOPE` (rows `(e_prop, e_reward)`), `Bandit` | `Sample(cluster, x, y)` (or `BanditSample` for `Bandit`) |
 | `sample_vec(q, rng)` | `IIDVec` | `(n, k)` NumPy array |
 | `sample_two_sample(q, rng)` | `TwoSample` | `(arm1, arm2)` tuple of 1-D arrays |
 | `sample_linear_vec(q, rng)` | `LinearVec` | `(X, y)` tuple |

@@ -25,7 +25,9 @@ import numpy as np
 from scipy import special, stats
 
 from . import (
+    GLM,
     IID,
+    BanditOPE,
     Abs,
     Add,
     Bernoulli,
@@ -398,6 +400,16 @@ def _design(q: DGPType, n: int | None) -> _Design:
                 raise ValueError("PotentialOutcomes needs n >= 1")
             _check_consistent(_decls(e_x) + _decls(e_prop) + _decls(e_y0) + _decls(e_y1))
             return _Design([1] * n_, frozenset(), frozenset(), e_x, Add(e_y1, Scale(-1, e_y0)))
+        case GLM(n_, e_x, e_eta, _):
+            if n_ < 1:
+                raise ValueError("GLM needs n >= 1")
+            _check_consistent(_decls(e_x) + _decls(e_eta))
+            return _Design([1] * n_, frozenset(), frozenset(), e_x, e_eta)
+        case BanditOPE(n_, e_prop, e_reward):
+            if n_ < 1:
+                raise ValueError("BanditOPE needs n >= 1")
+            _check_consistent(_decls(e_prop) + _decls(e_reward))
+            return _Design([1] * n_, frozenset(), frozenset(), e_prop, e_reward)
     raise TypeError(f"not a DGP: {q!r}")
 
 
@@ -411,7 +423,9 @@ def sample(
     """Draw one dataset from ``q``.
 
     Row designs (``IID``, ``Clustered``, ``ConstantBroadcast``, ``LinearClustered``,
-    ``ClusterLinear``) fix their own size. ``ScalarDGP`` and ``PropensityModel`` describe a single
+    ``ClusterLinear``, ``PotentialOutcomes``, ``GLM``, ``BanditOPE``) fix their own size. ``GLM``
+    has rows ``(e_x, e_eta)`` and ``BanditOPE`` rows ``(e_prop, e_reward)``, as in ``DGP.design``.
+    ``ScalarDGP`` and ``PropensityModel`` describe a single
     observation and need ``n`` independent copies.
 
     ``Center(e)`` subtracts the exact closed-form population mean via ``exact_mean(e)``; if ``e``

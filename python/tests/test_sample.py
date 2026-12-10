@@ -7,7 +7,9 @@ import pytest
 from scipy import special, stats
 
 from dgptype import (
+    GLM,
     IID,
+    BanditOPE,
     Add,
     Bernoulli,
     Center,
@@ -255,3 +257,37 @@ def test_center_unsupported_requires_explicit_approx_flag():
         sample(q, rng(15))
     s = sample(q, rng(15), allow_approx_center=True)
     assert s.x.shape == (100,)
+
+
+def test_glm_rows_share_draws_and_respect_certified_support():
+    z = Draw("z", Uniform(-1, 1))
+    q = GLM(N, z, Add(Const(1), Scale(2, z)), 2)
+    assert check(q, HasSupport(-1, 3)) is Verdict.CERTIFIED  # about the linear predictor
+    s = sample(q, rng(16))
+    assert np.allclose(s.y, 1 + 2 * s.x)  # x and eta read the same draw within a row
+    assert s.y.min() >= -1 and s.y.max() <= 3
+    assert stats.kstest(s.x, stats.uniform(-1, 2).cdf).pvalue > ALPHA
+    assert len(np.unique(s.cluster)) == N  # i.i.d. rows
+
+
+def test_bandit_ope_propensity_overlap_and_shared_reward_draw():
+    z = Draw("z", TruncNormal(0, 1, -2, 2))
+    q = BanditOPE(N, Logistic(z), Add(z, Draw("r", Normal(0, 1))))
+    assert check(q, HasSupport(Fraction(1, 20), Fraction(19, 20))) is Verdict.CERTIFIED
+    s = sample(q, rng(17))
+    assert s.x.min() >= 0.05 and s.x.max() <= 0.95
+    assert np.corrcoef(s.x, s.y)[0, 1] > 0.3  # the reward reads the propensity's draw
+    assert abs(np.corrcoef(s.x[:-1], s.x[1:])[0, 1]) < 0.03  # rounds are independent
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        GLM(5, Draw("x", Normal(0, 1)), Draw("x", Uniform(0, 1)), 1),
+        BanditOPE(5, Logistic(Draw("x", Normal(0, 1))), Draw("x", Uniform(0, 1))),
+    ],
+)
+def test_glm_and_bandit_ope_reject_what_the_checker_rejects(q):
+    assert check(q, HasSupport(-10, 10)) is Verdict.INVALID_INPUT
+    with pytest.raises(ValueError):
+        sample(q, rng(18))
