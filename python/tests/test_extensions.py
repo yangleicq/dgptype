@@ -154,20 +154,23 @@ def test_family_bcd_constructors() -> None:
     # Family (b): TwoSample
     e = Draw("x", Normal(0, 1))
     ts_null = TwoSample(n1=50, n2=50, e1=e, e2=e)
-    assert check(ts_null, Conj(RowExchangeable(), Conj(ClusterIndep(100), NamedTarget("mean_diff", 0)))) == Verdict.CERTIFIED
+    null_contract = Conj(RowExchangeable(), Conj(ClusterIndep(100), NamedTarget("mean_diff", 0)))
+    assert check(ts_null, null_contract) == Verdict.CERTIFIED
     ts_shift = TwoSample(n1=50, n2=50, e1=Add(e, Const(2)), e2=e)
     assert check(ts_shift, NamedTarget("mean_diff", 2)) == Verdict.CERTIFIED
 
     # Family (c): GLM
     u = Draw("u", Uniform(-1, 1))
     glm_ok = GLM(n=200, e_x=u, e_eta=Add(Const(F(1, 2)), Scale(2, u)), beta1=2)
-    assert check(glm_ok, Conj(RowExchangeable(), Conj(HasSupport(F(-3, 2), F(5, 2)), NamedTarget("glm_slope", 2)))) == Verdict.CERTIFIED
+    glm_contract = Conj(RowExchangeable(), Conj(HasSupport(F(-3, 2), F(5, 2)), NamedTarget("glm_slope", 2)))
+    assert check(glm_ok, glm_contract) == Verdict.CERTIFIED
     z = Draw("z", Normal(0, 1))
     glm_unbd = GLM(n=200, e_x=z, e_eta=Scale(2, z), beta1=2)
     assert check(glm_unbd, NamedTarget("glm_slope", 2)) == Verdict.REFUTED
 
     # Family (d): BanditOPE
     ope_ok = BanditOPE(n=500, e_prop=Logistic(u), e_reward=Draw("r", Bernoulli(F(3, 5))))
-    assert check(ope_ok, Conj(RowExchangeable(), Conj(HasSupport(F(1, 5), F(4, 5)), NamedTarget("policy_value", F(3, 5))))) == Verdict.CERTIFIED
+    ope_contract = Conj(RowExchangeable(), Conj(HasSupport(F(1, 5), F(4, 5)), NamedTarget("policy_value", F(3, 5))))
+    assert check(ope_ok, ope_contract) == Verdict.CERTIFIED
     ope_bad = BanditOPE(n=500, e_prop=Logistic(z), e_reward=Draw("r", Bernoulli(F(3, 5))))
     assert check(ope_bad, NamedTarget("policy_value", F(3, 5))) == Verdict.REFUTED

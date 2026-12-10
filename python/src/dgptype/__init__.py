@@ -30,7 +30,7 @@ def _rat_json(x: RatLike) -> dict[str, int]:
     return {"num": f.numerator, "den": f.denominator}
 
 
-class Verdict(str, enum.Enum):
+class Verdict(str, enum.Enum):  # noqa: UP042  (StrEnum would change str(Verdict.X) from "Verdict.X" to "X")
     CERTIFIED = "CERTIFIED"
     UNKNOWN = "UNKNOWN"
     REFUTED = "REFUTED"
@@ -1054,7 +1054,9 @@ Contract = (Contract | CondIndep | MeanIndep | ClusterCondIndep | NonDegenerate 
 # --------------------------------------------------------------------------- Lean binary bridge
 _BUNDLED_BIN = Path(__file__).resolve().parent / "bin" / "dgptype-check"
 _PARENTS = Path(__file__).resolve().parents
-_SOURCE_BIN = (_PARENTS[3] if len(_PARENTS) > 3 else _PARENTS[-1]) / "lean" / ".lake" / "build" / "bin" / "dgptype-check"
+_SOURCE_BIN = (
+    (_PARENTS[3] if len(_PARENTS) > 3 else _PARENTS[-1]) / "lean" / ".lake" / "build" / "bin" / "dgptype-check"
+)
 
 
 def _find_binary() -> Path:
@@ -1122,3 +1124,17 @@ from .sample import Sample, sample  # noqa: E402  (sample.py imports the AST cla
 from .sample import sample_two_sample, sample_vec  # noqa: E402
 from .sample import sample_linear_vec  # noqa: E402
 from .sample import sample_glm  # noqa: E402
+
+__all__ = [
+    "AR1", "Abs", "Add", "Bandit", "BanditOPE", "Bernoulli", "Bounded", "Categorical", "Center", "Clip",
+    "ClusterCondIndep", "ClusterIndep", "ClusterLinear", "Clustered", "Component", "CondIndep", "Conj", "Const",
+    "ConstantBroadcast", "Contract", "Correlated", "DEFAULT_BIN", "DGP", "Dependent", "DesignInLp", "Dist", "Draw",
+    "EqualLaw", "EqualScale", "Exp", "Expr", "FullRankDesign", "GLM", "Gamma", "Gaussian", "GaussianPValues",
+    "GlmFamily", "GlmVec", "HasSupport", "HuberCoef", "IID", "IIDVec", "InLp", "Ind", "IndepCensoring",
+    "JointlyGaussian", "LinearClustered", "LinearVec", "Lipschitz", "Logistic", "MeanIndep", "Mul",
+    "MultinomialLogit", "NamedCoef", "NamedTarget", "Ncdf", "NoAtoms", "NonDegenerate", "Normal", "NullsUniform",
+    "Overlap", "PotentialOutcomes", "Prds", "PropensityModel", "RatLike", "RowExchangeable", "Sample", "ScalarDGP",
+    "Scale", "Sin", "SqrtScale", "Stationary", "StudentT", "SubGaussian", "SurvivalCox", "Symmetric", "Tanh",
+    "TruncNormal", "TwoSample", "Uniform", "Verdict", "WeightedCovShift", "WeightedExchangeable", "check",
+    "check_batch", "sample", "sample_glm", "sample_linear_vec", "sample_two_sample", "sample_vec",
+]

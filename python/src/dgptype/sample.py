@@ -476,7 +476,9 @@ class BanditSample:
     ipw: np.ndarray
 
 
-def _bandit_tables(q: Bandit) -> tuple[list[Fraction], list[list[Fraction]], list[list[Fraction]], list[list[Fraction]]]:
+def _bandit_tables(
+    q: Bandit,
+) -> tuple[list[Fraction], list[list[Fraction]], list[list[Fraction]], list[list[Fraction]]]:
     """Validate ``q`` exactly as ``Bandit.wf`` (Checker.lean) and return exact tables."""
     if q.n < 1:
         raise ValueError("Bandit needs n >= 1")
@@ -508,7 +510,8 @@ def _bandit_tables(q: Bandit) -> tuple[list[Fraction], list[list[Fraction]], lis
 def bandit_policy_value(q: Bandit) -> Fraction:
     """Exact ``sum_c q_c sum_a pi[c][a] m[c][a]`` (the value the checker certifies)."""
     pc, _, pi, m = _bandit_tables(q)
-    return sum((pc[c] * sum(p * r for p, r in zip(pi[c], m[c])) for c in range(len(pc))), Fraction(0))
+    # _bandit_tables checks that pi[c] and m[c] have one entry per action
+    return sum((pc[c] * sum(p * r for p, r in zip(pi[c], m[c], strict=True)) for c in range(len(pc))), Fraction(0))
 
 
 def sample_bandit(q: Bandit, rng: np.random.Generator) -> BanditSample:

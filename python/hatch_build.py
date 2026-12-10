@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parent
 
 
 def _binary() -> Path | None:
-    path = Path(os.environ.get("DGPTYPE_CHECK_BINARY", ROOT.parent / "lean" / ".lake" / "build" / "bin" / "dgptype-check"))
+    default = ROOT.parent / "lean" / ".lake" / "build" / "bin" / "dgptype-check"
+    path = Path(os.environ.get("DGPTYPE_CHECK_BINARY", default))
     return path if path.is_file() else None
 
 
