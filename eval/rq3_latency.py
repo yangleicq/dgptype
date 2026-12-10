@@ -53,7 +53,7 @@ def loglog_slope(ns: list[float], ts: list[float]) -> float:
     xs = [math.log(n) for n in ns]
     ys = [math.log(t) for t in ts]
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
-    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sum((x - mx) ** 2 for x in xs)
 
 
 def sh(cmd: list[str], cwd: Path | None = None) -> str:
@@ -182,7 +182,7 @@ def tex_table(cells: list[dict]) -> str:
     for c in cells:
         if prev is not None and c["family"] != prev:
             rows.append(r"\midrule")
-        name = r"\texttt{%s}" % c["family"] if c["family"] != prev else ""
+        name = rf"\texttt{{{c['family']}}}" if c["family"] != prev else ""
         prev = c["family"]
         v = c["verdicts"]
         rows.append(
@@ -225,10 +225,10 @@ def main(quick: bool = False, sizes: list[int] | None = None, n_asts: int | None
         ns = [c["nodes"] for c in fc]
         med = [c["check_us"]["median"] for c in fc]
         e2e = [c["e2e_ms"]["median"] for c in fc]
-        big = [(n, m) for n, m in zip(ns, med) if n >= 200]
+        big = [(n, m) for n, m in zip(ns, med, strict=True) if n >= 200]
         fits[family] = {
             "check_loglog_slope_all": loglog_slope(ns, med),
-            "check_loglog_slope_n_ge_200": loglog_slope(*zip(*big)) if len(big) >= 2 else None,
+            "check_loglog_slope_n_ge_200": loglog_slope(*zip(*big, strict=True)) if len(big) >= 2 else None,
             "e2e_loglog_slope_all": loglog_slope(ns, e2e),
         }
     notes.append(

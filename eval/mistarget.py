@@ -16,8 +16,6 @@ import pathlib
 from fractions import Fraction as F
 
 import numpy as np
-from scipy import stats
-
 from dgptype import (
     Add,
     ClusterIndep,
@@ -36,6 +34,7 @@ from dgptype import (
     check,
     sample,
 )
+from scipy import stats
 
 RESULTS = pathlib.Path(__file__).resolve().parent / "results" / "mistarget.json"
 REPS = 2000

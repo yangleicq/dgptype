@@ -723,7 +723,7 @@ _t2("reg-bad-huber-kneg", "malformed", _lv([_X], 1, [2], _E), _hub(1, 2, -1), "m
 # correctly specified GLM, b* is the data-generating beta (the score at beta is E[x~ w (E[y|x] - mu)] = 0)
 # and uniqueness follows from strict monotonicity of mu plus affine independence of (1, x_1, ..., x_K).
 # Labels are derived by hand; "[incomplete]" marks a valid label the checker leaves UNKNOWN (soundly).
-from dgptype import GlmFamily, GlmVec, NamedCoef  # noqa: E402
+from dgptype import GlmFamily, GlmVec, NamedCoef  # noqa: E402, F811  (each tier section imports what it uses)
 
 _BL = GlmFamily("binomial_logit")
 _PL = GlmFamily("poisson_log")

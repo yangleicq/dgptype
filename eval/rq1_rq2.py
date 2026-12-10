@@ -138,7 +138,7 @@ def mc_bandit(case: Case, rng: np.random.Generator, n: int = 400_000) -> dict:
         return {"draws": n, "mean_ipw": mean, "z": z, "consistent": (abs(z) < 4) == (case.label == "holds")}
     eta, lo = float(c.eta), float(s.logging_propensity.min())
     qs = [float(p) for p in case.dgp.context_probs]
-    if any(float(x) == 0.0 for p, row in zip(qs, case.dgp.logging) if p > 0 for x in row):
+    if any(float(x) == 0.0 for p, row in zip(qs, case.dgp.logging, strict=True) if p > 0 for x in row):
         # an action with mu = 0 is never realised, so no sample can witness the failure of overlap
         return {"draws": n, "min_propensity": lo, "note": "zero propensity is unobservable", "consistent": None}
     holds = eta > 0 and lo >= eta - 1e-12
@@ -270,7 +270,7 @@ def mc_glm(case: Case, rng: np.random.Generator, n: int = 300_000) -> dict:
 
 
 # BEGIN t2reg
-from dgptype import HuberCoef, LinearVec, NamedCoef, StudentT  # noqa: E402
+from dgptype import HuberCoef, LinearVec, NamedCoef, StudentT  # noqa: E402, F811  (each tier section imports what it uses)
 from dgptype.sample import sample_linear_vec  # noqa: E402
 from benchmark import T2REG_EXPECTED  # noqa: E402
 

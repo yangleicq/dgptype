@@ -32,9 +32,32 @@ import sys
 from fractions import Fraction as F
 
 from dgptype import (
-    IID, Add, Bernoulli, Bounded, Clip, ClusterIndep, ClusterLinear, Conj, Const, DesignInLp, Draw,
-    Exp, Gamma, HasSupport, InLp, Logistic, Mul, NamedTarget, Normal, Scale, ScalarDGP, SqrtScale,
-    StudentT, Tanh, TruncNormal, Uniform,
+    IID,
+    Add,
+    Bernoulli,
+    Bounded,
+    Clip,
+    ClusterIndep,
+    ClusterLinear,
+    Conj,
+    Const,
+    DesignInLp,
+    Draw,
+    Exp,
+    Gamma,
+    HasSupport,
+    InLp,
+    Logistic,
+    Mul,
+    NamedTarget,
+    Normal,
+    ScalarDGP,
+    Scale,
+    SqrtScale,
+    StudentT,
+    Tanh,
+    TruncNormal,
+    Uniform,
 )
 
 FAMILIES = ("scalar", "cluster", "chain", "nested")

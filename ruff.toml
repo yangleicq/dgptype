@@ -1,0 +1,9 @@
+# Repo-wide ruff settings: the rules of the Python package (python/pyproject.toml), also applied to
+# eval/ and examples/.
+extend = "python/pyproject.toml"
+
+[lint.extend-per-file-ignores]
+# Benchmark tables and case justifications are long one-line records; `l` indexes pairs in the scripts.
+"eval/**" = ["E501", "E741"]
+# Tier sections delimited by `# BEGIN <tier>` / `# END <tier>` hold their own imports; sorting would move them out.
+"eval/{baseline,benchmark,rq1_rq2}.py" = ["I001"]

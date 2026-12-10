@@ -1,4 +1,5 @@
-# Lint the Python package with ruff (configured in python/pyproject.toml). Needs no Lean build.
+# Lint all Python (package, eval scripts, example notebook) with ruff; settings in ruff.toml and
+# python/pyproject.toml. Needs no Lean build.
 name: lint
 
 on:
@@ -16,4 +17,4 @@ jobs:
         with:
           version: "0.17.7"
           args: check
-          src: python
+          src: .
