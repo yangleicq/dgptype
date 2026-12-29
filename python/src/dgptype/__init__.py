@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import enum
 import json
+import operator
 import os
 import subprocess
 from collections.abc import Iterable
@@ -261,7 +262,7 @@ class IID:
     expr: Expr
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "iid", "n": self.n, "expr": self.expr.to_json()}
+        return {"kind": "iid", "n": operator.index(self.n), "expr": self.expr.to_json()}
 
 
 @dataclass(frozen=True)
@@ -275,8 +276,8 @@ class Clustered:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "clustered",
-            "G": self.G,
-            "m": self.m,
+            "G": operator.index(self.G),
+            "m": operator.index(self.m),
             "x_level": self.x_level,
             "e_cluster": self.e_cluster.to_json(),
             "e_row": self.e_row.to_json(),
@@ -290,7 +291,12 @@ class ConstantBroadcast:
     dist: Dist
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "constant_broadcast", "G": self.G, "m": self.m, "dist": self.dist.to_json()}
+        return {
+            "kind": "constant_broadcast",
+            "G": operator.index(self.G),
+            "m": operator.index(self.m),
+            "dist": self.dist.to_json(),
+        }
 
 
 @dataclass(frozen=True)
@@ -307,8 +313,8 @@ class LinearClustered:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "linear_clustered",
-            "G": self.G,
-            "m": self.m,
+            "G": operator.index(self.G),
+            "m": operator.index(self.m),
             "x_level": self.x_level,
             "beta0": _rat_json(self.beta0),
             "beta1": _rat_json(self.beta1),
@@ -344,7 +350,7 @@ class ClusterLinear:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "cluster_linear",
-            "sizes": [int(g) for g in self.sizes],
+            "sizes": [operator.index(g) for g in self.sizes],
             "cluster_ids": list(self.cluster_ids),
             "beta0": _rat_json(self.beta0),
             "beta1": _rat_json(self.beta1),
@@ -370,7 +376,7 @@ class PotentialOutcomes:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "potential_outcomes",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "e_x": self.e_x.to_json(),
             "e_prop": self.e_prop.to_json(),
             "e_y0": self.e_y0.to_json(),
@@ -410,7 +416,7 @@ class GLM:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "glm",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "e_x": self.e_x.to_json(),
             "e_eta": self.e_eta.to_json(),
             "beta1": _rat_json(self.beta1),
@@ -429,7 +435,7 @@ class BanditOPE:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "bandit_ope",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "e_prop": self.e_prop.to_json(),
             "e_reward": self.e_reward.to_json(),
         }

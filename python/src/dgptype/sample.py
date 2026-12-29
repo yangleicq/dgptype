@@ -391,9 +391,28 @@ def _compile_plan(binary: Path, payload: str) -> _Plan:
         kind, *args = node
         if kind == "draw":
             return bindings[args[0]]
-        return _OPERATIONS[kind](*(expr(a) if isinstance(a, list) else Fraction(a) for a in args))
+        # A generator would consume a second stack frame per AST level.
+        values = []
+        for a in args:
+            values.append(expr(a) if isinstance(a, list) else Fraction(a))
+        return _OPERATIONS[kind](*values)
 
     return _Plan(plan["groups"], plan["sizes"], draws, expr(plan["x"]), expr(plan["y"]))
+
+
+def _diagnose_invalid_plan(q: DGPType) -> None:
+    """Recover Python-level details only after the plan compiler rejects a design."""
+    if isinstance(q, (IID, PotentialOutcomes, GLM, BanditOPE)):
+        if q.n < 1:
+            raise ValueError(f"{type(q).__name__} needs n >= 1")
+    elif isinstance(q, (Clustered, ConstantBroadcast, LinearClustered)):
+        if q.G < 1 or q.m < 1:
+            raise ValueError(f"{type(q).__name__} needs G, m >= 1")
+        if isinstance(q, ConstantBroadcast):
+            _check_dist(q.dist)
+    elif isinstance(q, ClusterLinear) and (not len(q.sizes) or min(q.sizes) < 1):
+        raise ValueError("ClusterLinear needs a non-empty list of sizes >= 1")
+    _check_consistent([d for e in vars(q).values() if isinstance(e, ExprType) for d in _decls(e)])
 
 
 def sample(
@@ -431,7 +450,12 @@ def sample(
                           PotentialOutcomes, GLM, BanditOPE)):
         raise TypeError(f"not a DGP: {q!r}")
 
-    plan = _compile_plan(_find_binary(), json.dumps(q.to_json(), separators=(",", ":")))
+    payload = json.dumps(q.to_json(), separators=(",", ":"))
+    try:
+        plan = _compile_plan(_find_binary(), payload)
+    except ValueError:
+        _diagnose_invalid_plan(q)
+        raise
     cl = np.repeat(np.arange(plan.groups), plan.sizes)
     vectors = {}
     for draw, op in plan.draws:

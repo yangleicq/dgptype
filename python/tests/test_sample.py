@@ -28,6 +28,7 @@ from dgptype import (
     Mul,
     NamedTarget,
     Normal,
+    PotentialOutcomes,
     PropensityModel,
     ScalarDGP,
     Scale,
@@ -120,14 +121,57 @@ def test_invalid_ast_is_rejected_like_the_checker(q):
 @pytest.mark.parametrize(
     "q",
     [
-        IID(0, Draw("z", Normal(0, 1))),
         ClusterLinear([], ["a"], 0, 1, Draw("a", Normal(0, 1)), Const(0)),
         ClusterLinear([3, 0], ["a"], 0, 1, Draw("a", Normal(0, 1)), Const(0)),
     ],
 )
 def test_invalid_design_is_rejected(q):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="sizes >= 1"):
         sample(q, rng(0))
+
+
+def test_invalid_iid_reports_size_or_distribution():
+    with pytest.raises(ValueError, match="IID needs n >= 1"):
+        sample(IID(0, Const(1)), rng(0))
+    with pytest.raises(ValueError, match=r"ill-formed distribution Normal\(mu=0, sigma=-1\)"):
+        sample(IID(1, Tanh(Draw("bad", Normal(0, -1)))), rng(0))
+
+
+def test_deep_certified_expression_samples():
+    e = Const(1)
+    expected = 1.0
+    for _ in range(900):
+        e = Tanh(e)
+        expected = np.tanh(expected)
+    q = IID(2, e)
+    assert check(q, HasSupport(-1, 1)) is Verdict.CERTIFIED
+    np.testing.assert_allclose(sample(q, rng(0)).x, [expected, expected])
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        IID(np.int64(10), Const(1)),
+        Clustered(np.int64(2), np.int64(5), "cluster", Const(1), Const(0)),
+        ConstantBroadcast(np.int64(2), np.int64(5), Normal()),
+        LinearClustered(np.int64(2), np.int64(5), "cluster", 0, 1, Const(1), Const(0), Const(0)),
+        ClusterLinear([np.int64(4), np.int64(6)], [], 0, 1, Const(1), Const(0)),
+        PotentialOutcomes(np.int64(10), Const(1), Const(0), Const(0), Const(1)),
+        GLM(np.int64(10), Const(1), Const(1), 1),
+        BanditOPE(np.int64(10), Const(1), Const(1)),
+    ],
+)
+def test_numpy_integer_design_sizes(q):
+    assert check(q, HasSupport(-1, 1)) is not Verdict.INVALID_INPUT
+    assert sample(q, rng(0)).x.shape == (10,)
+
+
+def test_fractional_cluster_size_is_not_truncated():
+    q = ClusterLinear([2.7, 3], [], 0, 1, Const(1), Const(0))
+    with pytest.raises(TypeError):
+        sample(q, rng(0))
+    with pytest.raises(TypeError):
+        check(q, HasSupport(-1, 1))
 
 
 def test_size_argument():
@@ -195,7 +239,7 @@ def test_plan_handles_constants_and_categorical_parameters():
 def test_conflicting_plan_draws_rejected_before_sampling():
     source = rng(24)
     q = ClusterLinear([2], [], 0, 1, Draw("x", Normal()), Draw("x", StudentT(3)))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="draw id 'x'"):
         sample(q, source)
     assert source.random() == rng(24).random()
 
