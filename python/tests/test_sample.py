@@ -12,6 +12,7 @@ from dgptype import (
     Add,
     BanditOPE,
     Bernoulli,
+    Categorical,
     Center,
     Clip,
     Clustered,
@@ -164,6 +165,39 @@ def test_linear_clustered_x_level():
     assert all(len(set(s.x[s.cluster == g])) == 1 for g in range(20))
     s = sample(LinearClustered(20, 5, "within_cluster", 1, 2, ex, eu, ee), rng(9))
     assert all(len(set(s.x[s.cluster == g])) == 5 for g in range(20))
+
+
+def test_unequal_clusters_reuse_draws_across_outputs_and_resample():
+    a = Draw("a", Normal(1, 2))
+    w = Draw("w", Uniform(-1, 1))
+    sizes = [1, 3, 2]
+    q = ClusterLinear(sizes, ["a"], Fraction(-1, 2), 2, Add(a, w), Add(w, a))
+    actual, reference = rng(21), rng(21)
+    for layout in ([0, 1, 1, 1, 2, 2], [0, 1, 1, 1, 2, 2], [0, 0, 1, 2, 2, 2]):
+        sizes[:] = np.bincount(layout).tolist()
+        s = sample(q, actual)
+        c = reference.normal(1, 2, 3)[layout]
+        r = reference.uniform(-1, 1, 6)
+        np.testing.assert_array_equal(s.cluster, layout)
+        np.testing.assert_array_equal(s.x, c + r)
+        np.testing.assert_array_equal(s.y, -0.5 + (2 * (c + r) + (r + c)))
+
+
+def test_plan_handles_constants_and_categorical_parameters():
+    s = sample(ClusterLinear([1, 2], [], 1, -1, Const(2), Const(3)), rng(22))
+    np.testing.assert_array_equal(s.x, [2, 2, 2])
+    np.testing.assert_array_equal(s.y, [2, 2, 2])
+    cat = Draw("k", Categorical((Fraction(1, 4), 0, Fraction(3, 4))))
+    s = sample(IID(30, cat), rng(23))
+    np.testing.assert_array_equal(s.x, rng(23).choice(3, 30, p=[0.25, 0, 0.75]))
+
+
+def test_conflicting_plan_draws_rejected_before_sampling():
+    source = rng(24)
+    q = ClusterLinear([2], [], 0, 1, Draw("x", Normal()), Draw("x", StudentT(3)))
+    with pytest.raises(ValueError):
+        sample(q, source)
+    assert source.random() == rng(24).random()
 
 
 def _icc(v: np.ndarray, cl: np.ndarray, m: int) -> float:

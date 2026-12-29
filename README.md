@@ -116,7 +116,7 @@ Every call `check(dgp, contract)` returns one of four `Verdict` values:
 
 #### Trust Boundary
 - **Proved in Lean 4 (zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]`):** the executable checker function `check` against the Mathlib product-measure denotation in `DGPType/Model/`.
-- **Outside the Lean proof:** the Lean compiler/runtime, the JSON bridge (`Main.lean` / Python serializer), and the NumPy/SciPy numerical sampler (`dgptype.sample`).
+- **Sampling:** `Sampling.compile_joint_law` proves the joint distribution of the ideal row sampling plan (see §7). The Lean compiler/runtime, JSON bridge, Python interpreter for the plan, random generators and floating-point arithmetic remain outside the proof.
 - **What `CERTIFIED` is about:** a statement about the law of the DGP, such as an assumption or the population quantity an estimator targets. Properties of estimators (finite-sample bias, standard errors, interval coverage) are what a simulation study then measures.
 
 ---
@@ -467,6 +467,23 @@ assert check(ScalarDGP(x), Lipschitz(m, [x], F(5, 4))) is Verdict.CERTIFIED
 | `sample_bandit(q, rng)` | `Bandit` | `BanditSample(context, action, logging_propensity, target_prob, reward, ipw)` |
 
 > **Check-only constructors:** `AR1`, `SurvivalCox`, `MultinomialLogit`, and `WeightedCovShift` do not currently have Python sampling branches.
+
+#### Verified row sampling plans
+
+For `IID`, `Clustered`, `ConstantBroadcast`, `LinearClustered`, `ClusterLinear`,
+`PotentialOutcomes`, `GLM` and `BanditOPE`, `sample` needs the matching `dgptype-check`
+binary. It asks Lean for a plan (`--sample-plan`, DGP JSON on stdin) and caches recent
+plans, **not** draws. Repeated calls still use the supplied NumPy generator. A plan is
+not a contract verdict: use `check` separately.
+
+Lean specifies which independent vectors to draw, how to broadcast a global value or
+gather cluster values, and which expressions produce `x` and `y`. For `PotentialOutcomes`,
+`y` is the difference of potential outcomes; for `GLM` it is the linear predictor.
+[`Sampling.compile_joint_law`](lean/DGPType/Model/Sampling.lean) proves that ideal execution
+has the canonical **joint law of all rows**, assuming independent primitive samples with
+the stated laws, exact real operations and the population mean for `Center`.
+The theorem does not verify serialization, the NumPy/SciPy implementation, numerical
+centering (especially `allow_approx_center=True`), or the other sampling paths.
 
 #### Sampling Recipes (Certify-Then-Simulate)
 

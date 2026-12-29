@@ -95,6 +95,7 @@ run_eval() {  # name, working dir, script
 run_eval "RQ1/RQ2 (soundness + expressiveness)"          "$PY" "$EVAL/rq1_rq2.py"
 run_eval "RQ3 (checker latency)"                         "$PY" "$EVAL/rq3_latency.py"
 run_eval "Motivating example (coverage, Section 3)"      "$PY" "$EVAL/mistarget.py"
+run_eval "Sampling plan latency and seeded outputs"     "$PY" "$EVAL/sampling.py"
 run_eval "Case study (ten published simulation designs)" "$PY" "$EVAL/rq5_literature.py"
 end
 

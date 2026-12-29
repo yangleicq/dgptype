@@ -1,6 +1,6 @@
 # Build platform wheels that bundle the compiled `dgptype-check` binary, test them in a clean
 # environment, and publish them on version tags. Building the checker does not compile Mathlib:
-# `Main.lean` imports only `DGPType.Syntax` and `DGPType.Checker`, so `lake build dgptype-check`
+# `Main.lean` only needs the executable sampling and checker modules, so `lake build dgptype-check`
 # fetches the Mathlib sources (pinned in lake-manifest.json) but compiles only the checker.
 # The proofs are checked by the separate `proofs` job.
 name: wheels

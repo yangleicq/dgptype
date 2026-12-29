@@ -4,9 +4,8 @@ Draws arrays from the same model as the Lean denotation `DGPType.Model`:
 
 * A draw is identified by its key ``(id, dist)``. Every occurrence of a key in one row reads the
   same value, and distinct keys are independent.
-* Row designs follow ``DGP.design`` in ``Model/Basic.lean``. A key whose ID is global is drawn
-  once for the whole dataset, a key whose ID is cluster-level is drawn once per cluster, and every
-  other key is drawn afresh for every row.
+* For row designs Lean compiles ``DGP.design`` into the draw vectors and formulas used here.
+  ``Sampling.compile_joint_law`` covers ideal execution, not this numerical backend.
 * Invalid ASTs (the cases where ``check`` answers ``INVALID_INPUT``) raise ``ValueError``.
 
 Floating-point sampling is outside the Lean theorem; ``tests/test_sample.py`` checks this module
@@ -17,9 +16,13 @@ from __future__ import annotations
 
 import json
 import math
+import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 from scipy import special, stats
@@ -65,6 +68,8 @@ from . import (
     TruncNormal,
     TwoSample,
     Uniform,
+    _find_binary,
+    _not_found_error,
 )
 from . import Dist as DistType
 from . import Expr as ExprType
@@ -344,74 +349,51 @@ class Sample:
 
 
 @dataclass(frozen=True)
-class _Design:
+class _Plan:
+    groups: int
     sizes: list[int]
-    global_ids: frozenset[str]
-    cluster_ids: frozenset[str]
+    draws: list[tuple[Draw, str]]
     x: ExprType
     y: ExprType
 
 
-def _design(q: DGPType, n: int | None) -> _Design:
-    """Row design of ``q`` (``DGP.design`` in ``Model/Basic.lean``), after validation (``DGP.valid``)."""
-    zero = Const(0)
-    match q:
-        case ScalarDGP(e) | PropensityModel(e, _):
-            if n is None or n < 1:
-                raise ValueError(f"{type(q).__name__} has no row design; pass n >= 1 independent copies")
-            decls = _decls(e) if isinstance(q, ScalarDGP) else _decls(q.e_x) + _decls(q.e_prop)
-            _check_consistent(decls)
-            y = zero if isinstance(q, ScalarDGP) else q.e_prop
-            return _Design([1] * n, frozenset(), frozenset(), e, y)
-    if n is not None:
-        raise ValueError(f"{type(q).__name__} fixes its own size; do not pass n")
-    match q:
-        case IID(n_, e):
-            if n_ < 1:
-                raise ValueError("IID needs n >= 1")
-            _check_consistent(_decls(e))
-            return _Design([1] * n_, frozenset(), frozenset(), e, zero)
-        case Clustered(G, m, _, e_c, e_r):
-            if G < 1 or m < 1:
-                raise ValueError("Clustered needs G, m >= 1")
-            _check_consistent(_decls(e_c) + _decls(e_r))
-            return _Design([m] * G, frozenset(), frozenset(_ids(e_c)), Add(e_c, e_r), zero)
-        case ConstantBroadcast(G, m, d):
-            if G < 1 or m < 1:
-                raise ValueError("ConstantBroadcast needs G, m >= 1")
-            _check_dist(d)
-            return _Design([m] * G, frozenset({"coin"}), frozenset(), Draw("coin", d), zero)
-        case LinearClustered(G, m, x_level, b0, b1, e_x, e_u, e_e):
-            if G < 1 or m < 1:
-                raise ValueError("LinearClustered needs G, m >= 1")
-            if x_level not in ("cluster", "within_cluster"):
-                raise ValueError(f"unknown x_level {x_level!r}")
-            _check_consistent(_decls(e_x) + _decls(e_u) + _decls(e_e))
-            cids = (_ids(e_x) if x_level == "cluster" else []) + _ids(e_u)
-            y = Add(Const(b0), Add(Scale(b1, e_x), Add(e_u, e_e)))
-            return _Design([m] * G, frozenset(), frozenset(cids), e_x, y)
-        case ClusterLinear(sizes, cids, b0, b1, x, u):
-            if not sizes or any(s < 1 for s in sizes):
-                raise ValueError("ClusterLinear needs a non-empty list of sizes >= 1")
-            _check_consistent(_decls(x) + _decls(u))
-            y = Add(Const(b0), Add(Scale(b1, x), u))
-            return _Design(list(sizes), frozenset(), frozenset(cids), x, y)
-        case PotentialOutcomes(n_, e_x, e_prop, e_y0, e_y1):
-            if n_ < 1:
-                raise ValueError("PotentialOutcomes needs n >= 1")
-            _check_consistent(_decls(e_x) + _decls(e_prop) + _decls(e_y0) + _decls(e_y1))
-            return _Design([1] * n_, frozenset(), frozenset(), e_x, Add(e_y1, Scale(-1, e_y0)))
-        case GLM(n_, e_x, e_eta, _):
-            if n_ < 1:
-                raise ValueError("GLM needs n >= 1")
-            _check_consistent(_decls(e_x) + _decls(e_eta))
-            return _Design([1] * n_, frozenset(), frozenset(), e_x, e_eta)
-        case BanditOPE(n_, e_prop, e_reward):
-            if n_ < 1:
-                raise ValueError("BanditOPE needs n >= 1")
-            _check_consistent(_decls(e_prop) + _decls(e_reward))
-            return _Design([1] * n_, frozenset(), frozenset(), e_prop, e_reward)
-    raise TypeError(f"not a DGP: {q!r}")
+_DISTRIBUTIONS = {
+    "normal": Normal, "trunc_normal": TruncNormal, "student_t": StudentT,
+    "uniform": Uniform, "bernoulli": Bernoulli, "gamma": Gamma, "categorical": Categorical,
+}
+_OPERATIONS = {
+    "const": Const, "add": Add, "scale": Scale, "mul": Mul, "logistic": Logistic, "clip": Clip,
+    "tanh": Tanh, "exp": Exp, "sqrt_scale": SqrtScale, "abs": Abs, "ncdf": Ncdf, "sin": Sin,
+    "ind": Ind, "center": Center,
+}
+
+
+@lru_cache(maxsize=32)
+def _compile_plan(binary: Path, payload: str) -> _Plan:
+    """Cache instructions, never samples. Serialized keys track mutable size/ID lists."""
+    try:
+        proc = subprocess.run([str(binary), "--sample-plan"], input=payload, text=True, capture_output=True)
+    except FileNotFoundError:
+        raise _not_found_error(binary) from None
+    if proc.returncode == 1:
+        raise ValueError(proc.stderr.strip())
+    if proc.returncode:
+        raise RuntimeError(f"dgptype-check --sample-plan failed (exit {proc.returncode}): {proc.stderr}")
+    plan = json.loads(proc.stdout)
+    bindings = {}
+    draws = []
+    for name, (kind, *params), op in plan["draws"]:
+        draw = Draw(name, _DISTRIBUTIONS[kind](*params))
+        bindings[name] = draw
+        draws.append((draw, op))
+
+    def expr(node: list[Any]) -> ExprType:
+        kind, *args = node
+        if kind == "draw":
+            return bindings[args[0]]
+        return _OPERATIONS[kind](*(expr(a) if isinstance(a, list) else Fraction(a) for a in args))
+
+    return _Plan(plan["groups"], plan["sizes"], draws, expr(plan["x"]), expr(plan["y"]))
 
 
 def sample(
@@ -437,26 +419,40 @@ def sample(
         if n is not None:
             raise ValueError("Bandit fixes its own size; do not pass n")
         return sample_bandit(q, rng)
-    D = _design(q, n)
-    sizes = np.asarray(D.sizes)
-    cl = np.repeat(np.arange(len(sizes)), sizes)
-    N = int(sizes.sum())
-    cache: dict[_Key, np.ndarray] = {}
+    if isinstance(q, (ScalarDGP, PropensityModel)):
+        if n is None or n < 1:
+            raise ValueError(f"{type(q).__name__} has no row design; pass n >= 1 independent copies")
+        exprs = [q.expr] if isinstance(q, ScalarDGP) else [q.e_x, q.e_prop]
+        rows = _rows(exprs, n, rng, allow_approx_center=allow_approx_center)
+        return Sample(np.arange(n), rows[:, 0], np.zeros(n) if isinstance(q, ScalarDGP) else rows[:, 1])
+    if n is not None:
+        raise ValueError(f"{type(q).__name__} fixes its own size; do not pass n")
+    if not isinstance(q, (IID, Clustered, ConstantBroadcast, LinearClustered, ClusterLinear,
+                          PotentialOutcomes, GLM, BanditOPE)):
+        raise TypeError(f"not a DGP: {q!r}")
 
-    def look(id_: str, d: DistType) -> np.ndarray:
-        key = (id_, _canon(d))
-        if key not in cache:
-            if id_ in D.global_ids:
-                cache[key] = np.full(N, _draw(d, rng, 1)[0])
-            elif id_ in D.cluster_ids:
-                cache[key] = _draw(d, rng, len(sizes))[cl]
-            else:
-                cache[key] = _draw(d, rng, N)
-        return cache[key]
+    plan = _compile_plan(_find_binary(), json.dumps(q.to_json(), separators=(",", ":")))
+    cl = np.repeat(np.arange(plan.groups), plan.sizes)
+    vectors = {}
+    for draw, op in plan.draws:
+        if op == "direct":
+            values = _draw(draw.dist, rng, cl.size)
+        elif op == "gather":
+            values = _draw(draw.dist, rng, plan.groups)[cl]
+        elif op == "broadcast":
+            values = np.broadcast_to(_draw(draw.dist, rng, 1), cl.shape)
+        else:
+            raise ValueError(f"unknown sampling instruction: {op}")
+        vectors[draw.id] = values
 
-    x = np.broadcast_to(_eval(D.x, look, allow_approx_center=allow_approx_center), (N,)).astype(float)
-    y = np.broadcast_to(_eval(D.y, look, allow_approx_center=allow_approx_center), (N,)).astype(float)
-    return Sample(cluster=cl, x=x, y=y)
+    def look(id_: str, _: DistType) -> np.ndarray:
+        return vectors[id_]
+
+    def output(e: ExprType) -> np.ndarray:
+        values = _eval(e, look, allow_approx_center=allow_approx_center)
+        return np.broadcast_to(values, cl.shape).astype(float)
+
+    return Sample(cl, output(plan.x), output(plan.y))
 
 
 # --------------------------------------------------------------------------- tabular bandit

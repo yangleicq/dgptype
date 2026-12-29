@@ -1,5 +1,5 @@
 import Lean.Data.Json
-import DGPType.Checker
+import DGPType.Sampling
 
 open Lean (Json)
 open DGPType
@@ -341,10 +341,60 @@ private partial def runBatch : IO UInt32 := do
   stdout.flush
   pure (if failures == 0 then 0 else 1)
 
+-- The sampling wire format uses positional constructors and exact rational strings.
+private def rat (x : Rat) : Json := .str s!"{x.num}/{x.den}"
+
+private def distJson : Dist → Json
+  | .normal m s => .arr #[.str "normal", rat m, rat s]
+  | .truncNormal m s a b => .arr #[.str "trunc_normal", rat m, rat s, rat a, rat b]
+  | .studentT n => .arr #[.str "student_t", rat n]
+  | .uniform a b => .arr #[.str "uniform", rat a, rat b]
+  | .bernoulli p => .arr #[.str "bernoulli", rat p]
+  | .gamma k => .arr #[.str "gamma", rat k]
+  | .categorical ps => .arr #[.str "categorical", .arr (ps.map rat).toArray]
+
+private def exprJson : Expr → Json
+  | .draw id _ => .arr #[.str "draw", .str id]
+  | .const c => .arr #[.str "const", rat c]
+  | .add a b => .arr #[.str "add", exprJson a, exprJson b]
+  | .scale c e => .arr #[.str "scale", rat c, exprJson e]
+  | .mul a b => .arr #[.str "mul", exprJson a, exprJson b]
+  | .logistic e => .arr #[.str "logistic", exprJson e]
+  | .clip e a b => .arr #[.str "clip", exprJson e, rat a, rat b]
+  | .tanh e => .arr #[.str "tanh", exprJson e]
+  | .exp e => .arr #[.str "exp", exprJson e]
+  | .sqrtScale c e => .arr #[.str "sqrt_scale", rat c, exprJson e]
+  | .abs e => .arr #[.str "abs", exprJson e]
+  | .ncdf e => .arr #[.str "ncdf", exprJson e]
+  | .sin e => .arr #[.str "sin", exprJson e]
+  | .ind e c => .arr #[.str "ind", exprJson e, rat c]
+  | .center e => .arr #[.str "center", exprJson e]
+
+private def samplePlan (input : String) : Except String Json := do
+  let q ← parseDGP (← Json.parse input)
+  unless q.valid do throw "invalid sampling design or draw declarations"
+  let some d := q.design | throw "no row design"
+  let p := Sampling.compile d
+  let draws := p.draws.map fun k =>
+    let op := match p.access k with
+      | .broadcast => "broadcast"
+      | .gather => "gather"
+      | .direct => "direct"
+    Json.arr #[.str k.1, distJson k.2, .str op]
+  -- Don't send one integer per row for IID and balanced designs.
+  let sizes := if p.sizes.all (· == p.sizes.headD 0) then
+    [p.sizes.headD 0] else p.sizes
+  return Json.mkObj [("groups", Lean.toJson p.sizes.length), ("sizes", Lean.toJson sizes),
+    ("draws", .arr draws.toArray), ("x", exprJson p.x), ("y", exprJson p.y)]
+
 def main (args : List String) : IO UInt32 :=
   match args with
   | [] => runSingle
   | ["--batch"] => runBatch
+  | ["--sample-plan"] => do
+    match samplePlan (← (← IO.getStdin).readToEnd) with
+    | .ok plan => IO.println plan.compress; pure 0
+    | .error err => IO.eprintln err; pure 1
   | _ => do
-    IO.eprintln "usage: dgptype-check [--batch]"
+    IO.eprintln "usage: dgptype-check [--batch | --sample-plan]"
     pure 2

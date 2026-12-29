@@ -7,6 +7,8 @@ Lean's standard axioms `propext`, `Classical.choice`, and `Quot.sound` (no `sorr
 
 open DGPType
 
+#print axioms Sampling.execute_restrict
+#print axioms Sampling.compile_joint_law
 #print axioms check_sound
 #print axioms check_refute_sound
 #print axioms Model.canonical
