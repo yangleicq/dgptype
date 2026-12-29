@@ -13,7 +13,16 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 RatLike = int | float | str | Fraction
+
+
+def _nat_json(x: int) -> int:
+    """Normalize sizes and indices without treating booleans as 0 or 1."""
+    if isinstance(x, (bool, np.bool_)):
+        raise TypeError("bool is not a size or index")
+    return operator.index(x)
 
 
 def _rat_json(x: RatLike) -> dict[str, int]:
@@ -262,7 +271,7 @@ class IID:
     expr: Expr
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "iid", "n": operator.index(self.n), "expr": self.expr.to_json()}
+        return {"kind": "iid", "n": _nat_json(self.n), "expr": self.expr.to_json()}
 
 
 @dataclass(frozen=True)
@@ -276,8 +285,8 @@ class Clustered:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "clustered",
-            "G": operator.index(self.G),
-            "m": operator.index(self.m),
+            "G": _nat_json(self.G),
+            "m": _nat_json(self.m),
             "x_level": self.x_level,
             "e_cluster": self.e_cluster.to_json(),
             "e_row": self.e_row.to_json(),
@@ -293,8 +302,8 @@ class ConstantBroadcast:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "constant_broadcast",
-            "G": operator.index(self.G),
-            "m": operator.index(self.m),
+            "G": _nat_json(self.G),
+            "m": _nat_json(self.m),
             "dist": self.dist.to_json(),
         }
 
@@ -313,8 +322,8 @@ class LinearClustered:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "linear_clustered",
-            "G": operator.index(self.G),
-            "m": operator.index(self.m),
+            "G": _nat_json(self.G),
+            "m": _nat_json(self.m),
             "x_level": self.x_level,
             "beta0": _rat_json(self.beta0),
             "beta1": _rat_json(self.beta1),
@@ -350,7 +359,7 @@ class ClusterLinear:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "cluster_linear",
-            "sizes": [operator.index(g) for g in self.sizes],
+            "sizes": [_nat_json(g) for g in self.sizes],
             "cluster_ids": list(self.cluster_ids),
             "beta0": _rat_json(self.beta0),
             "beta1": _rat_json(self.beta1),
@@ -376,7 +385,7 @@ class PotentialOutcomes:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "potential_outcomes",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "e_x": self.e_x.to_json(),
             "e_prop": self.e_prop.to_json(),
             "e_y0": self.e_y0.to_json(),
@@ -396,8 +405,8 @@ class TwoSample:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "two_sample",
-            "n1": operator.index(self.n1),
-            "n2": operator.index(self.n2),
+            "n1": _nat_json(self.n1),
+            "n2": _nat_json(self.n2),
             "e1": self.e1.to_json(),
             "e2": self.e2.to_json(),
         }
@@ -416,7 +425,7 @@ class GLM:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "glm",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "e_x": self.e_x.to_json(),
             "e_eta": self.e_eta.to_json(),
             "beta1": _rat_json(self.beta1),
@@ -435,7 +444,7 @@ class BanditOPE:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "bandit_ope",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "e_prop": self.e_prop.to_json(),
             "e_reward": self.e_reward.to_json(),
         }
@@ -471,9 +480,9 @@ class GaussianPValues:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "gaussian_pvalues",
-            "m": operator.index(self.m),
+            "m": _nat_json(self.m),
             "mu": [_rat_json(x) for x in self.mu],
-            "block_sizes": [operator.index(b) for b in self.block_sizes],
+            "block_sizes": [_nat_json(b) for b in self.block_sizes],
             "rho": _rat_json(self.rho),
         }
 
@@ -493,7 +502,7 @@ class IIDVec:
         object.__setattr__(self, "exprs", tuple(self.exprs))
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "iid_vec", "n": operator.index(self.n), "exprs": [e.to_json() for e in self.exprs]}
+        return {"kind": "iid_vec", "n": _nat_json(self.n), "exprs": [e.to_json() for e in self.exprs]}
 
 
 DGP = DGP | IIDVec
@@ -534,7 +543,7 @@ class GlmVec:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "glm_vec",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "family": self.family.to_json(),
             "xs": [e.to_json() for e in self.xs],
             "beta0": _rat_json(self.beta0),
@@ -564,7 +573,7 @@ class LinearVec:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "linear_vec",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "xs": [e.to_json() for e in self.xs],
             "beta0": _rat_json(self.beta0),
             "beta": [_rat_json(b) for b in self.beta],
@@ -610,7 +619,7 @@ class ClusterIndep:
     min_G: int
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "cluster_indep", "min_G": operator.index(self.min_G)}
+        return {"kind": "cluster_indep", "min_G": _nat_json(self.min_G)}
 
 
 @dataclass(frozen=True)
@@ -725,7 +734,7 @@ class Bandit:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "bandit",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "context_probs": _rat_list(self.context_probs),
             "logging": _rat_table(self.logging),
             "target": _rat_table(self.target),
@@ -757,7 +766,7 @@ class Component:
     contract: Contract
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "component", "j": operator.index(self.j), "contract": self.contract.to_json()}
+        return {"kind": "component", "j": _nat_json(self.j), "contract": self.contract.to_json()}
 
 
 @dataclass(frozen=True)
@@ -804,7 +813,7 @@ class NamedCoef:
     val: RatLike
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "named_coef", "name": self.name, "j": operator.index(self.j), "val": _rat_json(self.val)}
+        return {"kind": "named_coef", "name": self.name, "j": _nat_json(self.j), "val": _rat_json(self.val)}
 
 
 Contract = Contract | NamedCoef
@@ -820,7 +829,7 @@ class HuberCoef:
     val: RatLike
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "huber_coef", "k": _rat_json(self.k), "j": operator.index(self.j), "val": _rat_json(self.val)}
+        return {"kind": "huber_coef", "k": _rat_json(self.k), "j": _nat_json(self.j), "val": _rat_json(self.val)}
 
 
 Contract = Contract | HuberCoef
@@ -835,7 +844,7 @@ class AR1:
     eps: Expr
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "ar1", "n": operator.index(self.n), "phi": _rat_json(self.phi), "eps": self.eps.to_json()}
+        return {"kind": "ar1", "n": _nat_json(self.n), "phi": _rat_json(self.phi), "eps": self.eps.to_json()}
 
 
 @dataclass(frozen=True)
@@ -851,7 +860,7 @@ class SurvivalCox:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "survival_cox",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "xs": [e.to_json() for e in self.xs],
             "beta0": _rat_json(self.beta0),
             "beta": [_rat_json(b) for b in self.beta],
@@ -870,7 +879,7 @@ class MultinomialLogit:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "multinomial_logit",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "xs": [e.to_json() for e in self.xs],
             "etas": [e.to_json() for e in self.etas],
         }
@@ -887,7 +896,7 @@ class WeightedCovShift:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "weighted_cov_shift",
-            "n": operator.index(self.n),
+            "n": _nat_json(self.n),
             "e_x": self.e_x.to_json(),
             "e_w": self.e_w.to_json(),
         }

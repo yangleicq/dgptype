@@ -99,8 +99,8 @@ To our knowledge, \dgptype{} is the first executable checker with a machine-chec
   \node[verified, below=8mm of check] (plan) {\textbf{Lean plan compiler}\\draws, indices, $x,y$};
   \node[box, right=7mm of check] (verdict) {\certified{} / \refuted{}\\\unknown{} / \invalid{}};
   \node[trusted, right=7mm of plan] (exec) {JSON + Python\\NumPy/SciPy};
-  \node[proof, right=of verdict] (sound) {Verdict soundness\\for the contract};
-  \node[proof, right=of exec] (joint) {Joint law of\\ideal execution};
+  \node[proof, right=of verdict] (sound) {\textbf{Verdict soundness}\\Canonical Mathlib semantics};
+  \node[proof, right=of exec] (joint) {\textbf{Joint-law preservation}\\Ideal sampling execution};
   \draw[arr] (input.east) -- ++(3mm,0) |- node[pos=.78,above] {$q,c$} (check.west);
   \draw[arr] (input.east) -- ++(3mm,0) |- node[pos=.78,above] {$q$} (plan.west);
   \draw[arr] (check) -- (verdict);
@@ -109,7 +109,7 @@ To our knowledge, \dgptype{} is the first executable checker with a machine-chec
   \draw[proofarr] (joint.south) -- ++(0,-3mm) -| (plan.south);
 \end{tikzpicture}%
 }
-\caption{Two uses of one DGP. Checking takes a contract $c$; sampling a supported row design needs only $q$. The harness requires certification, but the sampling API does not. Dotted arrows link the offline proofs (yellow) to the Lean functions they cover (blue). Dashed boxes are trusted, including the numerical execution of the plan.}
+\caption{Two uses of one DGP. Checking takes a contract $c$; sampling a supported row design needs only $q$. The harness requires certification, but the sampling API does not. Dotted arrows link each proof (yellow) to the Lean function it covers (blue). Both proofs use only Lean's three standard axioms. Dashed boxes are trusted, including numerical execution of the plan.}
 \label{fig:arch}
 \end{figure}
 

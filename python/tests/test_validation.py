@@ -108,8 +108,8 @@ def test_integer_sizes_and_indices(integer):
     assert check(vec, dg.Component(integer(0), InLp(2))) == Verdict.CERTIFIED
 
 
-@pytest.mark.parametrize("n", [1e3, 2.7])
-def test_float_sizes_are_not_coerced(n):
+@pytest.mark.parametrize("n", [1e3, 2.7, True, False, np.bool_(True)])
+def test_non_integer_sizes_are_not_coerced(n):
     for q in (
         dg.GLM(n, X, X, 1),
         dg.PotentialOutcomes(n, X, dg.Const(0.5), X, X),
@@ -131,11 +131,23 @@ def test_float_sizes_are_not_coerced(n):
             check(q, dg.EqualLaw())
 
 
-@pytest.mark.parametrize("j", [1.0, 1.7])
-def test_batch_rejects_float_indices_and_cluster_counts(j):
+@pytest.mark.parametrize("j", [1.0, 1.7, True, False, np.bool_(False)])
+def test_batch_rejects_non_integer_indices_and_cluster_counts(j):
     for c in (dg.Component(j, InLp(2)), dg.NamedCoef("ols_coef", j, 1), dg.HuberCoef(1.5, j, 1), dg.ClusterIndep(j)):
         with pytest.raises(TypeError):
             check_batch([(dg.IIDVec(3, [X, X]), c)])
+
+
+@pytest.mark.parametrize("n", [True, False, np.bool_(True)])
+def test_boolean_sizes_rejected_before_sampling(n):
+    rng = np.random.default_rng(1)
+    with pytest.raises(TypeError):
+        dg.sample(dg.IID(n, X), rng)
+    with pytest.raises(TypeError):
+        dg.sample(ScalarDGP(X), rng, n=n)
+    with pytest.raises(TypeError):
+        dg.sample_vec(dg.IIDVec(n, [X]), rng)
+    assert rng.random() == np.random.default_rng(1).random()
 
 
 def test_invalid_second_arm_does_not_consume_first_arm_draws():

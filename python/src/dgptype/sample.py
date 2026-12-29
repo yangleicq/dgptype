@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import json
 import math
-import operator
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -70,6 +69,7 @@ from . import (
     TwoSample,
     Uniform,
     _find_binary,
+    _nat_json,
     _not_found_error,
 )
 from . import Dist as DistType
@@ -369,7 +369,7 @@ _OPERATIONS = {
 }
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=256)
 def _compile_plan(binary: Path, payload: str) -> _Plan:
     """Cache instructions, never samples. Serialized keys track mutable size/ID lists."""
     try:
@@ -441,7 +441,7 @@ def sample(
         return sample_bandit(q, rng)
     if isinstance(q, (ScalarDGP, PropensityModel)):
         if n is not None:
-            n = operator.index(n)
+            n = _nat_json(n)
         if n is None or n < 1:
             raise ValueError(f"{type(q).__name__} has no row design; pass n >= 1 independent copies")
         exprs = [q.expr] if isinstance(q, ScalarDGP) else [q.e_x, q.e_prop]
@@ -459,7 +459,8 @@ def sample(
     except ValueError:
         _diagnose_invalid_plan(q)
         raise
-    cl = np.repeat(np.arange(plan.groups), plan.sizes)
+    repeats = plan.sizes[0] if len(plan.sizes) == 1 else plan.sizes
+    cl = np.repeat(np.arange(plan.groups), repeats)
     vectors = {}
     for draw, op in plan.draws:
         if op == "direct":
@@ -504,7 +505,7 @@ def _bandit_tables(
     q: Bandit,
 ) -> tuple[list[Fraction], list[list[Fraction]], list[list[Fraction]], list[list[Fraction]]]:
     """Validate ``q`` exactly as ``Bandit.wf`` (Checker.lean) and return exact tables."""
-    if operator.index(q.n) < 1:
+    if _nat_json(q.n) < 1:
         raise ValueError("Bandit needs n >= 1")
 
     def vec(xs: object) -> list[Fraction]:
@@ -556,8 +557,8 @@ def sample_bandit(q: Bandit, rng: np.random.Generator) -> BanditSample:
 def _pv_validate(q: GaussianPValues) -> list[int]:
     """``pvValid`` of the Lean checker (``DGP.valid`` of ``gaussianPValues``)."""
     rho = _q(q.rho)
-    sizes = [operator.index(b) for b in q.block_sizes]
-    m = operator.index(q.m)
+    sizes = [_nat_json(b) for b in q.block_sizes]
+    m = _nat_json(q.m)
     if m < 1:
         raise ValueError(f"GaussianPValues: m={q.m} must be >= 1")
     if len(q.mu) != m:
@@ -578,7 +579,7 @@ def sample_pvalues(q: GaussianPValues, rng: np.random.Generator, reps: int) -> n
     ``z_i = mu_i + sqrt(rho) f_b + sqrt(1 - rho) e_i`` for ``rho >= 0`` and
     ``z_i = mu_i + sqrt(1 - rho) e_i + (sqrt(1 + (b - 1) rho) - sqrt(1 - rho)) mean_block(e)`` for ``rho < 0``.
     """
-    reps = operator.index(reps)
+    reps = _nat_json(reps)
     sizes = _pv_validate(q)
     rho = _f(q.rho)
     e = rng.standard_normal((reps, q.m))
@@ -626,7 +627,7 @@ def sample_vec(
 ) -> np.ndarray:
     """Draw one dataset from ``IIDVec``: an ``(n, k)`` array whose row ``i`` is the vector
     ``(e_0, ..., e_{k-1})`` evaluated on row-``i`` draws (rows are independent)."""
-    n = operator.index(q.n)
+    n = _nat_json(q.n)
     if n < 1 or not q.exprs:
         raise ValueError("IIDVec needs n >= 1 and at least one component expression")
     return _rows(list(q.exprs), n, rng, allow_approx_center=allow_approx_center)
@@ -639,7 +640,7 @@ def sample_two_sample(
     allow_approx_center: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Draw one dataset from ``TwoSample``: arm-1 values (length ``n1``) and arm-2 values (``n2``)."""
-    n1, n2 = operator.index(q.n1), operator.index(q.n2)
+    n1, n2 = _nat_json(q.n1), _nat_json(q.n2)
     if n1 < 1 or n2 < 1:
         raise ValueError("TwoSample needs n1, n2 >= 1")
     _check_consistent(_decls(q.e1) + _decls(q.e2))  # the checker validates both arms together
@@ -657,7 +658,7 @@ def sample_linear_vec(
     ``(x_1, ..., x_K)`` on row-``i`` draws) and ``y = beta0 + X beta + u`` of shape ``(n,)``.
     The regressors and ``u`` of a row share draws by ``(id, dist)`` exactly as in ``sample_vec``."""
     k = len(q.xs)
-    n = operator.index(q.n)
+    n = _nat_json(q.n)
     if n < 1 or k < 1 or len(q.beta) != k:
         raise ValueError("LinearVec needs n >= 1, K >= 1 regressors and len(beta) == K")
     rows = _rows(list(q.xs) + [q.u], n, rng, allow_approx_center=allow_approx_center)
@@ -675,7 +676,7 @@ def sample_glm(
     Poisson(exp(eta)) or NB2(exp(eta), theta) (a Poisson-Gamma mixture: ``y | g ~ Poisson(exp(eta) g)``
     with ``g ~ Gamma(theta, rate theta)``, drawn as ``negative_binomial(theta, theta / (theta + mu))``)."""
     fam = q.family
-    n = operator.index(q.n)
+    n = _nat_json(q.n)
     if n < 1 or not q.xs or len(q.beta) != len(q.xs):
         raise ValueError("GlmVec needs n >= 1, at least one regressor and one coefficient per regressor")
     if fam.kind not in ("binomial_logit", "poisson_log", "nb2_log"):

@@ -161,7 +161,7 @@ assert check(q, contract) is Verdict.CERTIFIED
 ### 3. Numbers, Draws, Distributions & Expressions
 
 #### Release note (unreleased): integer sizes and indices
-Checking and sampling now require integers for sample, cluster and block sizes, dimensions, replicate counts and contract indices. Python integers and NumPy integers such as `np.int64(1000)` work. Floats raise `TypeError` even when they represent whole numbers: use `GLM(1000, ...)` rather than `GLM(1e3, ...)`. This also applies to `PotentialOutcomes` and `BanditOPE`. Previously, some designs silently truncated fractional sizes, so `TwoSample(2.7, 3, ...)` could be checked as if the first arm had two observations.
+Checking and sampling now require integers for sample, cluster and block sizes, dimensions, replicate counts and contract indices. Python integers and NumPy integers such as `np.int64(1000)` work. Python and NumPy booleans raise `TypeError`, as do floats even when they represent whole numbers: use `GLM(1000, ...)` rather than `GLM(1e3, ...)`. This also applies to `PotentialOutcomes` and `BanditOPE`. Previously, some designs silently truncated fractional sizes, so `TwoSample(2.7, 3, ...)` could be checked as if the first arm had two observations.
 
 #### Exact Rational Parameters (`RatLike`)
 Rational parameters accept `int`, `Fraction`, `str` (e.g. `"1/3"`), or `float` (converted via `Fraction(repr(float(x)))`). **Prefer `int` or `fractions.Fraction(p, q)`** to avoid binary floating-point rounding (e.g., use `F(1, 3)` instead of `1/3`).
