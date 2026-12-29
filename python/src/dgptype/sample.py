@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import operator
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -439,6 +440,8 @@ def sample(
             raise ValueError("Bandit fixes its own size; do not pass n")
         return sample_bandit(q, rng)
     if isinstance(q, (ScalarDGP, PropensityModel)):
+        if n is not None:
+            n = operator.index(n)
         if n is None or n < 1:
             raise ValueError(f"{type(q).__name__} has no row design; pass n >= 1 independent copies")
         exprs = [q.expr] if isinstance(q, ScalarDGP) else [q.e_x, q.e_prop]
@@ -501,7 +504,7 @@ def _bandit_tables(
     q: Bandit,
 ) -> tuple[list[Fraction], list[list[Fraction]], list[list[Fraction]], list[list[Fraction]]]:
     """Validate ``q`` exactly as ``Bandit.wf`` (Checker.lean) and return exact tables."""
-    if q.n < 1:
+    if operator.index(q.n) < 1:
         raise ValueError("Bandit needs n >= 1")
 
     def vec(xs: object) -> list[Fraction]:
@@ -550,20 +553,22 @@ def sample_bandit(q: Bandit, rng: np.random.Generator) -> BanditSample:
     lp, tp, rw = mu_a[ctx, act], pi_a[ctx, act], m_a[ctx, act]
     ipw = np.divide(tp, lp, out=np.zeros(n), where=lp > 0) * rw
     return BanditSample(ctx, act, lp, tp, rw, ipw)
-def _pv_validate(q: GaussianPValues) -> None:
+def _pv_validate(q: GaussianPValues) -> list[int]:
     """``pvValid`` of the Lean checker (``DGP.valid`` of ``gaussianPValues``)."""
     rho = _q(q.rho)
-    sizes = list(q.block_sizes)
-    if q.m < 1:
+    sizes = [operator.index(b) for b in q.block_sizes]
+    m = operator.index(q.m)
+    if m < 1:
         raise ValueError(f"GaussianPValues: m={q.m} must be >= 1")
-    if len(q.mu) != q.m:
+    if len(q.mu) != m:
         raise ValueError(f"GaussianPValues: len(mu)={len(q.mu)} != m={q.m}")
-    if any(b < 1 for b in sizes) or sum(sizes) != q.m:
+    if any(b < 1 for b in sizes) or sum(sizes) != m:
         raise ValueError("GaussianPValues: block sizes must be >= 1 and sum to m")
     if not rho < 1:
         raise ValueError("GaussianPValues: rho must be < 1")
     if not rho >= 0 and not (rho > -1 and all(1 + (b - 1) * rho >= 0 for b in sizes)):
         raise ValueError("GaussianPValues: the block correlation matrix is not positive semi-definite")
+    return sizes
 
 
 def sample_pvalues(q: GaussianPValues, rng: np.random.Generator, reps: int) -> np.ndarray:
@@ -573,12 +578,13 @@ def sample_pvalues(q: GaussianPValues, rng: np.random.Generator, reps: int) -> n
     ``z_i = mu_i + sqrt(rho) f_b + sqrt(1 - rho) e_i`` for ``rho >= 0`` and
     ``z_i = mu_i + sqrt(1 - rho) e_i + (sqrt(1 + (b - 1) rho) - sqrt(1 - rho)) mean_block(e)`` for ``rho < 0``.
     """
-    _pv_validate(q)
+    reps = operator.index(reps)
+    sizes = _pv_validate(q)
     rho = _f(q.rho)
     e = rng.standard_normal((reps, q.m))
     z = np.empty((reps, q.m))
     start = 0
-    for b in q.block_sizes:
+    for b in sizes:
         blk = e[:, start:start + b]
         if rho >= 0:
             f = rng.standard_normal((reps, 1))
@@ -620,9 +626,10 @@ def sample_vec(
 ) -> np.ndarray:
     """Draw one dataset from ``IIDVec``: an ``(n, k)`` array whose row ``i`` is the vector
     ``(e_0, ..., e_{k-1})`` evaluated on row-``i`` draws (rows are independent)."""
-    if q.n < 1 or not q.exprs:
+    n = operator.index(q.n)
+    if n < 1 or not q.exprs:
         raise ValueError("IIDVec needs n >= 1 and at least one component expression")
-    return _rows(list(q.exprs), q.n, rng, allow_approx_center=allow_approx_center)
+    return _rows(list(q.exprs), n, rng, allow_approx_center=allow_approx_center)
 
 
 def sample_two_sample(
@@ -632,12 +639,13 @@ def sample_two_sample(
     allow_approx_center: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Draw one dataset from ``TwoSample``: arm-1 values (length ``n1``) and arm-2 values (``n2``)."""
-    if q.n1 < 1 or q.n2 < 1:
+    n1, n2 = operator.index(q.n1), operator.index(q.n2)
+    if n1 < 1 or n2 < 1:
         raise ValueError("TwoSample needs n1, n2 >= 1")
     _check_consistent(_decls(q.e1) + _decls(q.e2))  # the checker validates both arms together
     return (
-        _rows([q.e1], q.n1, rng, allow_approx_center=allow_approx_center)[:, 0],
-        _rows([q.e2], q.n2, rng, allow_approx_center=allow_approx_center)[:, 0],
+        _rows([q.e1], n1, rng, allow_approx_center=allow_approx_center)[:, 0],
+        _rows([q.e2], n2, rng, allow_approx_center=allow_approx_center)[:, 0],
     )
 def sample_linear_vec(
     q: LinearVec,
@@ -649,9 +657,10 @@ def sample_linear_vec(
     ``(x_1, ..., x_K)`` on row-``i`` draws) and ``y = beta0 + X beta + u`` of shape ``(n,)``.
     The regressors and ``u`` of a row share draws by ``(id, dist)`` exactly as in ``sample_vec``."""
     k = len(q.xs)
-    if q.n < 1 or k < 1 or len(q.beta) != k:
+    n = operator.index(q.n)
+    if n < 1 or k < 1 or len(q.beta) != k:
         raise ValueError("LinearVec needs n >= 1, K >= 1 regressors and len(beta) == K")
-    rows = _rows(list(q.xs) + [q.u], q.n, rng, allow_approx_center=allow_approx_center)
+    rows = _rows(list(q.xs) + [q.u], n, rng, allow_approx_center=allow_approx_center)
     x, u = rows[:, :k], rows[:, k]
     return x, _f(q.beta0) + x @ np.asarray([_f(b) for b in q.beta]) + u
 def sample_glm(
@@ -666,13 +675,14 @@ def sample_glm(
     Poisson(exp(eta)) or NB2(exp(eta), theta) (a Poisson-Gamma mixture: ``y | g ~ Poisson(exp(eta) g)``
     with ``g ~ Gamma(theta, rate theta)``, drawn as ``negative_binomial(theta, theta / (theta + mu))``)."""
     fam = q.family
-    if q.n < 1 or not q.xs or len(q.beta) != len(q.xs):
+    n = operator.index(q.n)
+    if n < 1 or not q.xs or len(q.beta) != len(q.xs):
         raise ValueError("GlmVec needs n >= 1, at least one regressor and one coefficient per regressor")
     if fam.kind not in ("binomial_logit", "poisson_log", "nb2_log"):
         raise ValueError(f"unknown GLM family {fam.kind!r}")
     if fam.kind == "nb2_log" and (fam.theta is None or _f(fam.theta) <= 0):
         raise ValueError("nb2_log needs theta > 0")
-    x = _rows(list(q.xs), q.n, rng, allow_approx_center=allow_approx_center)
+    x = _rows(list(q.xs), n, rng, allow_approx_center=allow_approx_center)
     eta = _f(q.beta0) + x @ np.asarray([_f(b) for b in q.beta])
     if fam.kind == "binomial_logit":
         y = rng.binomial(1, special.expit(eta)).astype(float)

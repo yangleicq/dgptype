@@ -160,8 +160,11 @@ assert check(q, contract) is Verdict.CERTIFIED
 
 ### 3. Numbers, Draws, Distributions & Expressions
 
+#### Release note (unreleased): integer sizes and indices
+Checking and sampling now require integers for sample, cluster and block sizes, dimensions, replicate counts and contract indices. Python integers and NumPy integers such as `np.int64(1000)` work. Floats raise `TypeError` even when they represent whole numbers: use `GLM(1000, ...)` rather than `GLM(1e3, ...)`. This also applies to `PotentialOutcomes` and `BanditOPE`. Previously, some designs silently truncated fractional sizes, so `TwoSample(2.7, 3, ...)` could be checked as if the first arm had two observations.
+
 #### Exact Rational Parameters (`RatLike`)
-All numeric parameters accept `int`, `Fraction`, `str` (e.g. `"1/3"`), or `float` (converted via `Fraction(repr(float(x)))`). **Prefer `int` or `fractions.Fraction(p, q)`** to avoid binary floating-point rounding (e.g., use `F(1, 3)` instead of `1/3`).
+Rational parameters accept `int`, `Fraction`, `str` (e.g. `"1/3"`), or `float` (converted via `Fraction(repr(float(x)))`). **Prefer `int` or `fractions.Fraction(p, q)`** to avoid binary floating-point rounding (e.g., use `F(1, 3)` instead of `1/3`).
 
 #### Draw Identity & Independence (`Draw(id, dist)`)
 - **Python names are not IDs:** in `x = Draw("x", Normal(0, 1))`, `x` is an ordinary Python variable holding the AST node and `"x"` is the draw's ID. Python substitutes the node wherever `x` is used, so `PropensityModel(x, Logistic(x))` is the tree `PropensityModel(Draw("x", …), Logistic(Draw("x", …)))`; the checker, the Lean semantics and the sampler never see the name `x`, and the two occurrences are one random variable because they carry the same ID (and law). `y = Draw("x", Normal(0, 1))` is the same random variable as `x`, and `x = Draw("z", Normal(0, 1))` is a different one. Naming the variable after its ID is only a convention.

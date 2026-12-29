@@ -396,8 +396,8 @@ class TwoSample:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "two_sample",
-            "n1": int(self.n1),
-            "n2": int(self.n2),
+            "n1": operator.index(self.n1),
+            "n2": operator.index(self.n2),
             "e1": self.e1.to_json(),
             "e2": self.e2.to_json(),
         }
@@ -471,9 +471,9 @@ class GaussianPValues:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "gaussian_pvalues",
-            "m": int(self.m),
+            "m": operator.index(self.m),
             "mu": [_rat_json(x) for x in self.mu],
-            "block_sizes": [int(b) for b in self.block_sizes],
+            "block_sizes": [operator.index(b) for b in self.block_sizes],
             "rho": _rat_json(self.rho),
         }
 
@@ -493,7 +493,7 @@ class IIDVec:
         object.__setattr__(self, "exprs", tuple(self.exprs))
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "iid_vec", "n": int(self.n), "exprs": [e.to_json() for e in self.exprs]}
+        return {"kind": "iid_vec", "n": operator.index(self.n), "exprs": [e.to_json() for e in self.exprs]}
 
 
 DGP = DGP | IIDVec
@@ -534,7 +534,7 @@ class GlmVec:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "glm_vec",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "family": self.family.to_json(),
             "xs": [e.to_json() for e in self.xs],
             "beta0": _rat_json(self.beta0),
@@ -564,7 +564,7 @@ class LinearVec:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "linear_vec",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "xs": [e.to_json() for e in self.xs],
             "beta0": _rat_json(self.beta0),
             "beta": [_rat_json(b) for b in self.beta],
@@ -610,7 +610,7 @@ class ClusterIndep:
     min_G: int
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "cluster_indep", "min_G": self.min_G}
+        return {"kind": "cluster_indep", "min_G": operator.index(self.min_G)}
 
 
 @dataclass(frozen=True)
@@ -725,7 +725,7 @@ class Bandit:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "bandit",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "context_probs": _rat_list(self.context_probs),
             "logging": _rat_table(self.logging),
             "target": _rat_table(self.target),
@@ -757,7 +757,7 @@ class Component:
     contract: Contract
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "component", "j": int(self.j), "contract": self.contract.to_json()}
+        return {"kind": "component", "j": operator.index(self.j), "contract": self.contract.to_json()}
 
 
 @dataclass(frozen=True)
@@ -804,7 +804,7 @@ class NamedCoef:
     val: RatLike
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "named_coef", "name": self.name, "j": int(self.j), "val": _rat_json(self.val)}
+        return {"kind": "named_coef", "name": self.name, "j": operator.index(self.j), "val": _rat_json(self.val)}
 
 
 Contract = Contract | NamedCoef
@@ -820,7 +820,7 @@ class HuberCoef:
     val: RatLike
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "huber_coef", "k": _rat_json(self.k), "j": int(self.j), "val": _rat_json(self.val)}
+        return {"kind": "huber_coef", "k": _rat_json(self.k), "j": operator.index(self.j), "val": _rat_json(self.val)}
 
 
 Contract = Contract | HuberCoef
@@ -835,7 +835,7 @@ class AR1:
     eps: Expr
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "ar1", "n": int(self.n), "phi": _rat_json(self.phi), "eps": self.eps.to_json()}
+        return {"kind": "ar1", "n": operator.index(self.n), "phi": _rat_json(self.phi), "eps": self.eps.to_json()}
 
 
 @dataclass(frozen=True)
@@ -851,7 +851,7 @@ class SurvivalCox:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "survival_cox",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "xs": [e.to_json() for e in self.xs],
             "beta0": _rat_json(self.beta0),
             "beta": [_rat_json(b) for b in self.beta],
@@ -870,7 +870,7 @@ class MultinomialLogit:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "multinomial_logit",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "xs": [e.to_json() for e in self.xs],
             "etas": [e.to_json() for e in self.etas],
         }
@@ -887,7 +887,7 @@ class WeightedCovShift:
     def to_json(self) -> dict[str, Any]:
         return {
             "kind": "weighted_cov_shift",
-            "n": int(self.n),
+            "n": operator.index(self.n),
             "e_x": self.e_x.to_json(),
             "e_w": self.e_w.to_json(),
         }

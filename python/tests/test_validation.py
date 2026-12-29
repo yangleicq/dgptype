@@ -2,8 +2,10 @@
 
 from fractions import Fraction as F
 
+import numpy as np
 import pytest
 
+import dgptype as dg
 from dgptype import (
     Abs,
     Add,
@@ -94,6 +96,53 @@ def test_covariance_witness_needs_non_degenerate_draws(p):
     y = Draw("y", Normal(0, 1))
     assert check(ScalarDGP(X), Dependent([Add(b, X)], [Add(b, y)], [])) == Verdict.UNKNOWN
     assert check(ScalarDGP(X), Correlated(Add(b, X), Add(b, y))) == Verdict.UNKNOWN
+
+
+@pytest.mark.parametrize("integer", [int, np.int64])
+def test_integer_sizes_and_indices(integer):
+    q = dg.TwoSample(integer(2), integer(3), X, X)
+    assert check(q, dg.EqualLaw()) == Verdict.CERTIFIED
+    a, b = dg.sample_two_sample(q, np.random.default_rng(1))
+    assert (a.size, b.size) == (2, 3)
+    vec = dg.IIDVec(integer(3), [X])
+    assert check(vec, dg.Component(integer(0), InLp(2))) == Verdict.CERTIFIED
+
+
+@pytest.mark.parametrize("n", [1e3, 2.7])
+def test_float_sizes_are_not_coerced(n):
+    for q in (
+        dg.GLM(n, X, X, 1),
+        dg.PotentialOutcomes(n, X, dg.Const(0.5), X, X),
+        dg.BanditOPE(n, dg.Const(0.5), X),
+        dg.TwoSample(n, 3, X, X),
+        dg.TwoSample(3, n, X, X),
+        dg.IIDVec(n, [X]),
+        dg.LinearVec(n, [X], 0, [1], X),
+        dg.GlmVec(n, dg.GlmFamily("poisson_log"), [X], 0, [1]),
+        dg.GaussianPValues(n, (0, 0), (2,), 0),
+        dg.GaussianPValues(2, (0, 0), (n,), 0),
+        dg.Bandit(n, [1], [[1]], [[1]], [[1]]),
+        dg.AR1(n, 0.5, X),
+        SurvivalCox(n, [X], 0, [1], X),
+        dg.MultinomialLogit(n, [X], [X]),
+        dg.WeightedCovShift(n, X, dg.Const(1)),
+    ):
+        with pytest.raises(TypeError):
+            check(q, dg.EqualLaw())
+
+
+@pytest.mark.parametrize("j", [1.0, 1.7])
+def test_batch_rejects_float_indices_and_cluster_counts(j):
+    for c in (dg.Component(j, InLp(2)), dg.NamedCoef("ols_coef", j, 1), dg.HuberCoef(1.5, j, 1), dg.ClusterIndep(j)):
+        with pytest.raises(TypeError):
+            check_batch([(dg.IIDVec(3, [X, X]), c)])
+
+
+def test_invalid_second_arm_does_not_consume_first_arm_draws():
+    rng = np.random.default_rng(1)
+    with pytest.raises(TypeError):
+        dg.sample_two_sample(dg.TwoSample(3, 2.7, X, X), rng)
+    assert rng.random() == np.random.default_rng(1).random()
 
 
 def test_check_batch_empty():
