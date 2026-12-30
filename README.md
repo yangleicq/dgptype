@@ -160,8 +160,11 @@ assert check(q, contract) is Verdict.CERTIFIED
 
 ### 3. Numbers, Draws, Distributions & Expressions
 
-#### Release note (unreleased): endogenous regressions are refuted
+#### Release note (v0.3.0): endogenous regressions are refuted
 `NamedTarget("ols_slope", v)` used to return `UNKNOWN` whenever the error was correlated with the regressor. It now returns `REFUTED` when the checker can prove the direction in which the correlation shifts the slope, that is, when all correlated terms of the error push it the same way (and, for `LinearClustered`, the regressor is cluster-level): adding $0.1\,w^3$ to the error, with $w$ a component of $x$, puts the slope above $\beta_1$, so $\beta_1$ and every smaller value are refuted. Larger values stay `UNKNOWN`, since the size of the shift is not computed.
+
+#### Release note (v0.3.0): NumPy integers are exact
+NumPy integer parameters are converted exactly. They used to pass through `float`, which rounded values above $2^{53}$ and could refute a true claim.
 
 #### Release note (v0.2.0): more refutations
 Four kinds of false claims that used to return `UNKNOWN` now return `REFUTED`: `ClusterIndep(min_G)` on a design with fewer clusters; a wrong `NamedTarget` value when the checker derives the true one; `ols_coef`, `median_coef` or `HuberCoef` when a required moment is provably missing; and `RowExchangeable` on `TwoSample` arms with provably different laws.
