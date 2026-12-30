@@ -71,6 +71,7 @@ noncomputable def canonical : ProbSemantics where
   constBroadcast_not_clusterIndep := fun G m minG d h1 h2 h3 hc =>
     hc.elim (constBroadcast_not_clusterIndep G m minG d h1 h2 h3) fun h =>
       h.elim (fun ⟨_, _, hq, _⟩ => nomatch hq) fun ⟨_, _, _, _, hq, _⟩ => nomatch hq
+  not_clusterIndep_of_few; namedTarget_unique
   olsSlope_linearClustered; olsSlope_clusterLinear; fullSupport_scale; fullSupport_sqrtScale
   fullSupport_add_left; fullSupport_add_right; not_support_logistic_of_fullSupport; expAllLp_const
   expAllLp_of_bounded; expAllLp_scale; expAllLp_sqrtScale; expAllLp_add; inLp_exp_of_expAllLp
@@ -127,7 +128,7 @@ noncomputable def canonical : ProbSemantics where
   not_jointGaussian_of_component; eqLaw_rename; not_eqLaw_of_hasMean; not_eqLaw_of_var
   var_draw_normal; var_const; var_scale; var_sqrtScale; var_add_indep; eqScale_of_var
   not_eqScale_of_var; iidVec_exchangeable; iidVec_clusterIndep; twoSample_exchangeable_of_eqLaw
-  twoSample_clusterIndep_general
+  eqLaw_of_twoSample_exchangeable; twoSample_clusterIndep_general
   dgpNamedCoef := DgpNamedCoef
   exprsAffIndep := ExprsAffIndep
   affIndep_of_check
@@ -138,7 +139,7 @@ noncomputable def canonical : ProbSemantics where
   linearVec_exchangeable; linearVec_clusterIndep; olsCoef_zero_iff; olsCoef_pos_iff
   uncorr_of_disjoint; medianCoef_iff; huberCoef_iff; not_namedCoef_linearVec_gt
   not_huberCoef_linearVec_gt; not_namedCoef_linearVec_singular; not_huberCoef_linearVec_singular
-  glmCoef_glmVec; not_glmCoef_glmVec
+  inLp_of_olsCoef; inLp_of_medianCoef; inLp_of_huberCoef; glmCoef_glmVec; not_glmCoef_glmVec
   dgpStationary := DgpStationary
   dgpIndepCensoring := DgpIndepCensoring
   dgpWeightedExchangeable := DgpWeightedExchangeable

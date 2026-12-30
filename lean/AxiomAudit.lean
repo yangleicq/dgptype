@@ -103,3 +103,9 @@ open DGPType
 #print axioms Model.meanIndep_mul_comm
 #print axioms Model.not_meanIndep_of_ne
 #print axioms Model.indepCensoring_survivalCox
+#print axioms Model.not_clusterIndep_of_few
+#print axioms Model.namedTarget_unique
+#print axioms Model.eqLaw_of_twoSample_exchangeable
+#print axioms Model.inLp_of_olsCoef
+#print axioms Model.inLp_of_medianCoef
+#print axioms Model.inLp_of_huberCoef

@@ -413,7 +413,7 @@ CASES += [
     Case("vec-indep", "structure", IIDVec(100, _RHO_PAIR), ClusterIndep(40), "holds",
          "100 independent singleton rows >= 40, components may be correlated inside a row"),
     Case("vec-indep-few", "structure", IIDVec(30, _RHO_PAIR), ClusterIndep(40), "fails",
-         "only 30 rows [incomplete: checker does not refute small n for vector rows]"),
+         "only 30 rows"),
     Case("vec-comp-support", "support", IIDVec(50, [N("x"), U("u", -1, 1)]), Component(1, HasSupport(-1, 1)), "holds",
          "component 1 is Uniform(-1,1)"),
     Case("vec-comp-support-bad", "support", IIDVec(50, [N("x"), U("u", -1, 1)]), Component(0, HasSupport(-5, 5)), "fails",
@@ -479,11 +479,11 @@ CASES += [
     Case("twosample-exch-renamed", "structure", TwoSample(50, 60, N("a"), N("b")), RowExchangeable(), "holds",
          "arms have equal law and all 110 observations are independent"),
     Case("twosample-exch-shift", "structure", TwoSample(50, 60, N("a"), N("b", 1, 1)), RowExchangeable(), "fails",
-         "swapping an arm-1 and an arm-2 row changes the law [incomplete]"),
+         "swapping an arm-1 and an arm-2 row changes the law"),
     Case("twosample-indep-general", "structure", TwoSample(50, 60, N("a"), U("b", 0, 1)), ClusterIndep(100), "holds",
          "110 independent rows >= 100; the arms need not share a law"),
     Case("twosample-indep-few", "structure", TwoSample(50, 60, N("a"), U("b", 0, 1)), ClusterIndep(120), "fails",
-         "only 110 rows [incomplete]"),
+         "only 110 rows"),
     # -------------------------------------------------------------- malformed
     Case("bad-vec-empty", "malformed", IIDVec(5, []), RowExchangeable(), "malformed", "a vector row needs a component"),
     Case("bad-vec-clash", "malformed", IIDVec(5, [N("x"), U("x", 0, 1)]), JointlyGaussian(), "malformed",
@@ -605,9 +605,9 @@ _t2("reg-ols-uncorrelated-dependent-error", "estimand",
     _lv([_X], 1, [2], Add(Mul(_X, _X), Const(-1))), _ols(1, 2), "holds",
     "u = x^2 - 1 has E u = 0 and E[x u] = E x^3 - E x = 0 by symmetry: b = (1, 2) [incomplete]", _UK)
 _t2("reg-ols-heavy-error", "moments", _lv([_X], 1, [2], T("e", 1)), _ols(1, 2), "fails",
-    "Cauchy noise: y is not in L^2, so the OLS estimand does not exist [incomplete]", _UK)
+    "Cauchy noise: y is not in L^2, so the OLS estimand does not exist", _RF)
 _t2("reg-ols-heavy-regressor", "moments", _lv([T("x", 2)], 1, [2], _E), _ols(1, 2), "fails",
-    "t_2 regressor has infinite variance, so x is not in L^2 [incomplete]", _UK)
+    "t_2 regressor has infinite variance, so x is not in L^2", _RF)
 
 # ---------------------------------------------------------------- median_coef
 _t2("reg-med-slope", "estimand", _lv([_X], 1, [2], _E), _med(1, 2), "holds",
@@ -634,7 +634,7 @@ _t2("reg-med-two-corr-wrong", "estimand", _lv(_CORR, 0, [1, -2], T("e", 3)), _me
 _t2("reg-med-heavy-regressor", "estimand", _lv([T("x", F(3, 2))], 1, [2], _E), _med(1, 2), "holds",
     "t_{3/2} regressor is in L^1 (not L^2), which is all the median estimand needs; noise independent symmetric", _CV)
 _t2("reg-med-nonl1-regressor", "moments", _lv([T("x", 1)], 1, [2], _E), _med(1, 2), "fails",
-    "Cauchy regressor is not in L^1, so E[x~ sign(.)] is not defined [incomplete]", _UK)
+    "Cauchy regressor is not in L^1, so E[x~ sign(.)] is not defined", _RF)
 _t2("reg-med-het", "estimand", _lv([_X], 1, [2], Mul(_HET, _E)), _med(1, 2), "holds",
     "med(y|x) = 1 + 2x since h(x) eps is symmetric about 0 given x [incomplete: u shares draws with x]", _UK)
 _t2("reg-med-het-wrong", "estimand", _lv([_X], 1, [2], Mul(_HET, _E)), _med(1, 3), "fails",
@@ -691,13 +691,13 @@ _t2("reg-exch", "structure", _lv([_X], 1, [2], _E, 100), RowExchangeable(), "hol
 _t2("reg-indep", "structure", _lv([_X], 1, [2], Mul(_HET, _E), 100), ClusterIndep(40), "holds",
     "100 independent singleton rows >= 40 (u may depend on x within a row)", _CV)
 _t2("reg-indep-few", "structure", _lv([_X], 1, [2], _E, 30), ClusterIndep(40), "fails",
-    "only 30 independent rows [incomplete: not refuted for vector rows]", _UK)
+    "only 30 independent rows", _RF)
 
 # ---------------------------------------------------------------- non-degeneracy of Exp/Tanh/Logistic of a draw
 _t2("reg-exp-slope", "estimand", ClusterLinear([1] * 100, [], 0, 1, Exp(N("x")), N("e")), NamedTarget(OLS, 1), "holds",
     "x = e^Z is non-degenerate (so the OLS slope is defined) and u independent zero-mean: slope = beta1 = 1", _CV)
 _t2("reg-exp-slope-wrong", "estimand", ClusterLinear([1] * 100, [], 0, 1, Exp(N("x")), N("e")),
-    NamedTarget(OLS, 2), "fails", "the slope is beta1 = 1, not 2 [incomplete: the checker leaves this wrong ClusterLinear slope claim UNKNOWN]", _UK)
+    NamedTarget(OLS, 2), "fails", "the slope is beta1 = 1, not 2", _RF)
 _t2("reg-tanh-slope", "estimand", ClusterLinear([1] * 100, [], 0, 1, Tanh(N("x")), N("e")), NamedTarget(OLS, 1), "holds",
     "tanh(Z) is non-degenerate and bounded; u independent zero-mean", _CV)
 _t2("reg-logistic-slope", "estimand", ClusterLinear([1] * 100, [], 0, 1, Logistic(N("x")), N("e")),

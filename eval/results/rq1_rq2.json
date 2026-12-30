@@ -8,8 +8,8 @@
       "holds_refuted": 0,
       "fails": 160,
       "fails_certified": 0,
-      "fails_unknown": 72,
-      "fails_refuted": 88,
+      "fails_unknown": 60,
+      "fails_refuted": 100,
       "malformed": 36,
       "malformed_detected": 36,
       "wellformed_flagged_invalid": 0,
@@ -25,27 +25,27 @@
           "holds": 25,
           "holds_certified": 22,
           "fails": 19,
-          "fails_refuted": 13,
+          "fails_refuted": 16,
           "unsound": 0
         },
         "structure": {
           "holds": 88,
           "holds_certified": 74,
           "fails": 74,
-          "fails_refuted": 32,
+          "fails_refuted": 38,
           "unsound": 0
         },
         "estimand": {
           "holds": 60,
           "holds_certified": 45,
           "fails": 52,
-          "fails_refuted": 30,
+          "fails_refuted": 33,
           "unsound": 0
         }
       },
       "unsound": 0,
       "recall_certify": 0.8092783505154639,
-      "recall_refute": 0.55
+      "recall_refute": 0.625
     },
     "local": {
       "holds": 194,
@@ -735,7 +735,7 @@
       "category": "structure",
       "label": "fails",
       "why": "only 30 clusters",
-      "dgptype": "UNKNOWN",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "REFUTED"
     },
@@ -852,7 +852,7 @@
       "category": "structure",
       "label": "fails",
       "why": "30 clusters",
-      "dgptype": "UNKNOWN",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "REFUTED"
     },
@@ -876,7 +876,7 @@
       "category": "estimand",
       "label": "fails",
       "why": "slope is 3/2",
-      "dgptype": "UNKNOWN",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "REFUTED",
       "mc": {
@@ -1995,7 +1995,7 @@
       "category": "estimand",
       "label": "fails",
       "why": "E K = 1",
-      "dgptype": "UNKNOWN",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "UNKNOWN",
       "mc": {
@@ -2081,8 +2081,8 @@
       "id": "vec-indep-few",
       "category": "structure",
       "label": "fails",
-      "why": "only 30 rows [incomplete: checker does not refute small n for vector rows]",
-      "dgptype": "UNKNOWN",
+      "why": "only 30 rows",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "UNKNOWN"
     },
@@ -2534,8 +2534,8 @@
       "id": "twosample-exch-shift",
       "category": "structure",
       "label": "fails",
-      "why": "swapping an arm-1 and an arm-2 row changes the law [incomplete]",
-      "dgptype": "UNKNOWN",
+      "why": "swapping an arm-1 and an arm-2 row changes the law",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "UNKNOWN",
       "mc": {
@@ -2557,8 +2557,8 @@
       "id": "twosample-indep-few",
       "category": "structure",
       "label": "fails",
-      "why": "only 110 rows [incomplete]",
-      "dgptype": "UNKNOWN",
+      "why": "only 110 rows",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "UNKNOWN"
     },
@@ -2863,8 +2863,8 @@
       "mc": {
         "draws": 200000,
         "estimate": 0.9933101747338936,
-        "se": 0.0038651379771068102,
-        "z": -1.7308115016152577,
+        "se": 0.003865137977106771,
+        "z": -1.730811501615275,
         "consistent": true
       }
     },
@@ -3024,8 +3024,8 @@
       "id": "reg-ols-heavy-error",
       "category": "moments",
       "label": "fails",
-      "why": "Cauchy noise: y is not in L^2, so the OLS estimand does not exist [incomplete]",
-      "dgptype": "UNKNOWN",
+      "why": "Cauchy noise: y is not in L^2, so the OLS estimand does not exist",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "UNKNOWN"
     },
@@ -3033,8 +3033,8 @@
       "id": "reg-ols-heavy-regressor",
       "category": "moments",
       "label": "fails",
-      "why": "t_2 regressor has infinite variance, so x is not in L^2 [incomplete]",
-      "dgptype": "UNKNOWN",
+      "why": "t_2 regressor has infinite variance, so x is not in L^2",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "UNKNOWN"
     },
@@ -3243,8 +3243,8 @@
       "id": "reg-med-nonl1-regressor",
       "category": "moments",
       "label": "fails",
-      "why": "Cauchy regressor is not in L^1, so E[x~ sign(.)] is not defined [incomplete]",
-      "dgptype": "UNKNOWN",
+      "why": "Cauchy regressor is not in L^1, so E[x~ sign(.)] is not defined",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "UNKNOWN"
     },
@@ -3666,8 +3666,8 @@
       "id": "reg-indep-few",
       "category": "structure",
       "label": "fails",
-      "why": "only 30 independent rows [incomplete: not refuted for vector rows]",
-      "dgptype": "UNKNOWN",
+      "why": "only 30 independent rows",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "UNKNOWN"
     },
@@ -3690,8 +3690,8 @@
       "id": "reg-exp-slope-wrong",
       "category": "estimand",
       "label": "fails",
-      "why": "the slope is beta1 = 1, not 2 [incomplete: the checker leaves this wrong ClusterLinear slope claim UNKNOWN]",
-      "dgptype": "UNKNOWN",
+      "why": "the slope is beta1 = 1, not 2",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "REFUTED",
       "mc": {
@@ -3862,8 +3862,8 @@
       "mc": {
         "draws": 300000,
         "b_hat": -0.4972791846387312,
-        "se": 0.00770912319419301,
-        "z": 0.35293447681809875,
+        "se": 0.007709123194192953,
+        "z": 0.3529344768181013,
         "consistent": true
       }
     },
@@ -3878,8 +3878,8 @@
       "mc": {
         "draws": 300000,
         "b_hat": 1.0037500891215156,
-        "se": 0.006885278180502226,
-        "z": 73.16336042137532,
+        "se": 0.006885278180502276,
+        "z": 73.16336042137479,
         "consistent": true
       }
     },
@@ -3894,8 +3894,8 @@
       "mc": {
         "draws": 300000,
         "b_hat": 0.501773268317471,
-        "se": 0.004858759241397697,
-        "z": 0.3649631993210135,
+        "se": 0.0048587592413965345,
+        "z": 0.36496319932110083,
         "consistent": true
       }
     },
@@ -3910,8 +3910,8 @@
       "mc": {
         "draws": 300000,
         "b_hat": 0.5007749496432579,
-        "se": 0.003172232558503441,
-        "z": 0.2442915609010259,
+        "se": 0.0031722325585037234,
+        "z": 0.24429156090100418,
         "consistent": true
       }
     },
@@ -3926,8 +3926,8 @@
       "mc": {
         "draws": 300000,
         "b_hat": -0.49506457004869886,
-        "se": 0.0028742689948068048,
-        "z": -346.1974407567871,
+        "se": 0.0028742689948068507,
+        "z": -346.1974407567816,
         "consistent": true
       }
     },

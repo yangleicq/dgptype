@@ -422,8 +422,8 @@ theorem glmSlope_glm (n : ℕ) (eX eEta : Expr) (b1 : ℚ) (_ : n ≥ 1) (hb : E
     DgpNamedTarget (.glm n eX eEta b1) "glm_slope" b1 :=
   Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, n, eX, eEta, b1, rfl, rfl, hb⟩)))
 
-theorem not_glmSlope_glm_of_unbounded (n : ℕ) (eX eEta : Expr) (b1 : ℚ) (hb : ¬ ExprBounded eEta) :
-    ¬ DgpNamedTarget (.glm n eX eEta b1) "glm_slope" b1 := by
+theorem not_glmSlope_glm_of_unbounded (n : ℕ) (eX eEta : Expr) (b1 v : ℚ)
+    (hb : ¬ ExprBounded eEta) : ¬ DgpNamedTarget (.glm n eX eEta b1) "glm_slope" v := by
   intro hnt
   rcases hnt with ⟨hname, _⟩ | ⟨hname, _⟩ | ⟨hname, _⟩ | ⟨_, _, _, _, _, heq, _, hbd⟩ |
       ⟨hname, _⟩ | ⟨hname, _⟩ | ⟨hname, _⟩ -- t1cat: 7th disjunct
@@ -501,6 +501,34 @@ theorem survivalCox_clusterIndep (n minG : ℕ) (xs : List Expr) (b0 : ℚ) (b :
     DgpClusterIndep (.survivalCox n xs b0 b eC) minG :=
   ⟨⟨List.replicate n 1, [], [], linPredExpr b0 b xs, eC⟩, rfl, by simpa using hn,
     clusterIndep_of_nil _ rfl⟩
+
+/-- Every named estimand has at most one value. -/
+theorem namedTarget_unique (q : DGP) (name : String) (v w : ℚ) (hv : DgpNamedTarget q name v)
+    (hw : DgpNamedTarget q name w) : v = w := by
+  have cast {a b : ℚ} {t : ℝ} (ha : t = a) (hb : t = b) : a = b := by exact_mod_cast ha.symm.trans hb
+  rcases hv with ⟨rfl, D, hD, h⟩ | ⟨rfl, _, _, _, _, _, rfl, _, h⟩ | ⟨rfl, _, _, _, _, rfl, _, _, h⟩ |
+      ⟨rfl, _, _, _, _, rfl, h, _⟩ | ⟨rfl, _, _, _, rfl, _, h⟩ | ⟨rfl, _, _, rfl, h⟩ |
+      ⟨rfl, _, _, _, _, _, rfl, _, h⟩ <;>
+    simp only [DgpNamedTarget, String.reduceEq, false_and, true_and, or_false, false_or] at hw
+  · obtain ⟨D', hD', h'⟩ := hw
+    obtain rfl := Option.some.inj (hD.symm.trans hD')
+    obtain ⟨_, _, hvar, hc⟩ := h 0 0
+    obtain ⟨_, _, _, hc'⟩ := h' 0 0
+    exact_mod_cast mul_right_cancel₀ hvar (hc.symm.trans hc')
+  · obtain ⟨_, _, _, _, _, hq, _, h'⟩ := hw
+    cases hq; exact cast h.2 h'.2
+  · obtain ⟨_, _, _, _, hq, _, _, h'⟩ := hw
+    cases hq; exact cast h h'
+  · obtain ⟨_, _, _, _, hq, h', _⟩ := hw
+    cases hq; exact h.trans h'.symm
+  · rcases hw with ⟨_, _, _, hq, _, h'⟩ | ⟨_, _, _, _, _, hq, _⟩
+    · cases hq; exact cast h.2 h'.2
+    · cases hq
+  · obtain ⟨_, _, hq, h'⟩ := hw
+    cases hq; exact cast h.2 h'.2
+  · rcases hw with ⟨_, _, _, hq, _⟩ | ⟨_, _, _, _, _, hq, _, h'⟩
+    · cases hq
+    · cases hq; exact cast h h'
 
 theorem multinomialLogit_exchangeable (n : ℕ) (xs etas : List Expr)
     (_ : n ≥ 1) (_ : etas.isEmpty = false)

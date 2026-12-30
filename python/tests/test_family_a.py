@@ -67,9 +67,9 @@ def test_design_in_lp_refuted_for_heavy_tail_error_alone():
     assert check(q, DesignInLp(3)) is Verdict.CERTIFIED
 
 
-def test_named_target_wrong_value_unknown():
+def test_named_target_wrong_value_refuted():
     q, _ = hetero_random_slope(nu=5)
-    assert check(q, NamedTarget("ols_slope", Fraction(3, 4))) is Verdict.UNKNOWN
+    assert check(q, NamedTarget("ols_slope", Fraction(3, 4))) is Verdict.REFUTED
     assert check(q, NamedTarget("ols_slope", BETA1)) is Verdict.CERTIFIED
 
 

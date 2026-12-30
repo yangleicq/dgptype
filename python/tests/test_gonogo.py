@@ -101,8 +101,8 @@ def test_clustered_linear_composed_contract_and_one_line_edits():
     contract = Conj(ClusterIndep(20), NamedTarget("ols_slope", Fraction(3, 2)))
     assert check(q_ok, contract) is Verdict.CERTIFIED
 
-    # One-line edit 1: wrong target value -> UNKNOWN
-    assert check(q_ok, NamedTarget("ols_slope", Fraction(2, 1))) is Verdict.UNKNOWN
+    # One-line edit 1: wrong target value -> REFUTED
+    assert check(q_ok, NamedTarget("ols_slope", Fraction(2, 1))) is Verdict.REFUTED
 
     # One-line edit 2: endogenous error (u shares draw ID with x) -> UNKNOWN (independence broken)
     q_endog = LinearClustered(G=40, m=10, x_level="cluster", beta0=0, beta1=Fraction(3, 2), e_x=e_x, e_u=e_x, e_e=e_e)

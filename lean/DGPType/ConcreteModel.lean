@@ -60,13 +60,15 @@ theorem check_constCoin_exchangeable_sound (G m : Nat) :
   intro _
   exact constCoin_rowExchangeable G m
 
-/-- Concrete refutation soundness for `ConstantBroadcast(Bernoulli(1/2))` with NO `S` argument. -/
-theorem check_constCoin_clusterIndep_refute_sound (G m minG : Nat) :
+/-- Concrete refutation soundness for `ConstantBroadcast(Bernoulli(1/2))` with NO `S` argument.
+With `G < minG` the checker refutes the cluster count instead, which `IsClusterIndep` omits. -/
+theorem check_constCoin_clusterIndep_refute_sound (G m minG : Nat) (hG' : minG ≤ G) :
     check (.constantBroadcast G m (.bernoulli (1 / 2))) (.clusterIndep minG) = .refuted →
     ¬ IsClusterIndep G m (constBroadcastRows G m) := by
   intro h
   simp only [check, checkValid, checkAtomic, DGP.valid, DGP.drawDecls, declsConsistent,
-    Dist.wellFormed, Dist.nonDegenerate] at h
+    Dist.wellFormed, Dist.nonDegenerate, DGP.tooFewClusters, DGP.clusterCount,
+    decide_eq_false (Nat.not_lt.2 hG'), Bool.false_eq_true, ite_false] at h
   by_cases hG : G ≥ 2
   · by_cases hm : m ≥ 1
     · exact constCoin_not_clusterIndep G m hG hm

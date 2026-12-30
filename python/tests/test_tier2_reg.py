@@ -112,14 +112,15 @@ OLS_CASES = [
     # refuted: no unique solution (identical regressors / constant regressor)
     (lv([X, X], 0, [1, 1], E), ols(1, 1), R),
     (lv([X, Const(3)], 0, [1, 1], E), ols(1, 1), R),
-    # UNKNOWN: collinear in a way the checker does not see, valid-but-outside-the-rules, false-but-unseen
+    # UNKNOWN: collinear in a way the checker does not see, valid-but-outside-the-rules, false-but-unseen;
+    # REFUTED: missing L2 moment
     (lv([X, Scale(2, X)], 0, [1, 1], E), ols(1, 1), U),
     (lv([X, Mul(X, X)], 1, [1, 2], E), ols(2, 2), U),  # affinely independent, but nonlinear dependence
     (lv([X], 1, [1], Add(X, E)), ols(1, 1), U),  # false (the slope is 2), correctly not certified
     (lv([X], 1, [1], Add(X, E)), ols(1, 2), U),  # true, but u correlated with x is outside the rule
     (lv([X], 1, [2], Add(Mul(X, X), Const(-1))), ols(1, 2), U),  # uncorrelated dependent error
-    (lv([X], 1, [2], T("e", 1)), ols(1, 2), U),  # Cauchy noise: y not in L2 (fails), not refuted
-    (lv([T("x", 2)], 1, [2], E), ols(1, 2), U),  # t_2 regressor: not in L2
+    (lv([X], 1, [2], T("e", 1)), ols(1, 2), R),  # Cauchy noise: y not in L2
+    (lv([T("x", 2)], 1, [2], E), ols(1, 2), R),  # t_2 regressor: not in L2
 ]
 
 
@@ -161,14 +162,14 @@ ROBUST_CASES = [
     (lv([X, X], 0, [1, 1], E), med(1, 1), R),
     (lv([X, Const(3)], 0, [1, 1], E), med(1, 1), R),
     (lv([X, X], 0, [1, 1], E), hub(2, 1), R),
-    # UNKNOWN: heteroskedastic (valid), asymmetric noise, correlated error, regressor not in L1
+    # UNKNOWN: heteroskedastic (valid), asymmetric noise, correlated error; REFUTED: regressor not in L1
     (lv([X], 1, [2], Mul(HET, E)), med(1, 2), U),
     (lv([X], 1, [2], Mul(HET, E)), hub(1, 2), U),
     (lv([X], 1, [2], Draw("g", Gamma(2))), med(1, 2), U),  # slope is still 2 for skewed u
     (lv([X], 1, [2], Draw("g", Gamma(2))), med(0, 3), U),  # intercept is 1 + median(Gamma(2)) != 3
     (lv([X], 1, [2], Draw("g", Gamma(2))), hub(1, 2), U),
     (lv([X], 1, [1], Add(X, E)), med(1, 2), U),
-    (lv([T("x", 1)], 1, [2], E), med(1, 2), U),
+    (lv([T("x", 1)], 1, [2], E), med(1, 2), R),
 ]
 
 
@@ -184,7 +185,7 @@ def test_row_structure():
     assert check(q, ClusterIndep(40)) is C
     assert check(q, ClusterIndep(100)) is C
     assert check(lv([X], 1, [2], Mul(HET, E), n=100), ClusterIndep(40)) is C
-    assert check(q, ClusterIndep(101)) is U  # incomplete, never wrongly certified
+    assert check(q, ClusterIndep(101)) is R
     assert check(lv(CORR, 0, [1, 1], E, n=10), RowExchangeable()) is C
 
 

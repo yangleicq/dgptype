@@ -102,8 +102,8 @@ def test_potential_outcomes_ate_certify_and_refute() -> None:
     )
     assert check(q_ok, contract) == Verdict.CERTIFIED
 
-    # Wrong ATE value is never certified
-    assert check(q_ok, NamedTarget("ate", 5)) == Verdict.UNKNOWN
+    # Wrong ATE value under overlap
+    assert check(q_ok, NamedTarget("ate", 5)) == Verdict.REFUTED
 
     # Unclipped Gaussian-logit propensity refutes BOTH overlap and ATE identification
     z1, z2 = Draw("z1", Normal(0, 1)), Draw("z2", Normal(0, 1))

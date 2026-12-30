@@ -115,8 +115,8 @@ def test_product_and_square_means():
     b = Draw("b", Uniform(0, 6))
     # Independent product mean: 2 * 3 = 6
     assert check(IID(50, Mul(a, b)), NamedTarget("mean", 6)) is Verdict.CERTIFIED
-    # Wrong target returns UNKNOWN (no refutation rule for mean mismatch)
-    assert check(IID(50, Mul(a, b)), NamedTarget("mean", 5)) is Verdict.UNKNOWN
+    # The exact mean differs from the claimed one
+    assert check(IID(50, Mul(a, b)), NamedTarget("mean", 5)) is Verdict.REFUTED
     # Primitive second moments
     assert check(IID(50, Mul(a, a)), NamedTarget("mean", 13)) is Verdict.CERTIFIED  # 2^2 + 3^2
     u = Draw("u", Uniform(0, 3))

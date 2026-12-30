@@ -574,6 +574,55 @@ theorem not_namedCoef_linearVec_singular (n : ℕ) (xs : List Expr) (b0 : ℚ) (
   · exact not_coefIs_of_dep _ _ _ _ _ _ δ hδ hz hc
   · exact not_coefIs_of_dep _ _ _ _ _ _ δ hδ hz hc
 
+lemma memLp_linComb {p : ENNReal} : ∀ (b : List ℚ) (xs : List Expr),
+    (∀ x ∈ xs, MemLp (evalE x) p PE) → MemLp (evalE (linComb b xs)) p PE
+  | c :: cs, x :: xs, h =>
+    ((h x (by simp)).const_mul (c : ℝ)).add (memLp_linComb cs xs fun y hy => h y (by simp [hy]))
+  | [], _, _ => memLp_const _
+  | _ :: _, [], _ => memLp_const _
+
+lemma inLp_of_memLp_two {e : Expr} (h : MemLp (evalE e) 2 PE) : ExprInLp e 2 := by
+  have : ENNReal.ofReal (((2 : ℚ) : ℝ)) = 2 := by norm_num
+  unfold ExprInLp
+  rwa [this]
+
+lemma inLp_of_memLp_one {e : Expr} (h : MemLp (evalE e) 1 PE) : ExprInLp e 1 := by
+  have : ENNReal.ofReal (((1 : ℚ) : ℝ)) = 1 := by norm_num
+  unfold ExprInLp
+  rwa [this]
+
+lemma memLp_of_regX {xs : List Expr} {p : ENNReal} (h : ∀ k, MemLp (regX xs k) p PE) :
+    ∀ x ∈ xs, MemLp (evalE x) p PE := by
+  intro x hx
+  obtain ⟨k, rfl⟩ := List.get_of_mem hx
+  exact h k.succ
+
+/-- The error is the response minus an `L²` combination of the regressors. -/
+theorem inLp_of_olsCoef (n : ℕ) (xs : List Expr) (b0 : ℚ) (b : List ℚ) (u : Expr) (j : ℕ) (v : ℚ)
+    (h : DgpRegCoef (.linearVec n xs b0 b u) "ols_coef" j v) : ∀ e ∈ u :: xs, ExprInLp e 2 := by
+  rcases h with ⟨_, hX, hY, _⟩ | ⟨hname, _⟩
+  · have hx := memLp_of_regX hX
+    have hu : MemLp (evalE u) 2 PE := by
+      have := (hY.sub (memLp_const (b0 : ℝ))).sub (memLp_linComb b xs hx)
+      refine this.ae_eq (Filter.Eventually.of_forall fun ω => ?_)
+      simp [regY, linVecY, evalE]
+    intro e he
+    rcases List.mem_cons.1 he with rfl | he
+    · exact inLp_of_memLp_two hu
+    · exact inLp_of_memLp_two (hx e he)
+  · simp at hname
+
+theorem inLp_of_medianCoef (n : ℕ) (xs : List Expr) (b0 : ℚ) (b : List ℚ) (u : Expr) (j : ℕ)
+    (v : ℚ) (h : DgpRegCoef (.linearVec n xs b0 b u) "median_coef" j v) :
+    ∀ x ∈ xs, ExprInLp x 1 := by
+  rcases h with ⟨hname, _⟩ | ⟨_, hX, _⟩
+  · simp at hname
+  · exact fun x hx => inLp_of_memLp_one (memLp_of_regX hX x hx)
+
+theorem inLp_of_huberCoef (n : ℕ) (xs : List Expr) (b0 : ℚ) (b : List ℚ) (u : Expr) (k : ℚ)
+    (j : ℕ) (v : ℚ) (h : DgpHuberCoef (.linearVec n xs b0 b u) k j v) : ∀ x ∈ xs, ExprInLp x 1 :=
+  fun x hx => inLp_of_memLp_one (memLp_of_regX h.1 x hx)
+
 theorem not_huberCoef_linearVec_singular (n : ℕ) (xs : List Expr) (b0 : ℚ) (b : List ℚ)
     (u : Expr) (k : ℚ) (j : ℕ) (v : ℚ) (h : regSingular xs = true) :
     ¬ DgpHuberCoef (.linearVec n xs b0 b u) k j v := by

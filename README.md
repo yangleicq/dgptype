@@ -160,6 +160,9 @@ assert check(q, contract) is Verdict.CERTIFIED
 
 ### 3. Numbers, Draws, Distributions & Expressions
 
+#### Release note (unreleased): more refutations
+Four kinds of false claims that used to return `UNKNOWN` now return `REFUTED`: `ClusterIndep(min_G)` on a design with fewer clusters; a wrong `NamedTarget` value when the checker derives the true one; `ols_coef`, `median_coef` or `HuberCoef` when a required moment is provably missing; and `RowExchangeable` on `TwoSample` arms with provably different laws.
+
 #### Release note (unreleased): integer sizes and indices
 Checking and sampling now require integers for sample, cluster and block sizes, dimensions, replicate counts and contract indices. Python integers and NumPy integers such as `np.int64(1000)` work. Python and NumPy booleans raise `TypeError`, as do floats even when they represent whole numbers: use `GLM(1000, ...)` rather than `GLM(1e3, ...)`. This also applies to `PotentialOutcomes` and `BanditOPE`. Previously, some designs silently truncated fractional sizes, so `TwoSample(2.7, 3, ...)` could be checked as if the first arm had two observations.
 
@@ -261,8 +264,8 @@ Combine any contracts with `Conj(c1, c2)` (certifies iff both certify; refutes i
 | `InLp(p)` | Scalar / primary-expr DGPs | $e \in L^p$ ($p \ge 1$) | Refutes $t_\nu$ ($p \ge \nu$), non-zero scales, independent sums, and self-squares $e \cdot e$ |
 | `Bounded()` | Scalar / primary-expr DGPs | $e \in L^\infty$ | Refutes Normal, $t_\nu$, Gamma, independent sums, and $\exp(e)$ with full-support $e$ |
 | `DesignInLp(p)` | `ClusterLinear` | $x \in L^p \land u \in L^p$ | Refutes if either $x$ or $u$ is refuted in $L^p$ |
-| `RowExchangeable()` | Row / vector / two-sample / Cox / multinomial | Joint law invariant under all row permutations | — |
-| `ClusterIndep(min_G)` | Clustered / row / vector / two-sample / Cox / multinomial | At least `min_G` mutually independent clusters | Refutes `ConstantBroadcast` for $G \ge 2$ and non-degenerate `dist` |
+| `RowExchangeable()` | Row / vector / two-sample / Cox / multinomial | Joint law invariant under all row permutations | Refutes `TwoSample` when `EqualLaw` is refuted |
+| `ClusterIndep(min_G)` | Clustered / row / vector / two-sample / Cox / multinomial | At least `min_G` mutually independent clusters | Refutes designs with fewer than `min_G` clusters (rows for i.i.d. designs), and `ConstantBroadcast` for $G \ge 2$ and non-degenerate `dist` |
 | `Gaussian()` | Scalar / primary-expr DGPs | $e \sim \mathcal{N}(\mu, v)$ ($v \ge 0$) | Refutes bounded non-degenerate expressions |
 | `JointlyGaussian()` | `IIDVec` | Every linear combination of row components is Gaussian | Refutes if any component is bounded non-degenerate |
 | `Symmetric(center)` | Scalar / primary-expr DGPs | $e - c =_d c - e$ | Refutes if a different exact center of symmetry is derived |
@@ -271,15 +274,15 @@ Combine any contracts with `Conj(c1, c2)` (certifies iff both certify; refutes i
 | `NullsUniform()` | `GaussianPValues` | $p_i \sim \mathrm{U}[0, 1]$ for all $\mu_i = 0$ | — |
 | `Prds()` | `GaussianPValues` | Strong Benjamini–Yekutieli PRDS on nulls | Refutes when $\rho < 0$ and some null shares a block with another coordinate |
 | `Overlap(eta)` | `Bandit`, `MultinomialLogit` | $\eta > 0$ and $\mu(a \mid c) \ge \eta$ (`Bandit`, exact) or $\mathrm{softmax}_k(0, \eta_1, \dots) \ge \eta$ a.s. (`MultinomialLogit`) | Refutes $\eta \le 0$, any supported $\mu(a \mid c) < \eta$ (`Bandit`), or 2-class full-support `MultinomialLogit` |
-| `NamedTarget("ols_slope", v)` | `ClusterLinear`, `LinearClustered` | Per-row $x, y \in L^2$, $\mathrm{Var}(x) \ne 0$, $\mathrm{Cov}(x, y) = v\mathrm{Var}(x)$ | — |
-| `NamedTarget("ate", v)` | `PotentialOutcomes` | $\exists \eta > 0$ with $\Pr(\eta \le e_p \le 1-\eta) = 1$ **and** $\mathbb{E}[Y(1) - Y(0)] = v$ | Refutes full-support logistic propensity (overlap conjunct fails) |
-| `NamedTarget("mean_diff", v)` | `TwoSample` | $e_1, e_2 \in L^1$ and $\mathbb{E}[e_1] - \mathbb{E}[e_2] = v$ | — |
-| `NamedTarget("mean", v)` | `IID` | $e \in L^1$ and $\mathbb{E}[e] = v$ | — |
-| `NamedTarget("glm_slope", v)` | `GLM` | Declared coefficient $v = \beta_1$ plus $\eta \in L^\infty$ (no score equation; use `GlmVec` for score identification) | Refutes unbounded $\eta$ |
-| `NamedTarget("policy_value", v)` | `Bandit`, `BanditOPE` | Uniform logging overlap **and** IPW / reward mean $= v$ | `Bandit`: refutes wrong value or $\mu(a \mid c) = 0 < \pi(a \mid c)$; returns `UNKNOWN` if $\mu(a \mid c) = \pi(a \mid c) = 0$ |
-| `NamedCoef("ols_coef", j, v)` | `LinearVec` | $\tilde x = (1, x) \in L^2$, $y \in L^2$, unique root $b$ of normal equations, $b_j = v$ (`j=0` intercept) | Refutes wrong $v$, $j > K$, constant regressor, or duplicate regressors |
-| `NamedCoef("median_coef", j, v)` | `LinearVec` | $\tilde x \in L^1$, unique root $b$ of sign-score $\mathbb{E}[\tilde x\,\mathrm{sgn}(y - \tilde x^\top b)] = 0$ ($\mathrm{sgn}(0)=0$), $b_j = v$ (note: differs from median regression at atoms) | Refutes wrong $v$, $j > K$, constant regressor, or duplicate regressors |
-| `HuberCoef(k, j, v)` | `LinearVec` | Same as `median_coef` with $\psi_k(t) = \max(-k, \min(k, t))$, $k > 0$ | Refutes wrong $v$, $j > K$, constant regressor, or duplicate regressors |
+| `NamedTarget("ols_slope", v)` | `ClusterLinear`, `LinearClustered` | Per-row $x, y \in L^2$, $\mathrm{Var}(x) \ne 0$, $\mathrm{Cov}(x, y) = v\mathrm{Var}(x)$ | Refutes $v \ne \beta_1$ when the slope is identified |
+| `NamedTarget("ate", v)` | `PotentialOutcomes` | $\exists \eta > 0$ with $\Pr(\eta \le e_p \le 1-\eta) = 1$ **and** $\mathbb{E}[Y(1) - Y(0)] = v$ | Refutes full-support logistic propensity (overlap conjunct fails), or a wrong $v$ under overlap when the mean contrast is known exactly |
+| `NamedTarget("mean_diff", v)` | `TwoSample` | $e_1, e_2 \in L^1$ and $\mathbb{E}[e_1] - \mathbb{E}[e_2] = v$ | Refutes a wrong $v$ when the means are known exactly |
+| `NamedTarget("mean", v)` | `IID` | $e \in L^1$ and $\mathbb{E}[e] = v$ | Refutes a wrong $v$ when the mean is known exactly |
+| `NamedTarget("glm_slope", v)` | `GLM` | Declared coefficient $v = \beta_1$ plus $\eta \in L^\infty$ (no score equation; use `GlmVec` for score identification) | Refutes unbounded $\eta$, or $v \ne \beta_1$ when $\eta$ is bounded |
+| `NamedTarget("policy_value", v)` | `Bandit`, `BanditOPE` | Uniform logging overlap **and** IPW / reward mean $= v$ | `Bandit`: refutes wrong value or $\mu(a \mid c) = 0 < \pi(a \mid c)$; returns `UNKNOWN` if $\mu(a \mid c) = \pi(a \mid c) = 0$. `BanditOPE`: refutes full-support logistic propensity, or a wrong $v$ under overlap when the reward mean is known exactly |
+| `NamedCoef("ols_coef", j, v)` | `LinearVec` | $\tilde x = (1, x) \in L^2$, $y \in L^2$, unique root $b$ of normal equations, $b_j = v$ (`j=0` intercept) | Refutes wrong $v$, $j > K$, constant regressor, duplicate regressors, or a regressor or error not in $L^2$ |
+| `NamedCoef("median_coef", j, v)` | `LinearVec` | $\tilde x \in L^1$, unique root $b$ of sign-score $\mathbb{E}[\tilde x\,\mathrm{sgn}(y - \tilde x^\top b)] = 0$ ($\mathrm{sgn}(0)=0$), $b_j = v$ (note: differs from median regression at atoms) | Refutes wrong $v$, $j > K$, constant regressor, duplicate regressors, or a regressor not in $L^1$ |
+| `HuberCoef(k, j, v)` | `LinearVec` | Same as `median_coef` with $\psi_k(t) = \max(-k, \min(k, t))$, $k > 0$ | Refutes wrong $v$, $j > K$, constant regressor, duplicate regressors, or a regressor not in $L^1$ |
 | `NamedCoef("glm_coef", j, v)` | `GlmVec` | Integrable score, unique root $b$ of GLM score equation, $b_j = v$ | Refutes wrong $v$ under identification conditions (out-of-range $j > K$ returns `UNKNOWN`) |
 | `Stationary()` | `AR1` | Stability & innovation-moment condition: $\|\phi\| < 1 \land \varepsilon \in L^2$ | Refutes $\|\phi\| \ge 1$ or $\varepsilon \notin L^2$ |
 | `IndepCensoring()` | `SurvivalCox` | Non-informative censoring $C \perp T \mid X$ for the censoring time $C$ and the event time $T = E\,e^{-\eta}$ ($E \sim \mathrm{Exp}(1)$, reserved ID `"cox.t"`), $C \ge 0$ a.s., $\eta \in L^\infty$. Censoring may depend on the covariates | Refutes unbounded $\eta$ |
@@ -620,15 +623,14 @@ Without Docker, after the installation steps above: `artifact/reproduce.sh`.
 | `uv run python ../eval/mistarget.py` | Section 3: coverage of cluster-robust intervals when the simulated slope differs from the declared one | `eval/results/mistarget.json` |
 | `uv run python ../eval/rq5_literature.py` | Case study: ten published simulation designs | `eval/results/rq5_literature.{json,tex}` |
 
-RQ4 evaluates `dgptype` inside a falsification harness that is not part of this repository; its
-outputs are included as `eval/results/rq4_integration.{json,tex}`. Benchmark labels
+Benchmark labels
 (`holds` / `fails` / `malformed`) are derived by hand from the semantics, and each case records its
 derivation. Timings vary by machine; verdicts are deterministic.
 
 ## The Lean development
 
 The proof has two layers. `ProbSemantics` (`DGPType/Soundness.lean`) is an interface of 37 semantic
-predicates and 246 probabilistic laws; `check_sound` and `check_refute_sound` hold for every
+predicates and 252 probabilistic laws; `check_sound` and `check_refute_sound` hold for every
 semantics that satisfies it. `Model.canonical` (`DGPType/Model.lean`) builds such a semantics from
 Mathlib's infinite product measures and proves every law, which gives the hypothesis-free theorems
 `check_sound_canonical` and `check_refute_sound_canonical`. `AxiomAudit.lean` confirms that they
@@ -651,7 +653,7 @@ depend only on `propext`, `Classical.choice` and `Quot.sound`.
 | `DGPType/Model/Tier3Laws.lean` | AR(1) stationarity, Cox censoring, multinomial-logit overlap, covariate-shift weights |
 | `DGPType/Model.lean` | `canonical : ProbSemantics` and the concrete soundness theorems |
 | `DGPType/ConcreteModel.lean` | The broadcast-coin counterexample (exchangeable but not cluster-independent) |
-| `Main.lean` | The `dgptype-check` JSON command-line tool; it imports only `Syntax` and `Checker`, so the binary does not link Mathlib |
+| `Main.lean` | The `dgptype-check` JSON command-line tool; it imports only the executable `Checker` and `Sampling` modules, so the binary does not link Mathlib |
 | `AxiomAudit.lean` | `#print axioms` for the main theorems |
 
 ## Citing

@@ -71,7 +71,7 @@ def test_vec_structure():
     assert check(q, RowExchangeable()) is C
     assert check(q, ClusterIndep(40)) is C
     assert check(q, ClusterIndep(100)) is C
-    assert check(q, ClusterIndep(101)) is U  # incomplete, never wrongly certified
+    assert check(q, ClusterIndep(101)) is R
 
 
 def test_vec_components():
@@ -147,17 +147,17 @@ def test_two_sample_rows():
     renamed = TwoSample(50, 60, N("a"), N("b"))
     assert check(renamed, RowExchangeable()) is C
     assert check(TwoSample(50, 60, N("a"), N("a")), RowExchangeable()) is C  # pre-existing rule
-    assert check(TwoSample(50, 60, N("a"), N("b", 1, 1)), RowExchangeable()) is U
+    assert check(TwoSample(50, 60, N("a"), N("b", 1, 1)), RowExchangeable()) is R
     mixed = TwoSample(50, 60, N("a"), Un("b", 0, 1))
     assert check(mixed, ClusterIndep(100)) is C
     assert check(mixed, ClusterIndep(110)) is C
-    assert check(mixed, ClusterIndep(120)) is U
+    assert check(mixed, ClusterIndep(120)) is R
 
 
 def test_rq4_family_a_unchanged():
     # the pre-existing designs keep their verdicts
     assert check(IID(100, N("z")), RowExchangeable()) is C
-    assert check(IID(30, N("z")), ClusterIndep(40)) is U  # unchanged: not refuted by the checker
+    assert check(IID(30, N("z")), ClusterIndep(40)) is R
 
 
 # ------------------------------------------------------------------ sampler sanity

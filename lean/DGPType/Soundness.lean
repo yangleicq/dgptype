@@ -157,8 +157,12 @@ structure ProbSemantics where
   constBroadcast_not_clusterIndep : ∀ G m minG d,
     G ≥ 2 → m ≥ 1 → d.nonDegenerate = true →
     ¬ dgpClusterIndep (.constantBroadcast G m d) minG
+  /-- Cluster independence of level `minG` includes having at least `minG` clusters. -/
+  not_clusterIndep_of_few : ∀ q minG, q.tooFewClusters minG = true → ¬ dgpClusterIndep q minG
 
   -- Named-target estimand laws (population OLS slope & identified ATE under overlap)
+  /-- A named estimand has at most one value. -/
+  namedTarget_unique : ∀ q name v w, dgpNamedTarget q name v → dgpNamedTarget q name w → v = w
   olsSlope_linearClustered : ∀ G m b0 b1 eX eU eE,
     G ≥ 2 → m ≥ 1 →
     exprInLp eX 2 → exprNonDegenerate eX →
@@ -225,8 +229,8 @@ structure ProbSemantics where
     dgpClusterIndep (.glm n eX eEta b1) minG
   glmSlope_glm : ∀ n eX eEta b1, n ≥ 1 → exprBounded eEta →
     dgpNamedTarget (.glm n eX eEta b1) "glm_slope" b1
-  not_glmSlope_glm_of_unbounded : ∀ n eX eEta b1, ¬ exprBounded eEta →
-    ¬ dgpNamedTarget (.glm n eX eEta b1) "glm_slope" b1
+  not_glmSlope_glm_of_unbounded : ∀ n eX eEta b1 v, ¬ exprBounded eEta →
+    ¬ dgpNamedTarget (.glm n eX eEta b1) "glm_slope" v
   banditOPE_exchangeable : ∀ n eProp eReward, n ≥ 1 → eProp.wellFormed = true → eReward.wellFormed = true →
     dgpRowExchangeable (.banditOPE n eProp eReward)
   banditOPE_clusterIndep : ∀ n minG eProp eReward, n ≥ minG → eProp.wellFormed = true → eReward.wellFormed = true →
@@ -367,6 +371,9 @@ structure ProbSemantics where
   twoSample_exchangeable_of_eqLaw : ∀ n1 n2 e1 e2, n1 ≥ 1 → n2 ≥ 1 →
     e1.wellFormed = true → e2.wellFormed = true → exprEqLaw e1 e2 →
     dgpRowExchangeable (.twoSample n1 n2 e1 e2)
+  /-- Swapping an arm-1 row and an arm-2 row equates the two sampling laws. -/
+  eqLaw_of_twoSample_exchangeable : ∀ n1 n2 e1 e2, n1 ≥ 1 → n2 ≥ 1 →
+    dgpRowExchangeable (.twoSample n1 n2 e1 e2) → exprEqLaw e1 e2
   twoSample_clusterIndep_general : ∀ n1 n2 minG e1 e2, n1 ≥ 1 → n2 ≥ 1 → n1 + n2 ≥ minG →
     e1.wellFormed = true → e2.wellFormed = true →
     dgpClusterIndep (.twoSample n1 n2 e1 e2) minG
@@ -428,6 +435,14 @@ structure ProbSemantics where
     ¬ dgpNamedCoef (.linearVec n xs b0 b u) name j v
   not_huberCoef_linearVec_singular : ∀ n xs b0 b u k j v, regSingular xs = true →
     ¬ dgpHuberCoef (.linearVec n xs b0 b u) k j v
+  /-- The OLS estimand exists only when the regressors and the response, hence the error, are in
+      `L²`; the median and Huber estimands need regressors in `L¹`. -/
+  inLp_of_olsCoef : ∀ n xs b0 b u j v, dgpNamedCoef (.linearVec n xs b0 b u) "ols_coef" j v →
+    ∀ e ∈ u :: xs, exprInLp e 2
+  inLp_of_medianCoef : ∀ n xs b0 b u j v,
+    dgpNamedCoef (.linearVec n xs b0 b u) "median_coef" j v → ∀ x ∈ xs, exprInLp x 1
+  inLp_of_huberCoef : ∀ n xs b0 b u k j v, dgpHuberCoef (.linearVec n xs b0 b u) k j v →
+    ∀ x ∈ xs, exprInLp x 1
   /-- Identification of the GLM coefficients: for bounded affinely independent regressors the
       population score equation of a well-specified `glmVec` has a unique root, namely the true
       coefficient vector. -/
@@ -2170,6 +2185,12 @@ theorem mestCentre_spec (S : ProbSemantics) (u : Expr) (c : Rat) (h : mestCentre
         exact ⟨symCenter_sound S u _ hs, S.localMass_of_massCenter u _ hm⟩
       · cases h
 
+theorem anyNotInLp_spec (S : ProbSemantics) {es : List Expr} {p : Rat}
+    (h : anyNotInLp es p = true) : ¬ ∀ e ∈ es, S.exprInLp e p := by
+  simp only [anyNotInLp, List.any_eq_true, beq_iff_eq] at h
+  obtain ⟨e, he, hr⟩ := h
+  exact fun hall => checkInLpExpr_refute_sound S e p hr (hall e he)
+
 theorem checkOlsCoef_sound (S : ProbSemantics) (n : Nat) (xs : List Expr) (b0 : Rat)
     (b : List Rat) (u : Expr) (j : Nat) (v : Rat) :
     checkOlsCoef n xs b0 b u j v = .certified →
@@ -2200,7 +2221,9 @@ theorem checkOlsCoef_sound (S : ProbSemantics) (n : Nat) (xs : List Expr) (b0 : 
               (not_lt.1 hj)).2 rfl
         · cases h
       · cases h
-    · split at h <;> cases h
+    · split at h
+      · cases h
+      · split at h <;> cases h
 
 theorem checkOlsCoef_refute_sound (S : ProbSemantics) (n : Nat) (xs : List Expr) (b0 : Rat)
     (b : List Rat) (u : Expr) (j : Nat) (v : Rat) :
@@ -2239,7 +2262,10 @@ theorem checkOlsCoef_refute_sound (S : ProbSemantics) (n : Nat) (xs : List Expr)
     · split at h
       · rename_i hs
         exact S.not_namedCoef_linearVec_singular n xs b0 b u _ j v hs
-      · cases h
+      · split at h
+        · rename_i hlp
+          exact fun hP => anyNotInLp_spec S hlp (S.inLp_of_olsCoef n xs b0 b u j v hP)
+        · cases h
 
 /-- The verdict logic of `checkMestCoef` for an arbitrary coefficient predicate `P`. -/
 theorem checkMestCoef_sound_gen (S : ProbSemantics) (n : Nat) (xs : List Expr) (b0 : Rat)
@@ -2264,12 +2290,15 @@ theorem checkMestCoef_sound_gen (S : ProbSemantics) (n : Nat) (xs : List Expr) (
           exact (hiff hn hb hx hai hd c hsym hlm j v (not_lt.1 hj)).2 (beq_iff_eq.1 hv).symm
         · cases h
       · cases h
-    · split at h <;> cases h
+    · split at h
+      · cases h
+      · split at h <;> cases h
 
 theorem checkMestCoef_refute_gen (S : ProbSemantics) (n : Nat) (xs : List Expr) (b0 : Rat)
     (b : List Rat) (u : Expr) (P : Nat → Rat → Prop)
     (hgt : ∀ j v, xs.length < j → ¬ P j v)
     (hsing : regSingular xs = true → ∀ j v, ¬ P j v)
+    (hlp : ∀ j v, P j v → ∀ x ∈ xs, S.exprInLp x 1)
     (hiff : n ≥ 1 → b.length = xs.length → (∀ x ∈ xs, S.exprInLp x 1) → S.exprsAffIndep xs →
       (∀ x ∈ xs, listsDisjoint u.drawIds x.drawIds = true) → ∀ c, S.exprSymmetric u c →
       S.exprLocalMass u c → ∀ j v, j ≤ xs.length → (P j v ↔ v = mestTrue b0 b c j))
@@ -2296,7 +2325,10 @@ theorem checkMestCoef_refute_gen (S : ProbSemantics) (n : Nat) (xs : List Expr) 
     · split at h
       · rename_i hs
         exact hsing hs j v
-      · cases h
+      · split at h
+        · rename_i hn
+          exact fun hP => anyNotInLp_spec S hn (hlp j v hP)
+        · cases h
 
 theorem checkMedianCoef_sound (S : ProbSemantics) (n : Nat) (xs : List Expr) (b0 : Rat)
     (b : List Rat) (u : Expr) (j : Nat) (v : Rat) :
@@ -2315,6 +2347,7 @@ theorem checkMedianCoef_refute_sound (S : ProbSemantics) (n : Nat) (xs : List Ex
     (fun j v => S.dgpNamedCoef (.linearVec n xs b0 b u) "median_coef" j v)
     (fun j v h => S.not_namedCoef_linearVec_gt n xs b0 b u _ j v h)
     (fun h j v => S.not_namedCoef_linearVec_singular n xs b0 b u _ j v h)
+    (fun j v => S.inLp_of_medianCoef n xs b0 b u j v)
     (fun hn hb hx hai hd c hs hl j v hj => S.medianCoef_iff n xs b0 b u c j v hn hb hx hai hd hs hl hj)
     j v
 
@@ -2334,6 +2367,7 @@ theorem checkHuberCoef_refute_sound (S : ProbSemantics) (k : Rat) (hk : 0 < k) (
   checkMestCoef_refute_gen S n xs b0 b u (fun j v => S.dgpHuberCoef (.linearVec n xs b0 b u) k j v)
     (fun j v h => S.not_huberCoef_linearVec_gt n xs b0 b u k j v h)
     (fun h j v => S.not_huberCoef_linearVec_singular n xs b0 b u k j v h)
+    (fun j v => S.inLp_of_huberCoef n xs b0 b u k j v)
     (fun hn hb hx hai hd c hs hl j v hj =>
       S.huberCoef_iff n xs b0 b u c k j v hn hb hk hx hai hd hs hl hj)
     j v
@@ -2341,6 +2375,19 @@ theorem checkHuberCoef_refute_sound (S : ProbSemantics) (k : Rat) (hk : 0 < k) (
 -- ---------------------------------------------------------------------------
 -- Main soundness theorems for `DGPType.check`
 -- ---------------------------------------------------------------------------
+
+/-- `valueVerdict` is right for an estimand `P` with at most one value, when the computed value
+    is one. -/
+theorem valueVerdict_holds {P : Rat → Prop} {t : Option Rat} (v : Rat)
+    (huniq : ∀ a b, P a → P b → a = b) (h : ∀ a, t = some a → P a) :
+    (valueVerdict t v).Holds (P v) := by
+  cases t with
+  | none => trivial
+  | some a =>
+    by_cases hav : a = v
+    · subst hav
+      simpa [valueVerdict, Verdict.Holds] using h a rfl
+    · simpa [valueVerdict, hav, Verdict.Holds] using fun hv => hav (huniq a v (h a rfl) hv)
 
 /-- Certified and refuted verdicts of `checkAtomic` are proved in one pass over its branches. -/
 theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
@@ -2412,7 +2459,11 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
           obtain ⟨⟨⟨⟨hn1, hn2⟩, hw1⟩, hw2⟩, hel⟩ := hc
           exact S.twoSample_exchangeable_of_eqLaw n1 n2 e1 e2 hn1 hn2 hw1 hw2
             (checkEqualLaw_sound S e1 e2 hel)
-        · no_claim
+        · split
+          · rename_i hc; simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
+            exact fun hex => checkEqualLaw_refute_sound S e1 e2 hc.2
+              (S.eqLaw_of_twoSample_exchangeable n1 n2 e1 e2 hc.1.1 hc.1.2 hex)
+          · no_claim
     | glm n eX eEta b1 =>
       simp only; split
       · rename_i hc; simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
@@ -2448,6 +2499,8 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
     | _ => no_claim
   | clusterIndep minG =>
     simp only [checkAtomic, ProbSemantics.satisfies]
+    split
+    · exact S.not_clusterIndep_of_few q minG ‹_›
     cases q with
     | iid n e =>
       simp only; split
@@ -2531,9 +2584,10 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
       simp only; split
       · rename_i hc
         simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hc
-        obtain ⟨⟨⟨hname, hn⟩, _⟩, hm⟩ := hc
+        obtain ⟨⟨hname, hn⟩, _⟩ := hc
         subst hname
-        exact S.mean_iid n e val hn (mean_sound S e val hm)
+        exact valueVerdict_holds val (S.namedTarget_unique _ _)
+          fun m hm => S.mean_iid n e m hn (mean_sound S e m hm)
       · no_claim
     | linearClustered G m xl b0 b1 eX eU eE =>
       cases xl with
@@ -2542,8 +2596,10 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
         simp only; split
         · rename_i hc
           simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hc
-          rcases hc with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hname, hval⟩, hG⟩, hm⟩, _⟩, _⟩, _⟩, hXlp⟩, hXnd⟩, hUlp⟩, hUzm⟩, hElp⟩, hEzm⟩, hXU⟩, hXE⟩
-          subst hname; subst hval
+          rcases hc with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hname, hG⟩, hm⟩, _⟩, _⟩, _⟩, hXlp⟩, hXnd⟩, hUlp⟩, hUzm⟩, hElp⟩, hEzm⟩, hXU⟩, hXE⟩
+          subst hname
+          refine valueVerdict_holds val (S.namedTarget_unique _ _) fun v hv => ?_
+          obtain rfl := Option.some.inj hv
           exact S.olsSlope_linearClustered G m b0 _ eX eU eE hG hm
             (checkInLpExpr_sound S eX 2 hXlp) (isNonDegenerate_sound S eX hXnd)
             (checkInLpExpr_sound S eU 2 hUlp) (isZeroMean_sound S eU hUzm)
@@ -2554,8 +2610,10 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
       simp only; split
       · rename_i hc
         simp only [Bool.and_eq_true, beq_iff_eq] at hc
-        obtain ⟨⟨⟨⟨⟨⟨hname, hval⟩, _⟩, _⟩, hxlp⟩, hxnd⟩, hex⟩ := hc
-        subst hname; subst hval
+        obtain ⟨⟨⟨⟨⟨hname, _⟩, _⟩, hxlp⟩, hxnd⟩, hex⟩ := hc
+        subst hname
+        refine valueVerdict_holds val (S.namedTarget_unique _ _) fun v hv => ?_
+        obtain rfl := Option.some.inj hv
         exact S.olsSlope_clusterLinear sizes cids b0 _ x u
           (checkInLpExpr_sound S x 2 hxlp) (isNonDegenerate_sound S x hxnd)
           (exogenous_sound S x u (checkInLpExpr_sound S x 2 hxlp) hex)
@@ -2567,46 +2625,49 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
         obtain ⟨⟨⟨⟨⟨hname, hn⟩, _⟩, hp_wf⟩, _⟩, _⟩ := hc1
         subst hname
         split
-        · rename_i hc2
-          simp only [Bool.and_eq_true, beq_iff_eq] at hc2
-          obtain ⟨hov, hdm⟩ := hc2
-          have hsupp := exprSupport_sound S eProp hp_wf
-          unfold Expr.hasStrictOverlap at hov
-          cases hs : eProp.support with
-          | mk lo_e hi_e =>
-            rw [hs] at hov hsupp
-            cases lo_e <;> cases hi_e <;> simp at hov
-            rename_i lo hi
-            exact S.ate_potentialOutcomes n eX eProp eY0 eY1 lo hi val hn hov.1 hov.2
-              hsupp (diffMean_sound S eY1 eY0 val hdm)
+        · rename_i href
+          cases eProp with
+          | logistic e1 =>
+            simp only [Expr.refutesStrictOverlap] at href
+            exact S.not_ate_potentialOutcomes_of_fullSupport n eX e1 eY0 eY1 val
+              (hasFullSupport_sound S e1 href)
+          | _ => simp [Expr.refutesStrictOverlap] at href
         · split
-          · rename_i href
-            cases eProp with
-            | logistic e1 =>
-              simp only [Expr.refutesStrictOverlap] at href
-              exact S.not_ate_potentialOutcomes_of_fullSupport n eX e1 eY0 eY1 val
-                (hasFullSupport_sound S e1 href)
-            | _ => simp [Expr.refutesStrictOverlap] at href
+          · rename_i hov
+            have hsupp := exprSupport_sound S eProp hp_wf
+            unfold Expr.hasStrictOverlap at hov
+            cases hs : eProp.support with
+            | mk lo_e hi_e =>
+              rw [hs] at hov hsupp
+              cases lo_e <;> cases hi_e <;> simp at hov
+              rename_i lo hi
+              exact valueVerdict_holds val (S.namedTarget_unique _ _) fun v hdm =>
+                S.ate_potentialOutcomes n eX eProp eY0 eY1 lo hi v hn hov.1 hov.2
+                  hsupp (diffMean_sound S eY1 eY0 v hdm)
           · no_claim
       · no_claim
     | twoSample n1 n2 e1 e2 =>
       simp only; split
       · rename_i hc
         simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hc
-        obtain ⟨⟨⟨⟨⟨hname, hn1⟩, hn2⟩, _⟩, _⟩, hdm⟩ := hc
+        obtain ⟨⟨⟨⟨hname, hn1⟩, hn2⟩, _⟩, _⟩ := hc
         subst hname
-        have ⟨h1, h2⟩ := diffMean_inLp S e1 e2 val hdm
-        exact S.meanDiff_twoSample n1 n2 e1 e2 val hn1 hn2 h1 h2 (diffMean_sound S e1 e2 val hdm)
+        refine valueVerdict_holds val (S.namedTarget_unique _ _) fun v hdm => ?_
+        have ⟨h1, h2⟩ := diffMean_inLp S e1 e2 v hdm
+        exact S.meanDiff_twoSample n1 n2 e1 e2 v hn1 hn2 h1 h2 (diffMean_sound S e1 e2 v hdm)
       · no_claim
     | glm n eX eEta b1 =>
       simp only; split
       · rename_i hc
         simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hc
-        obtain ⟨⟨⟨⟨hname, hval⟩, hn⟩, _⟩, _⟩ := hc
-        subst hname; subst hval
+        obtain ⟨⟨⟨hname, hn⟩, _⟩, _⟩ := hc
+        subst hname
         split
-        · exact S.glmSlope_glm n eX eEta _ hn (checkBoundedExpr_sound S eEta ‹_›)
-        · exact S.not_glmSlope_glm_of_unbounded n eX eEta _ (checkBoundedExpr_refute_sound S eEta ‹_›)
+        · rename_i hb
+          refine valueVerdict_holds val (S.namedTarget_unique _ _) fun v hv => ?_
+          obtain rfl := Option.some.inj hv
+          exact S.glmSlope_glm n eX eEta _ hn (checkBoundedExpr_sound S eEta hb)
+        · exact S.not_glmSlope_glm_of_unbounded n eX eEta _ _ (checkBoundedExpr_refute_sound S eEta ‹_›)
         · no_claim
       · no_claim
     | banditOPE n eProp eReward =>
@@ -2616,26 +2677,25 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
         obtain ⟨⟨⟨hname, hn⟩, hp_wf⟩, _⟩ := hc1
         subst hname
         split
-        · rename_i hc2
-          simp only [Bool.and_eq_true, beq_iff_eq] at hc2
-          obtain ⟨hov, hm⟩ := hc2
-          have hsupp := exprSupport_sound S eProp hp_wf
-          unfold Expr.hasStrictOverlap at hov
-          cases hs : eProp.support with
-          | mk lo_e hi_e =>
-            rw [hs] at hov hsupp
-            cases lo_e <;> cases hi_e <;> simp at hov
-            rename_i lo hi
-            exact S.policyValue_banditOPE n eProp eReward lo hi val hn hov.1 hov.2
-              hsupp (mean_sound S eReward val hm)
+        · rename_i href
+          cases eProp with
+          | logistic e1 =>
+            simp only [Expr.refutesStrictOverlap] at href
+            exact S.not_policyValue_banditOPE_of_fullSupport n e1 eReward val
+              (hasFullSupport_sound S e1 href)
+          | _ => simp [Expr.refutesStrictOverlap] at href
         · split
-          · rename_i href
-            cases eProp with
-            | logistic e1 =>
-              simp only [Expr.refutesStrictOverlap] at href
-              exact S.not_policyValue_banditOPE_of_fullSupport n e1 eReward val
-                (hasFullSupport_sound S e1 href)
-            | _ => simp [Expr.refutesStrictOverlap] at href
+          · rename_i hov
+            have hsupp := exprSupport_sound S eProp hp_wf
+            unfold Expr.hasStrictOverlap at hov
+            cases hs : eProp.support with
+            | mk lo_e hi_e =>
+              rw [hs] at hov hsupp
+              cases lo_e <;> cases hi_e <;> simp at hov
+              rename_i lo hi
+              exact valueVerdict_holds val (S.namedTarget_unique _ _) fun v hm =>
+                S.policyValue_banditOPE n eProp eReward lo hi v hn hov.1 hov.2
+                  hsupp (mean_sound S eReward v hm)
           · no_claim
       · no_claim
     | bandit n qs mu pi m =>

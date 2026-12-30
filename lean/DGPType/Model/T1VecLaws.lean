@@ -565,4 +565,46 @@ theorem twoSample_clusterIndep_general (n1 n2 minG : ℕ) (e1 e2 : Expr) (_ : n1
     iIndepFun_rows (N := n1 + n2) (fun i => twoF n1 e1 e2 (i : ℕ))
       (fun i => measurable_twoF n1 e1 e2 i)⟩)
 
+/-- Exchangeable two-sample rows have one law: swap the first row of each arm. -/
+theorem eqLaw_of_twoSample_exchangeable (n1 n2 : ℕ) (e1 e2 : Expr) (h1 : n1 ≥ 1) (h2 : n2 ≥ 1)
+    (h : DgpRowExchangeableX (.twoSample n1 n2 e1 e2)) : ExprEqLaw e1 e2 := by
+  rcases h with ⟨D, hD, _⟩ | ⟨_, _, hq, _⟩ | ⟨_, _, _, _, hq, hex⟩
+  · by_cases he : e1 = e2
+    · subst he; rfl
+    · simp [DGP.design, he] at hD
+  · simp [DGP.vecRows] at hq
+  · cases hq
+    let i : Fin (n1 + n2) := ⟨0, by omega⟩
+    let k : Fin (n1 + n2) := ⟨n1, by omega⟩
+    have hm (r : Fin (n1 + n2)) : Measurable (fun ω : Ω => twoRow n1 e1 e2 r ω) :=
+      (measurable_twoF n1 e1 e2 r).comp (measurable_rowEnv _)
+    have hrow (r : ℕ) : PD.map (fun ω : Ω => twoRow n1 e1 e2 r ω) = PE.map (twoF n1 e1 e2 r) := by
+      show PD.map (twoF n1 e1 e2 r ∘ rowEnv r) = _
+      rw [← Measure.map_map (measurable_twoF n1 e1 e2 r) (measurable_rowEnv _), map_rowEnv]
+    have key := congrArg (Measure.map (fun f : Fin (n1 + n2) → ℝ => f i)) (hex (Equiv.swap i k))
+    rw [Measure.map_map (measurable_pi_apply i) (Measurable.of_eval fun r => hm _),
+      Measure.map_map (measurable_pi_apply i) (Measurable.of_eval fun r => hm r)] at key
+    have key' : PD.map (fun ω : Ω => twoRow n1 e1 e2 n1 ω) =
+        PD.map (fun ω : Ω => twoRow n1 e1 e2 0 ω) := by
+      simpa [Function.comp_def, i, k] using key
+    rw [hrow, hrow] at key'
+    have a1 : twoF n1 e1 e2 0 = evalE e1 := by
+      funext env; simp [twoF, show 0 < n1 from h1]
+    have a2 : twoF n1 e1 e2 n1 = evalE e2 := by
+      funext env; simp [twoF]
+    rw [a1, a2] at key'
+    exact key'.symm
+
+/-- A design with fewer than `minG` clusters is not cluster independent at level `minG`. -/
+theorem not_clusterIndep_of_few (q : DGP) (minG : ℕ) (h : q.tooFewClusters minG = true) :
+    ¬ DgpClusterIndepX q minG := by
+  rintro (⟨D, hD, hn, _⟩ | ⟨n, es, hq, hn, _⟩ | ⟨_, _, _, _, rfl, hn, _⟩)
+  · cases q <;> simp [DGP.tooFewClusters, DGP.clusterCount, DGP.design] at h hD <;>
+      first
+      | (obtain ⟨_, rfl⟩ := hD; simp at hn; omega)
+      | (subst hD; simp at hn; omega)
+  · cases q <;> simp [DGP.tooFewClusters, DGP.clusterCount, DGP.vecRows] at h hq <;> omega
+  · simp [DGP.tooFewClusters, DGP.clusterCount] at h
+    omega
+
 end DGPType.Model

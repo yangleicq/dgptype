@@ -1234,6 +1234,9 @@ def olsIdent (n : Nat) (xs : List Expr) (b : List Rat) (u : Expr) : Bool :=
     checkInLpExpr u 2 == .certified &&
     xs.all (fun x => checkInLpExpr x 2 == .certified && exogenousX x u) && affIndepCheck xs
 
+/-- Some expression of the list is provably not in `L^p`. -/
+def anyNotInLp (es : List Expr) (p : Rat) : Bool := es.any fun e => checkInLpExpr e p == .refuted
+
 /-- Exactly known coordinate `j` of the OLS vector: `beta0 + E[u]`, resp. `beta_j`. -/
 def olsTrue (b0 : Rat) (b : List Rat) (u : Expr) (j : Nat) : Option Rat :=
   if j == 0 then u.mean.map (b0 + ·) else some (b.getD (j - 1) 0)
@@ -1247,6 +1250,7 @@ def checkOlsCoef (n : Nat) (xs : List Expr) (b0 : Rat) (b : List Rat) (u : Expr)
     | some t => if t == v then .certified else .refuted
     | none => .unknown
   else if regSingular xs then .refuted
+  else if anyNotInLp (u :: xs) 2 then .refuted
   else .unknown
 
 /-- Centre `c` of the error: `u` is symmetric about `c` and `c` is a point of its support. -/
@@ -1276,6 +1280,7 @@ def checkMestCoef (n : Nat) (xs : List Expr) (b0 : Rat) (b : List Rat) (u : Expr
     | some c => if mestTrue b0 b c j == v then .certified else .refuted
     | none => .unknown
   else if regSingular xs then .refuted
+  else if anyNotInLp xs 1 then .refuted
   else .unknown
 
 /-- Contract-level validity: the Huber threshold is positive. -/
@@ -1655,6 +1660,28 @@ def Expr.isNonnegSupport (e : Expr) : Bool :=
   | .fin a => e.wellFormed && decide (0 ≤ a)
   | _ => false
 
+/-- Number of independent clusters (rows, for designs with i.i.d. rows) of a DGP. -/
+def DGP.clusterCount : DGP → Option Nat
+  | .iid n _ | .potentialOutcomes n .. | .glm n .. | .banditOPE n .. | .iidVec n _
+  | .linearVec n .. | .survivalCox n .. | .multinomialLogit n .. => some n
+  | .clustered G .. | .constantBroadcast G .. | .linearClustered G .. => some G
+  | .clusterLinear sizes .. => some sizes.length
+  | .twoSample n1 n2 _ _ => some (n1 + n2)
+  | _ => none
+
+/-- The DGP has fewer than `minG` clusters. -/
+def DGP.tooFewClusters (q : DGP) (minG : Nat) : Bool :=
+  match q.clusterCount with
+  | some G => decide (G < minG)
+  | none => false
+
+/-- Verdict on a claimed value of an estimand whose exact value is `computed` (`none` when the
+    checker cannot compute it). -/
+def valueVerdict (computed : Option Rat) (claimed : Rat) : Verdict :=
+  match computed with
+  | some t => if t == claimed then .certified else .refuted
+  | none => .unknown
+
 def checkAtomic (q : DGP) (c : Contract) : Verdict :=
   match c with
   | .hasSupport lo hi =>
@@ -1690,6 +1717,7 @@ def checkAtomic (q : DGP) (c : Contract) : Verdict :=
       if n1 ≥ 1 && n2 ≥ 1 && e1 == e2 && e1.wellFormed then .certified
       else if n1 ≥ 1 && n2 ≥ 1 && e1.wellFormed && e2.wellFormed &&
           checkEqualLaw e1 e2 == .certified then .certified
+      else if n1 ≥ 1 && n2 ≥ 1 && checkEqualLaw e1 e2 == .refuted then .refuted
       else .unknown
     | .glm n eX eEta _ =>
       if n ≥ 1 && eX.wellFormed && eEta.wellFormed then .certified else .unknown
@@ -1706,7 +1734,8 @@ def checkAtomic (q : DGP) (c : Contract) : Verdict :=
       then .certified else .unknown
     | _ => .unknown
   | .clusterIndep minG =>
-    match q with
+    if q.tooFewClusters minG then .refuted
+    else match q with
     | .iid n e => if n ≥ minG && e.wellFormed then .certified else .unknown
     | .clustered G m _ eC eR =>
       if G ≥ minG && m ≥ 1 && eC.wellFormed && eR.wellFormed then .certified else .unknown
@@ -1745,47 +1774,45 @@ def checkAtomic (q : DGP) (c : Contract) : Verdict :=
   | .namedTarget name val =>
     match q with
     | .iid n e =>
-      if name == "mean" && n ≥ 1 && e.wellFormed && e.mean == some val
-      then .certified else .unknown
+      if name == "mean" && n ≥ 1 && e.wellFormed then valueVerdict e.mean val else .unknown
     | .linearClustered G m .cluster _ beta1 eX eU eE =>
-      if name == "ols_slope" && val == beta1 && G ≥ 2 && m ≥ 1 &&
+      if name == "ols_slope" && G ≥ 2 && m ≥ 1 &&
          eX.wellFormed && eU.wellFormed && eE.wellFormed &&
          checkInLpExpr eX 2 == .certified && eX.isNonDegenerate &&
          checkInLpExpr eU 2 == .certified && eU.isZeroMean &&
          checkInLpExpr eE 2 == .certified && eE.isZeroMean &&
          listsDisjoint eX.drawIds eU.drawIds &&
          listsDisjoint eX.drawIds eE.drawIds
-      then .certified
+      then valueVerdict (some beta1) val
       else .unknown
     | .clusterLinear _ _ _ beta1 x u =>
-      if name == "ols_slope" && val == beta1 && x.wellFormed && u.wellFormed &&
+      if name == "ols_slope" && x.wellFormed && u.wellFormed &&
          checkInLpExpr x 2 == .certified && x.isNonDegenerate && exogenous x u
-      then .certified
+      then valueVerdict (some beta1) val
       else .unknown
     | .potentialOutcomes n eX eProp eY0 eY1 =>
       if name == "ate" && n ≥ 1 &&
          eX.wellFormed && eProp.wellFormed && eY0.wellFormed && eY1.wellFormed then
-        if eProp.hasStrictOverlap && Expr.diffMean eY1 eY0 == some val then .certified
-        else if eProp.refutesStrictOverlap then .refuted
+        if eProp.refutesStrictOverlap then .refuted
+        else if eProp.hasStrictOverlap then valueVerdict (Expr.diffMean eY1 eY0) val
         else .unknown
       else .unknown
     | .twoSample n1 n2 e1 e2 =>
       if name == "mean_diff" && n1 ≥ 1 && n2 ≥ 1 &&
-         e1.wellFormed && e2.wellFormed && Expr.diffMean e1 e2 == some val
-      then .certified else .unknown
+         e1.wellFormed && e2.wellFormed
+      then valueVerdict (Expr.diffMean e1 e2) val else .unknown
     | .glm n eX eEta beta1 =>
-      if name == "glm_slope" && val == beta1 && n ≥ 1 &&
-         eX.wellFormed && eEta.wellFormed then
+      if name == "glm_slope" && n ≥ 1 && eX.wellFormed && eEta.wellFormed then
         match checkBoundedExpr eEta with
-        | .certified => .certified
+        | .certified => valueVerdict (some beta1) val
         | .refuted => .refuted
         | _ => .unknown
       else .unknown
     | .banditOPE n eProp eReward =>
       if name == "policy_value" && n ≥ 1 &&
          eProp.wellFormed && eReward.wellFormed then
-        if eProp.hasStrictOverlap && eReward.mean == some val then .certified
-        else if eProp.refutesStrictOverlap then .refuted
+        if eProp.refutesStrictOverlap then .refuted
+        else if eProp.hasStrictOverlap then valueVerdict eReward.mean val
         else .unknown
       else .unknown
     | .bandit n qs mu pi m =>
