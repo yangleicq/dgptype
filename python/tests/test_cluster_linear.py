@@ -1,4 +1,4 @@
-"""Clustered linear-regression (`ClusterLinear`) certification: the family-(a) fragment."""
+"""Clustered linear-regression (`ClusterLinear`) certification."""
 
 from fractions import Fraction
 

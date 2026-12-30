@@ -151,8 +151,8 @@ def test_part1_refutation_and_uniform_mean_rules() -> None:
     assert check(ScalarDGP(Exp(z)), Bounded()) == Verdict.REFUTED
 
 
-def test_family_bcd_constructors() -> None:
-    # Family (b): TwoSample
+def test_two_sample_glm_bandit_constructors() -> None:
+    # TwoSample
     e = Draw("x", Normal(0, 1))
     ts_null = TwoSample(n1=50, n2=50, e1=e, e2=e)
     null_contract = Conj(RowExchangeable(), Conj(ClusterIndep(100), NamedTarget("mean_diff", 0)))
@@ -160,7 +160,7 @@ def test_family_bcd_constructors() -> None:
     ts_shift = TwoSample(n1=50, n2=50, e1=Add(e, Const(2)), e2=e)
     assert check(ts_shift, NamedTarget("mean_diff", 2)) == Verdict.CERTIFIED
 
-    # Family (c): GLM
+    # GLM
     u = Draw("u", Uniform(-1, 1))
     glm_ok = GLM(n=200, e_x=u, e_eta=Add(Const(F(1, 2)), Scale(2, u)), beta1=2)
     glm_contract = Conj(RowExchangeable(), Conj(HasSupport(F(-3, 2), F(5, 2)), NamedTarget("glm_slope", 2)))
@@ -169,7 +169,7 @@ def test_family_bcd_constructors() -> None:
     glm_unbd = GLM(n=200, e_x=z, e_eta=Scale(2, z), beta1=2)
     assert check(glm_unbd, NamedTarget("glm_slope", 2)) == Verdict.REFUTED
 
-    # Family (d): BanditOPE
+    # BanditOPE
     ope_ok = BanditOPE(n=500, e_prop=Logistic(u), e_reward=Draw("r", Bernoulli(F(3, 5))))
     ope_contract = Conj(RowExchangeable(), Conj(HasSupport(F(1, 5), F(4, 5)), NamedTarget("policy_value", F(3, 5))))
     assert check(ope_ok, ope_contract) == Verdict.CERTIFIED

@@ -262,7 +262,7 @@ def test_cluster_linear_covariate_icc():
 
 
 # --------------------------------------------------------------------------- checker agreement
-def _family_a(G: int, u_extra=None) -> ClusterLinear:
+def _clustered_regression(G: int, u_extra=None) -> ClusterLinear:
     x = Add(SqrtScale(Fraction(1, 2), Draw("a", Normal(0, 1))), SqrtScale(Fraction(1, 2), Draw("w", Normal(0, 1))))
     eps = SqrtScale(Fraction(3, 5), Draw("e", StudentT(5)))
     u = Add(
@@ -281,14 +281,14 @@ def _slope(s) -> float:
 
 def test_certified_ols_slope_is_the_population_slope():
     target = NamedTarget("ols_slope", Fraction(3, 2))
-    assert check(_family_a(40), target) is Verdict.CERTIFIED
-    assert abs(_slope(sample(_family_a(20_000), rng(11))) - 1.5) < 0.03
+    assert check(_clustered_regression(40), target) is Verdict.CERTIFIED
+    assert abs(_slope(sample(_clustered_regression(20_000), rng(11))) - 1.5) < 0.03
 
 
 def test_endogenous_error_is_not_certified_and_shifts_the_slope():
-    q = _family_a(40, u_extra=Draw("w", Normal(0, 1)))  # u now correlated with x
+    q = _clustered_regression(40, u_extra=Draw("w", Normal(0, 1)))  # u now correlated with x
     assert check(q, NamedTarget("ols_slope", Fraction(3, 2))) is Verdict.UNKNOWN
-    slope = _slope(sample(_family_a(20_000, u_extra=Draw("w", Normal(0, 1))), rng(12)))
+    slope = _slope(sample(_clustered_regression(20_000, u_extra=Draw("w", Normal(0, 1))), rng(12)))
     assert abs(slope - (1.5 + np.sqrt(0.5))) < 0.05
 
 

@@ -154,8 +154,7 @@ def test_two_sample_rows():
     assert check(mixed, ClusterIndep(120)) is R
 
 
-def test_rq4_family_a_unchanged():
-    # the pre-existing designs keep their verdicts
+def test_iid_designs():
     assert check(IID(100, N("z")), RowExchangeable()) is C
     assert check(IID(30, N("z")), ClusterIndep(40)) is R
 
