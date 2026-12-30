@@ -111,6 +111,10 @@ Crump, R.K., Hotz, V.J., Imbens, G.W., Mitnik, O.A.: Dealing with limited
   overlap in estimation of average treatment effects. Biometrika
   \textbf{96}(1),  187--199 (2009). \doi{10.1093/biomet/asn055}
 
+\bibitem{davidsonpilon2019lifelines}
+Davidson-Pilon, C.: lifelines: survival analysis in {Python}. Journal of Open
+  Source Software  \textbf{4}(40), ~1317 (2019). \doi{10.21105/joss.01317}
+
 \bibitem{dutta2018probfuzz}
 Dutta, S., Legunsen, O., Huang, Z., Misailovic, S.: Testing probabilistic
   programming systems. In: Proceedings of the 2018 26th {ACM} Joint Meeting on
@@ -190,6 +194,10 @@ Kang, J.D.Y., Schafer, J.L.: Demystifying double robustness: A comparison of
   alternative strategies for estimating a population mean from incomplete data.
   Statistical Science  \textbf{22}(4),  523--539 (2007).
   \doi{10.1214/07-STS227}
+
+\bibitem{karim2026plasmode}
+Karim, M.E.: When bad adjustment looks good: what goes wrong in {Plasmode}
+  0.1.0 simulations (2026), \url{https://arxiv.org/abs/2609.24053}
 
 \bibitem{khan2010irregular}
 Khan, S., Tamer, E.: Irregular identification, support conditions, and inverse

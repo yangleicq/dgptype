@@ -1,0 +1,59 @@
+{
+  "lifelines": "0.30.3",
+  "released": {
+    "share_time_varying": 0.968,
+    "share_with_nan": 0.01,
+    "mean_zero_effects_independent_2": 0.0,
+    "ph_test": {
+      "seeds": 500,
+      "used": 415,
+      "rejection_rate": 0.40963855421686746
+    },
+    "dgptype_seed_1": {
+      "effects_t2": [
+        -0.921,
+        -0.123,
+        0.083
+      ],
+      "effects_t8": [
+        -0.937,
+        -0.087,
+        0.239
+      ],
+      "proportional": "REFUTED",
+      "independent_2_ignores": [
+        "REFUTED",
+        "REFUTED",
+        "REFUTED"
+      ]
+    }
+  },
+  "argument passed by name": {
+    "share_time_varying": 0.0,
+    "share_with_nan": 0.0,
+    "mean_zero_effects_independent_2": 2.0,
+    "ph_test": {
+      "seeds": 500,
+      "used": 422,
+      "rejection_rate": 0.06398104265402843
+    },
+    "dgptype_seed_1": {
+      "effects_t2": [
+        -0.55,
+        1.583,
+        0.258
+      ],
+      "effects_t8": [
+        -0.55,
+        1.583,
+        0.258
+      ],
+      "proportional": "CERTIFIED",
+      "independent_2_ignores": [
+        "CERTIFIED",
+        "REFUTED",
+        "CERTIFIED"
+      ]
+    }
+  }
+}

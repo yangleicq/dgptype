@@ -623,6 +623,7 @@ Without Docker, after the installation steps above: `artifact/reproduce.sh`.
 |---|---|---|
 | `uv run python ../eval/rq1_rq2.py` (with `benchmark.py`, `baseline.py`) | RQ1–RQ2: 390 hand-labelled specifications against two local baselines, with Monte Carlo label checks | `eval/results/rq1_rq2.{json,tex}` |
 | `uv run python ../eval/rq3_latency.py` (with `gen_ast.py`) | RQ3: checking time against AST size | `eval/results/rq3_latency.{json,tex}` |
+| `uv run --with lifelines==0.30.3 python ../eval/lifelines_cox.py` | Case study: a Cox data generator whose hazards are not proportional | `eval/results/lifelines_cox.json` |
 | `uv run --with doubleml==0.11.5 python ../eval/lplr_identification.py` | Case study: a simulator whose default treatment is a function of the covariates, so that the declared parameter is not identified | `eval/results/lplr_identification.json` |
 | `uv run python ../eval/mistarget.py` | Section 3: coverage of cluster-robust intervals when the simulated slope differs from the declared one | `eval/results/mistarget.json` |
 | `uv run python ../eval/rq5_literature.py` | Case study: ten published simulation designs | `eval/results/rq5_literature.{json,tex}` |
