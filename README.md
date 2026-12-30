@@ -633,8 +633,8 @@ derivation. Timings vary by machine; verdicts are deterministic.
 
 ## The Lean development
 
-The proof has two layers. `ProbSemantics` (`DGPType/Soundness.lean`) is an interface of 37 semantic
-predicates and 252 probabilistic laws; `check_sound` and `check_refute_sound` hold for every
+The proof has two layers. `ProbSemantics` (`DGPType/Soundness.lean`) is an interface of 38 semantic
+predicates and 257 probabilistic laws; `check_sound` and `check_refute_sound` hold for every
 semantics that satisfies it. `Model.canonical` (`DGPType/Model.lean`) builds such a semantics from
 Mathlib's infinite product measures and proves every law, which gives the hypothesis-free theorems
 `check_sound_canonical` and `check_refute_sound_canonical`. `AxiomAudit.lean` confirms that they

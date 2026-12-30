@@ -219,6 +219,11 @@ Li, J.M., Ahmed, A., Holtzen, S.: Lilac: A modal separation logic for
   conditional probability. Proc. ACM Program. Lang.  \textbf{7}(PLDI),
   148--171 (2023). \doi{10.1145/3591226}
 
+\bibitem{liu2021lplr}
+Liu, M., Zhang, Y., Zhou, D.: Double/debiased machine learning for logistic
+  partially linear model. The Econometrics Journal  \textbf{24}(3),  559--588
+  (2021). \doi{10.1093/ectj/utab019}
+
 \bibitem{melquiond2008interval}
 Melquiond, G.: Proving bounds on real-valued functions with computations. In:
   Armando, A., Baumgartner, P., Dowek, G. (eds.) Automated Reasoning -- 4th
