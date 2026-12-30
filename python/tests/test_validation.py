@@ -178,3 +178,11 @@ def test_dgptype_check_env_resolved_dynamically(monkeypatch, tmp_path):
         check(ScalarDGP(X), InLp(2))
     with pytest.raises(FileNotFoundError, match="no-such-dgptype-check"):
         check_batch([(ScalarDGP(X), InLp(2))])
+
+
+@pytest.mark.parametrize("integer", [int, np.int64])
+def test_large_integer_parameters_are_exact(integer):
+    b = 2**53
+    q = dg.ClusterLinear([2, 2], [], 0, b, X, X)  # y = b x + x, so the slope is b + 1
+    assert check(q, dg.NamedTarget("ols_slope", integer(b + 1))) == Verdict.UNKNOWN
+    assert check(q, dg.NamedTarget("ols_slope", integer(b))) == Verdict.REFUTED

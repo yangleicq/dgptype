@@ -29,7 +29,7 @@ check(PropensityModel(z, Logistic(z)), overlap)      # REFUTED: a Gaussian index
 **New to `dgptype`?** Start with the tutorial notebook
 [`examples/check_your_simulation.ipynb`](examples/check_your_simulation.ipynb): it checks overlap,
 certifies a clustered regression, then shows how a small change to the error makes a simulation test
-the wrong slope (62% coverage for an interval that works as intended), and how the checker flags it
+the wrong slope (62% coverage for an interval that covers the true slope 92% of the time), and how the checker flags it
 before any data are drawn.
 
 ## Repository layout
@@ -161,7 +161,7 @@ assert check(q, contract) is Verdict.CERTIFIED
 ### 3. Numbers, Draws, Distributions & Expressions
 
 #### Release note (unreleased): endogenous regressions are refuted
-`NamedTarget("ols_slope", v)` used to return `UNKNOWN` whenever the error was correlated with the regressor. It now returns `REFUTED` when the checker can prove the direction in which the correlation shifts the slope: adding $0.1\,w^3$ to the error, with $w$ a component of $x$, puts the slope above $\beta_1$, so $\beta_1$ and every smaller value are refuted. Larger values stay `UNKNOWN`, since the size of the shift is not computed.
+`NamedTarget("ols_slope", v)` used to return `UNKNOWN` whenever the error was correlated with the regressor. It now returns `REFUTED` when the checker can prove the direction in which the correlation shifts the slope, that is, when all correlated terms of the error push it the same way (and, for `LinearClustered`, the regressor is cluster-level): adding $0.1\,w^3$ to the error, with $w$ a component of $x$, puts the slope above $\beta_1$, so $\beta_1$ and every smaller value are refuted. Larger values stay `UNKNOWN`, since the size of the shift is not computed.
 
 #### Release note (v0.2.0): more refutations
 Four kinds of false claims that used to return `UNKNOWN` now return `REFUTED`: `ClusterIndep(min_G)` on a design with fewer clusters; a wrong `NamedTarget` value when the checker derives the true one; `ols_coef`, `median_coef` or `HuberCoef` when a required moment is provably missing; and `RowExchangeable` on `TwoSample` arms with provably different laws.
@@ -277,7 +277,7 @@ Combine any contracts with `Conj(c1, c2)` (certifies iff both certify; refutes i
 | `NullsUniform()` | `GaussianPValues` | $p_i \sim \mathrm{U}[0, 1]$ for all $\mu_i = 0$ | — |
 | `Prds()` | `GaussianPValues` | Strong Benjamini–Yekutieli PRDS on nulls | Refutes when $\rho < 0$ and some null shares a block with another coordinate |
 | `Overlap(eta)` | `Bandit`, `MultinomialLogit` | $\eta > 0$ and $\mu(a \mid c) \ge \eta$ (`Bandit`, exact) or $\mathrm{softmax}_k(0, \eta_1, \dots) \ge \eta$ a.s. (`MultinomialLogit`) | Refutes $\eta \le 0$, any supported $\mu(a \mid c) < \eta$ (`Bandit`), or 2-class full-support `MultinomialLogit` |
-| `NamedTarget("ols_slope", v)` | `ClusterLinear`, `LinearClustered` | Per-row $x, y \in L^2$, $\mathrm{Var}(x) \ne 0$, $\mathrm{Cov}(x, y) = v\mathrm{Var}(x)$ | Refutes $v \ne \beta_1$ when the slope is identified; for an endogenous error whose terms are uncorrelated with $x$ or strictly monotone in $x$ or in a draw of $x$, refutes $v \le \beta_1$ if $\mathrm{Cov}(x, u) > 0$ and $v \ge \beta_1$ if $\mathrm{Cov}(x, u) < 0$ |
+| `NamedTarget("ols_slope", v)` | `ClusterLinear`, `LinearClustered` | Per-row $x, y \in L^2$, $\mathrm{Var}(x) \ne 0$, $\mathrm{Cov}(x, y) = v\mathrm{Var}(x)$ | Refutes $v \ne \beta_1$ when the slope is identified; for an endogenous error whose terms are uncorrelated with $x$ or strictly monotone in $x$ or in a draw of $x$, refutes $v \le \beta_1$ if all correlated terms make $\mathrm{Cov}(x, u) > 0$ and $v \ge \beta_1$ if all make it $< 0$ (`LinearClustered`: cluster-level regressor only) |
 | `NamedTarget("ate", v)` | `PotentialOutcomes` | $\exists \eta > 0$ with $\Pr(\eta \le e_p \le 1-\eta) = 1$ **and** $\mathbb{E}[Y(1) - Y(0)] = v$ | Refutes full-support logistic propensity (overlap conjunct fails), or a wrong $v$ under overlap when the mean contrast is known exactly |
 | `NamedTarget("mean_diff", v)` | `TwoSample` | $e_1, e_2 \in L^1$ and $\mathbb{E}[e_1] - \mathbb{E}[e_2] = v$ | Refutes a wrong $v$ when the means are known exactly |
 | `NamedTarget("mean", v)` | `IID` | $e \in L^1$ and $\mathbb{E}[e] = v$ | Refutes a wrong $v$ when the mean is known exactly |
@@ -624,9 +624,12 @@ Without Docker, after the installation steps above: `artifact/reproduce.sh`.
 | `uv run python ../eval/rq1_rq2.py` (with `benchmark.py`, `baseline.py`) | RQ1–RQ2: 390 hand-labelled specifications against two local baselines, with Monte Carlo label checks | `eval/results/rq1_rq2.{json,tex}` |
 | `uv run python ../eval/rq3_latency.py` (with `gen_ast.py`) | RQ3: checking time against AST size | `eval/results/rq3_latency.{json,tex}` |
 | `uv run --with lifelines==0.30.3 python ../eval/lifelines_cox.py` | Case study: a Cox data generator whose hazards are not proportional | `eval/results/lifelines_cox.json` |
-| `uv run --with doubleml==0.11.5 python ../eval/lplr_identification.py` | Case study: a simulator whose default treatment is a function of the covariates, so that the declared parameter is not identified | `eval/results/lplr_identification.json` |
-| `uv run python ../eval/mistarget.py` | Section 3: coverage of cluster-robust intervals when the simulated slope differs from the declared one | `eval/results/mistarget.json` |
-| `uv run python ../eval/rq5_literature.py` | Case study: ten published simulation designs | `eval/results/rq5_literature.{json,tex}` |
+| `uv run --with doubleml==0.11.5 python ../eval/lplr_identification.py` | Case study: a simulator whose default treatment is a function of the covariates, so that the declared parameter is not identified when the nuisance function is unknown | `eval/results/lplr_identification.json` |
+| `uv run python ../eval/mistarget.py` | Section 2: coverage of cluster-robust intervals when the simulated slope differs from the declared one | `eval/results/mistarget.json` |
+| `uv run python ../eval/rq5_literature.py` | Case study: eleven simulation designs from ten papers | `eval/results/rq5_literature.{json,tex}` |
+
+The two studies that need `lifelines` or `doubleml` are run separately; `reproduce.sh` does not
+include them.
 
 Benchmark labels
 (`holds` / `fails` / `malformed`) are derived by hand from the semantics, and each case records its

@@ -6,8 +6,14 @@
     "mean_zero_effects_independent_2": 0.0,
     "ph_test": {
       "seeds": 500,
-      "used": 415,
-      "rejection_rate": 0.40963855421686746
+      "skipped": {
+        "non_finite": 6,
+        "negative_baseline": 25,
+        "few_events": 58
+      },
+      "used": 411,
+      "rejected": 169,
+      "rejection_rate": 0.41119221411192214
     },
     "dgptype_seed_1": {
       "effects_t2": [
@@ -34,7 +40,13 @@
     "mean_zero_effects_independent_2": 2.0,
     "ph_test": {
       "seeds": 500,
+      "skipped": {
+        "non_finite": 0,
+        "negative_baseline": 20,
+        "few_events": 58
+      },
       "used": 422,
+      "rejected": 27,
       "rejection_rate": 0.06398104265402843
     },
     "dgptype_seed_1": {

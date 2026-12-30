@@ -2,16 +2,16 @@
 
 lifelines' `generate_hazard_rates(..., model="cox")` calls
 `constant_coefficients(d, timelines, independent)`, whose third parameter is `constant`. With the
-default `independent=0` the covariate effects therefore vary over time, and with `independent=k > 0`
+default `independent=0` the covariate effects can therefore vary over time, and with `independent=k > 0`
 they are constant but none of them is zero.
 
 1. The generated effects: how often one varies over time or is NaN, and how many are zero for `independent=2`.
 2. Rejections of the proportional-hazards test (Bonferroni over 3 covariates, 5%) on datasets of 1000
-   subjects, as released and with the argument passed by name. Seeds whose baseline hazard is
-   negative somewhere or that give fewer than 100 events (as NaN effects do) are skipped.
+   subjects, as released and with the argument passed by name. Seeds with a non-finite effect or
+   hazard, a baseline hazard that is negative somewhere, or fewer than 100 events are skipped.
 3. dgptype, on the effects of seed 1: under proportional hazards the change of the log hazard between
    two times does not depend on the covariates, `CondIndep([change], X, [])`; a covariate requested to
-   have no effect is independent of the log hazard.
+   have no effect is independent of the covariate part of the log hazard.
 
 Run from python/:  uv run --with lifelines==0.30.3 python ../eval/lifelines_cox.py
 Output: eval/results/lifelines_cox.json
@@ -48,15 +48,21 @@ def ph_rejections(reps: int) -> dict:
     from lifelines.statistics import proportional_hazard_test
 
     warnings.filterwarnings("ignore")
+    skipped = {"non_finite": 0, "negative_baseline": 0, "few_events": 0}
     used = rejected = 0
     for seed in range(reps):
         np.random.seed(seed)
         hazards, coefficients, covariates = g.generate_hazard_rates(1000, D, TIMES, model="cox")
+        if not (np.isfinite(coefficients.to_numpy()).all() and np.isfinite(hazards.to_numpy()).all()):
+            skipped["non_finite"] += 1
+            continue
         if (coefficients.iloc[:, D] < 0).any():
+            skipped["negative_baseline"] += 1
             continue
         t = g.generate_random_lifetimes(hazards, TIMES)[:, 0]
         event = np.isfinite(t)
         if event.sum() < 100:
+            skipped["few_events"] += 1
             continue
         df = covariates.set_axis([f"x{j}" for j in range(D)], axis=1)
         df["t"], df["event"] = np.where(event, t, TIMES[-1]), event
@@ -64,7 +70,7 @@ def ph_rejections(reps: int) -> dict:
         p = proportional_hazard_test(model, df, time_transform="identity").p_value
         used += 1
         rejected += bool((np.asarray(p) < 0.05 / D).any())
-    return {"seeds": reps, "used": used, "rejection_rate": rejected / used}
+    return {"seeds": reps, "skipped": skipped, "used": used, "rejected": rejected, "rejection_rate": rejected / used}
 
 
 def linear(b: np.ndarray):
@@ -85,7 +91,7 @@ def main() -> None:
         return check(q, CondIndep([change], X, [])).name
 
     def ignores(b: np.ndarray) -> list[str]:
-        return [check(q, CondIndep([linear(b[0])], [x], [])).name for x in X]
+        return [check(q, CondIndep([linear(b[200])], [x], [])).name for x in X]
 
     out: dict = {"lifelines": lifelines.__version__}
     for name in ("released", "argument passed by name"):

@@ -2,14 +2,17 @@
 
 DoubleML's `make_lplr_LZZ2020` simulates the logistic partially linear model
 P(Y = 1 | D, X) = sigma(alpha D + r0(X)). With its default `treatment="continuous"`, D = a0(X); in
-the design it adapts (Liu, Zhang and Zhou, Section 5.2), D | X ~ N(a0(X), 1). Without the noise, any
-alpha' with r'(X) = r0(X) + (alpha - alpha') a0(X) gives the same law of (X, D, Y).
+the arXiv version of the design it adapts (Liu, Zhang and Zhou, 2009.14461, Section 5.2),
+D | X ~ N(a0(X), 1); the accepted version adds that the noise is truncated to (-2, 2). Without noise,
+any alpha' with r'(X) = r0(X) + (alpha - alpha') a0(X) gives the same law of (X, D, Y), so alpha is not
+identified when r0 is unknown. The comparison below uses the untruncated noise.
 
 1. dgptype: `CondIndep([D], [D], X)` holds exactly when D is a.s. a function of X.
 2. The simulated outcome probabilities under several alpha'.
 3. Estimates with and without the unit-variance noise, for learners that fit a0 increasingly well:
    random forests, additive splines and the exact terms of a0 and r0. The default
    data are also data with alpha = 0 and r'(X) = r0(X) + 0.5 a0(X), so coverage of 0 is reported too.
+   "finite" counts the runs whose estimate and interval are all finite.
 
 Run from python/:  uv run --with doubleml==0.11.5 python ../eval/lplr_identification.py
 Output: eval/results/lplr_identification.json

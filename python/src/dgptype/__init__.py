@@ -25,18 +25,20 @@ def _nat_json(x: int) -> int:
     return operator.index(x)
 
 
-def _rat_json(x: RatLike) -> dict[str, int]:
-    """Convert any numeric value to an exact canonical {num, den} rational dict."""
+def _rat(x: RatLike) -> Fraction:
+    """Exact rational of a parameter; NumPy integers are not rounded through float."""
     if isinstance(x, bool):
         raise TypeError("bool is not a rational number")
-    if isinstance(x, Fraction):
-        f = x
-    elif isinstance(x, int):
-        f = Fraction(x, 1)
-    elif isinstance(x, str):
-        f = Fraction(x)
-    else:
-        f = Fraction(repr(float(x)))
+    if isinstance(x, (Fraction, int, str)):
+        return Fraction(x)
+    if isinstance(x, np.integer):
+        return Fraction(int(x))
+    return Fraction(repr(float(x)))
+
+
+def _rat_json(x: RatLike) -> dict[str, int]:
+    """Convert any numeric value to an exact canonical {num, den} rational dict."""
+    f = _rat(x)
     return {"num": f.numerator, "den": f.denominator}
 
 

@@ -35,6 +35,15 @@ OUT = Path(__file__).resolve().parent / "results"
 TOOLS = {"dgptype": lambda q, c: check(q, c).value, "local": local, "tags": tags}
 CATEGORIES = ["support", "moments", "structure", "estimand"]
 
+
+def label_conflicts(rows: list[dict]) -> list[str]:
+    """Ids of the cases whose Monte Carlo check contradicts the label; makes each result a plain bool."""
+    for r in rows:
+        if r["mc"].get("consistent") is not None:
+            r["mc"]["consistent"] = bool(r["mc"]["consistent"])  # some checks return numpy.bool_
+    return [r["id"] for r in rows if r["mc"].get("consistent") is False]
+
+
 # BEGIN t1sym
 from dgptype import GaussianPValues, NullsUniform, ScalarDGP, Symmetric  # noqa: E402
 from dgptype.sample import sample_pvalues  # noqa: E402
@@ -431,7 +440,7 @@ def main() -> None:
         s["recall_refute"] = s["fails_refuted"] / s["fails"]
 
     mc_rows = [r for r in rows if "mc" in r]
-    mc_bad = [r["id"] for r in mc_rows if r["mc"].get("consistent") is False]
+    mc_bad = label_conflicts(mc_rows)
     OUT.mkdir(exist_ok=True)
     (OUT / "rq1_rq2.json").write_text(json.dumps(
         {"n_cases": len(rows), "summary": summary, "mc_checked": len(mc_rows), "mc_label_conflicts": mc_bad, "cases": rows},

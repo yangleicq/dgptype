@@ -71,6 +71,7 @@ from . import (
     _find_binary,
     _nat_json,
     _not_found_error,
+    _rat,
 )
 from . import Dist as DistType
 from . import Expr as ExprType
@@ -78,17 +79,8 @@ from . import Expr as ExprType
 _Key = tuple[str, str]
 
 
-def _q(x: RatLike) -> Fraction:
-    """Exact rational of a parameter, as serialised to Lean by ``_rat_json``."""
-    if isinstance(x, bool):
-        raise TypeError("bool is not a rational number")
-    if isinstance(x, (Fraction, int, str)):
-        return Fraction(x)
-    return Fraction(repr(float(x)))
-
-
 def _f(x: RatLike) -> float:
-    return float(_q(x))
+    return float(_rat(x))
 
 
 def _canon(d: DistType) -> str:
@@ -100,19 +92,19 @@ def _canon(d: DistType) -> str:
 def _check_dist(d: DistType) -> None:
     match d:
         case Normal(_, sigma):
-            ok = _q(sigma) > 0
+            ok = _rat(sigma) > 0
         case TruncNormal(_, sigma, a, b):
-            ok = _q(sigma) > 0 and _q(a) < _q(b)
+            ok = _rat(sigma) > 0 and _rat(a) < _rat(b)
         case StudentT(nu):
-            ok = _q(nu) > 0
+            ok = _rat(nu) > 0
         case Uniform(a, b):
-            ok = _q(a) < _q(b)
+            ok = _rat(a) < _rat(b)
         case Bernoulli(p):
-            ok = 0 <= _q(p) <= 1
+            ok = 0 <= _rat(p) <= 1
         case Gamma(k):
-            ok = _q(k) > 0
+            ok = _rat(k) > 0
         case Categorical(probs):
-            ps = [_q(p) for p in probs]
+            ps = [_rat(p) for p in probs]
             ok = len(ps) > 0 and all(p >= 0 for p in ps) and sum(ps) == 1
         case _:
             raise TypeError(f"not a distribution: {d!r}")
@@ -133,11 +125,11 @@ def _decls(e: ExprType) -> list[tuple[str, DistType]]:
         case Scale(_, e1) | Logistic(e1) | Tanh(e1) | Exp(e1) | Abs(e1) | Ncdf(e1) | Sin(e1) | Ind(e1, _) | Center(e1):
             return _decls(e1)
         case Clip(e1, a, b):
-            if _q(a) > _q(b):
+            if _rat(a) > _rat(b):
                 raise ValueError(f"Clip bounds a={a} > b={b}")
             return _decls(e1)
         case SqrtScale(c, e1):
-            if _q(c) < 0:
+            if _rat(c) < 0:
                 raise ValueError(f"SqrtScale constant c={c} < 0")
             return _decls(e1)
         case _:
@@ -192,15 +184,15 @@ def _exact_dist_mean(d: DistType) -> float | None:
             m, s = _f(mu), _f(sigma)
             return float(stats.truncnorm.mean((_f(a) - m) / s, (_f(b) - m) / s, loc=m, scale=s))
         case StudentT(nu):
-            return 0.0 if _q(nu) > 1 else None
+            return 0.0 if _rat(nu) > 1 else None
         case Uniform(a, b):
-            return float((_q(a) + _q(b)) / 2)
+            return float((_rat(a) + _rat(b)) / 2)
         case Bernoulli(p):
             return _f(p)
         case Gamma(k):
             return _f(k)
         case Categorical(probs):
-            return float(sum(i * _q(p) for i, p in enumerate(probs)))
+            return float(sum(i * _rat(p) for i, p in enumerate(probs)))
     return None
 
 
@@ -509,7 +501,7 @@ def _bandit_tables(
         raise ValueError("Bandit needs n >= 1")
 
     def vec(xs: object) -> list[Fraction]:
-        v = [_q(x) for x in xs]  # type: ignore[attr-defined]
+        v = [_rat(x) for x in xs]  # type: ignore[attr-defined]
         return v
 
     def prob_vec(v: list[Fraction]) -> bool:
@@ -556,7 +548,7 @@ def sample_bandit(q: Bandit, rng: np.random.Generator) -> BanditSample:
     return BanditSample(ctx, act, lp, tp, rw, ipw)
 def _pv_validate(q: GaussianPValues) -> list[int]:
     """``pvValid`` of the Lean checker (``DGP.valid`` of ``gaussianPValues``)."""
-    rho = _q(q.rho)
+    rho = _rat(q.rho)
     sizes = [_nat_json(b) for b in q.block_sizes]
     m = _nat_json(q.m)
     if m < 1:
