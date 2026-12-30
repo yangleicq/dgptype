@@ -290,6 +290,11 @@ additive in `u` (e.g. for Cauchy `x`). -/
 def ExprUncorr (x u : Expr) : Prop :=
   MemLp (evalE x) 2 PE ∧ MemLp (evalE u) 2 PE ∧ cov[evalE x, evalE u; PE] = 0
 
+/-- `x, u ∈ L²` and `Cov(x, u)` is positive (`up = true`) or negative (`up = false`). -/
+def ExprCovSign (up : Bool) (x u : Expr) : Prop :=
+  MemLp (evalE x) 2 PE ∧ MemLp (evalE u) 2 PE ∧
+    if up then 0 < cov[evalE x, evalE u; PE] else cov[evalE x, evalE u; PE] < 0
+
 /-- Both tails `(-∞, -M)` and `(M, +∞)` have strictly positive probability under `PE`. -/
 def ExprFullSupport (e : Expr) : Prop :=
   ∀ M : ℝ, 0 < PE {ω | evalE e ω < -M} ∧ 0 < PE {ω | M < evalE e ω}

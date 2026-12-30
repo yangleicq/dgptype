@@ -8,8 +8,8 @@
       "holds_refuted": 0,
       "fails": 160,
       "fails_certified": 0,
-      "fails_unknown": 60,
-      "fails_refuted": 100,
+      "fails_unknown": 57,
+      "fails_refuted": 103,
       "malformed": 36,
       "malformed_detected": 36,
       "wellformed_flagged_invalid": 0,
@@ -39,13 +39,13 @@
           "holds": 60,
           "holds_certified": 45,
           "fails": 52,
-          "fails_refuted": 33,
+          "fails_refuted": 36,
           "unsound": 0
         }
       },
       "unsound": 0,
       "recall_certify": 0.8092783505154639,
-      "recall_refute": 0.625
+      "recall_refute": 0.64375
     },
     "local": {
       "holds": 194,
@@ -891,7 +891,7 @@
       "category": "estimand",
       "label": "fails",
       "why": "u = x: slope 5/2",
-      "dgptype": "UNKNOWN",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "CERTIFIED",
       "mc": {
@@ -976,7 +976,7 @@
       "category": "estimand",
       "label": "fails",
       "why": "u contains w, part of x: slope 3/2 + sqrt(1/2)",
-      "dgptype": "UNKNOWN",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "CERTIFIED",
       "mc": {
@@ -1006,7 +1006,7 @@
       "category": "estimand",
       "label": "fails",
       "why": "Cov(x, w^3) = sqrt(1/2) E w^4 = 3 sqrt(1/2) != 0",
-      "dgptype": "UNKNOWN",
+      "dgptype": "REFUTED",
       "local": "UNKNOWN",
       "tags": "CERTIFIED",
       "mc": {

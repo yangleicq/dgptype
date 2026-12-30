@@ -456,6 +456,50 @@ lemma not_coefIs_of_dep {Ω : Type*} [MeasurableSpace Ω] {N : ℕ} (ψ : ℝ �
   have := huniq _ hroot
   exact hδ (by simpa using this)
 
+/-- An expression with a known constant value denotes that constant. -/
+lemma evalE_of_constVal (e : Expr) : ∀ c : ℚ, e.constVal = some c → ∀ ω, evalE e ω = c := by
+  induction e with
+  | const c' => intro c h ω; simp only [Expr.constVal, Option.some.injEq] at h; subst h; rfl
+  | scale k e ih =>
+    intro c h ω
+    simp only [Expr.constVal] at h
+    split at h
+    · rename_i hk
+      obtain rfl := Option.some.inj h
+      have : k = 0 := beq_iff_eq.1 hk
+      subst this; simp [evalE]
+    · cases hm : e.constVal with
+      | none => simp [hm] at h
+      | some c' =>
+        simp only [hm, Option.map_some, Option.some.injEq] at h
+        subst h
+        simp only [evalE, ih c' hm ω]; push_cast; ring
+  | add e1 e2 ih1 ih2 =>
+    intro c h ω
+    simp only [Expr.constVal] at h
+    cases hm1 : e1.constVal with
+    | none => simp [hm1] at h
+    | some a =>
+      cases hm2 : e2.constVal with
+      | none => simp [hm1, hm2] at h
+      | some b =>
+        simp only [hm1, hm2, Option.some.injEq] at h
+        subst h
+        simp only [evalE, ih1 a hm1 ω, ih2 b hm2 ω]; push_cast; ring
+  | mul e1 e2 ih1 ih2 =>
+    intro c h ω
+    simp only [Expr.constVal] at h
+    cases hm1 : e1.constVal with
+    | none => simp [hm1] at h
+    | some a =>
+      cases hm2 : e2.constVal with
+      | none => simp [hm1, hm2] at h
+      | some b =>
+        simp only [hm1, hm2, Option.some.injEq] at h
+        subst h
+        simp only [evalE, ih1 a hm1 ω, ih2 b hm2 ω]; push_cast; ring
+  | _ => intro c h ω; simp [Expr.constVal] at h
+
 /-- A singular regressor list gives a nontrivial exact linear dependency among `(1, x)`. -/
 lemma exists_dep_of_singular (xs : List Expr) (h : regSingular xs = true) :
     ∃ δ : Fin (xs.length + 1) → ℝ, δ ≠ 0 ∧ ∀ ω, lin δ (regX xs) ω = 0 := by
@@ -467,49 +511,6 @@ lemma exists_dep_of_singular (xs : List Expr) (h : regSingular xs = true) :
     set i0 : Fin xs.length := ⟨i, hi⟩ with hi0
     have hget : xs.getD i (.const 0) = xs.get i0 := by simp [i0, hi]
     rw [hget] at hcv
-    have hconst : ∀ e : Expr, ∀ c : ℚ, e.constVal = some c → ∀ ω, evalE e ω = c := by
-      intro e
-      induction e with
-      | const c' => intro c h ω; simp only [Expr.constVal, Option.some.injEq] at h; subst h; rfl
-      | scale k e ih =>
-        intro c h ω
-        simp only [Expr.constVal] at h
-        split at h
-        · rename_i hk
-          obtain rfl := Option.some.inj h
-          have : k = 0 := beq_iff_eq.1 hk
-          subst this; simp [evalE]
-        · cases hm : e.constVal with
-          | none => simp [hm] at h
-          | some c' =>
-            simp only [hm, Option.map_some, Option.some.injEq] at h
-            subst h
-            simp only [evalE, ih c' hm ω]; push_cast; ring
-      | add e1 e2 ih1 ih2 =>
-        intro c h ω
-        simp only [Expr.constVal] at h
-        cases hm1 : e1.constVal with
-        | none => simp [hm1] at h
-        | some a =>
-          cases hm2 : e2.constVal with
-          | none => simp [hm1, hm2] at h
-          | some b =>
-            simp only [hm1, hm2, Option.some.injEq] at h
-            subst h
-            simp only [evalE, ih1 a hm1 ω, ih2 b hm2 ω]; push_cast; ring
-      | mul e1 e2 ih1 ih2 =>
-        intro c h ω
-        simp only [Expr.constVal] at h
-        cases hm1 : e1.constVal with
-        | none => simp [hm1] at h
-        | some a =>
-          cases hm2 : e2.constVal with
-          | none => simp [hm1, hm2] at h
-          | some b =>
-            simp only [hm1, hm2, Option.some.injEq] at h
-            subst h
-            simp only [evalE, ih1 a hm1 ω, ih2 b hm2 ω]; push_cast; ring
-      | _ => intro c h ω; simp [Expr.constVal] at h
     refine ⟨Fin.cases (motive := fun _ => ℝ) (c : ℝ) (fun k => if k = i0 then -1 else 0), ?_, ?_⟩
     · intro h0
       have := congrFun h0 i0.succ
@@ -523,7 +524,7 @@ lemma exists_dep_of_singular (xs : List Expr) (h : regSingular xs = true) :
         · simp
         · intro k _ hk; simp [hk]
         · intro h; exact absurd (Finset.mem_univ _) h
-      rw [this, hconst _ c hcv ω]; ring
+      rw [this, evalE_of_constVal _ c hcv ω]; ring
   · -- two identical regressors
     obtain ⟨i', hi', heq⟩ := hd
     have hi'' : i' < i := hi'

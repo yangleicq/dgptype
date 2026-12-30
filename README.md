@@ -160,6 +160,9 @@ assert check(q, contract) is Verdict.CERTIFIED
 
 ### 3. Numbers, Draws, Distributions & Expressions
 
+#### Release note (unreleased): endogenous regressions are refuted
+`NamedTarget("ols_slope", v)` used to return `UNKNOWN` whenever the error was correlated with the regressor. It now returns `REFUTED` when the checker can prove the direction in which the correlation shifts the slope: adding $0.1\,w^3$ to the error, with $w$ a component of $x$, puts the slope above $\beta_1$, so $\beta_1$ and every smaller value are refuted. Larger values stay `UNKNOWN`, since the size of the shift is not computed.
+
 #### Release note (v0.2.0): more refutations
 Four kinds of false claims that used to return `UNKNOWN` now return `REFUTED`: `ClusterIndep(min_G)` on a design with fewer clusters; a wrong `NamedTarget` value when the checker derives the true one; `ols_coef`, `median_coef` or `HuberCoef` when a required moment is provably missing; and `RowExchangeable` on `TwoSample` arms with provably different laws.
 
@@ -274,7 +277,7 @@ Combine any contracts with `Conj(c1, c2)` (certifies iff both certify; refutes i
 | `NullsUniform()` | `GaussianPValues` | $p_i \sim \mathrm{U}[0, 1]$ for all $\mu_i = 0$ | — |
 | `Prds()` | `GaussianPValues` | Strong Benjamini–Yekutieli PRDS on nulls | Refutes when $\rho < 0$ and some null shares a block with another coordinate |
 | `Overlap(eta)` | `Bandit`, `MultinomialLogit` | $\eta > 0$ and $\mu(a \mid c) \ge \eta$ (`Bandit`, exact) or $\mathrm{softmax}_k(0, \eta_1, \dots) \ge \eta$ a.s. (`MultinomialLogit`) | Refutes $\eta \le 0$, any supported $\mu(a \mid c) < \eta$ (`Bandit`), or 2-class full-support `MultinomialLogit` |
-| `NamedTarget("ols_slope", v)` | `ClusterLinear`, `LinearClustered` | Per-row $x, y \in L^2$, $\mathrm{Var}(x) \ne 0$, $\mathrm{Cov}(x, y) = v\mathrm{Var}(x)$ | Refutes $v \ne \beta_1$ when the slope is identified |
+| `NamedTarget("ols_slope", v)` | `ClusterLinear`, `LinearClustered` | Per-row $x, y \in L^2$, $\mathrm{Var}(x) \ne 0$, $\mathrm{Cov}(x, y) = v\mathrm{Var}(x)$ | Refutes $v \ne \beta_1$ when the slope is identified; for an endogenous error whose terms are uncorrelated with $x$ or strictly monotone in $x$ or in a draw of $x$, refutes $v \le \beta_1$ if $\mathrm{Cov}(x, u) > 0$ and $v \ge \beta_1$ if $\mathrm{Cov}(x, u) < 0$ |
 | `NamedTarget("ate", v)` | `PotentialOutcomes` | $\exists \eta > 0$ with $\Pr(\eta \le e_p \le 1-\eta) = 1$ **and** $\mathbb{E}[Y(1) - Y(0)] = v$ | Refutes full-support logistic propensity (overlap conjunct fails), or a wrong $v$ under overlap when the mean contrast is known exactly |
 | `NamedTarget("mean_diff", v)` | `TwoSample` | $e_1, e_2 \in L^1$ and $\mathbb{E}[e_1] - \mathbb{E}[e_2] = v$ | Refutes a wrong $v$ when the means are known exactly |
 | `NamedTarget("mean", v)` | `IID` | $e \in L^1$ and $\mathbb{E}[e] = v$ | Refutes a wrong $v$ when the mean is known exactly |
@@ -650,6 +653,7 @@ depend only on `propext`, `Classical.choice` and `Quot.sound`.
 | `DGPType/Model/{PValueLaws,PrdsLaws}.lean` | Gaussian $p$-values: uniform nulls and PRDS (positive regression dependence) |
 | `DGPType/Model/BanditLaws.lean` | Tabular bandits: overlap and the inverse-propensity-weighting identity for the policy value |
 | `DGPType/Model/{RegAffIndep,RegLocalMass,RegMEst,RegLaws,GlmLaws}.lean` | Identification of OLS, median, Huber and GLM coefficient vectors |
+| `DGPType/Model/SlopeLaws.lean` | Sign of the covariance between a regressor and an endogenous error, which refutes OLS slopes |
 | `DGPType/Model/Tier3Laws.lean` | AR(1) stationarity, Cox censoring, multinomial-logit overlap, covariate-shift weights |
 | `DGPType/Model.lean` | `canonical : ProbSemantics` and the concrete soundness theorems |
 | `DGPType/ConcreteModel.lean` | The broadcast-coin counterexample (exchangeable but not cluster-independent) |

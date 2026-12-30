@@ -246,17 +246,16 @@ private lemma variance_ne_zero_of_nd {e : Expr} (h : MemLp (evalE e) 2 PE)
   exact hnd _ (ae_eq_integral_of_variance_eq_zero h h0)
 
 private lemma ols_core {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
-    {X U : α → ℝ} (hX : MemLp X 2 μ) (hU : MemLp U 2 μ) (b0 b1 : ℝ) (hc : cov[X, U; μ] = 0) :
+    {X U : α → ℝ} (hX : MemLp X 2 μ) (hU : MemLp U 2 μ) (b0 b1 : ℝ) :
     MemLp (fun ω => b0 + (b1 * X ω + U ω)) 2 μ ∧
-      cov[X, fun ω => b0 + (b1 * X ω + U ω); μ] = b1 * variance X μ := by
+      cov[X, fun ω => b0 + (b1 * X ω + U ω); μ] = b1 * variance X μ + cov[X, U; μ] := by
   have h1 : MemLp (fun ω => b1 * X ω) 2 μ := hX.const_mul b1
   have h2 : MemLp (fun ω => b1 * X ω + U ω) 2 μ := h1.add hU
   refine ⟨(memLp_const b0).add h2, ?_⟩
   rw [covariance_const_add_right (h2.integrable (by norm_num)) b0]
   have : (fun ω => b1 * X ω + U ω) = (fun ω => b1 * X ω) + U := rfl
   rw [this, covariance_add_right hX h1 hU, covariance_const_mul_right,
-    covariance_self hX.aemeasurable, hc]
-  ring
+    covariance_self hX.aemeasurable]
 
 private lemma olsSlopeIs_of_PE (D : Design) (v : ℝ) (hX : MemLp (evalE D.x) 2 PE)
     (hY : MemLp (evalE D.y) 2 PE) (hv : variance (evalE D.x) PE ≠ 0)
@@ -288,7 +287,7 @@ theorem olsSlope_linearClustered (G m : ℕ) (b0 b1 : ℚ) (eX eU eE : Expr) (_ 
     rw [this, covariance_add_right hX2 hU2 hE2, hXU.covariance_eq_zero hX2 hU2,
       hXE.covariance_eq_zero hX2 hE2, add_zero]
   obtain ⟨hYL, hcY⟩ := ols_core (μ := PE) (X := evalE eX)
-    (U := fun ω => evalE eU ω + evalE eE ω) hX2 (hU2.add hE2) b0 b1 hc0
+    (U := fun ω => evalE eU ω + evalE eE ω) hX2 (hU2.add hE2) b0 b1
   have hy : evalE (.add (.const b0) (.add (.scale b1 eX) (.add eU eE))) =
       fun ω => (b0 : ℝ) + ((b1 : ℝ) * evalE eX ω + (evalE eU ω + evalE eE ω)) := by
     funext ω
@@ -300,14 +299,14 @@ theorem olsSlope_linearClustered (G m : ℕ) (b0 b1 : ℚ) (eX eU eE : Expr) (_ 
     rw [hy]; exact hYL
   · exact hvar
   · show cov[evalE eX, evalE (.add (.const b0) (.add (.scale b1 eX) (.add eU eE))); PE] = _
-    rw [hy]; exact hcY
+    rw [hy, hcY, hc0, add_zero]
 
 theorem olsSlope_clusterLinear (sizes : List ℕ) (cids : List String) (b0 b1 : ℚ) (x u : Expr)
     (hx : ExprInLp x 2) (hnd : ExprNonDegenerate x) (hu : ExprUncorr x u) :
     DgpNamedTarget (.clusterLinear sizes cids b0 b1 x u) "ols_slope" b1 := by
   have hX2 := memLp_two_of_inLp hx
   have hvar := variance_ne_zero_of_nd hX2 hnd
-  obtain ⟨hYL, hcY⟩ := ols_core (μ := PE) (X := evalE x) (U := evalE u) hX2 hu.2.1 b0 b1 hu.2.2
+  obtain ⟨hYL, hcY⟩ := ols_core (μ := PE) (X := evalE x) (U := evalE u) hX2 hu.2.1 b0 b1
   have hy : evalE (.add (.const b0) (.add (.scale b1 x) u)) =
       fun ω => (b0 : ℝ) + ((b1 : ℝ) * evalE x ω + evalE u ω) := by
     funext ω
@@ -319,7 +318,49 @@ theorem olsSlope_clusterLinear (sizes : List ℕ) (cids : List String) (b0 b1 : 
     rw [hy]; exact hYL
   · exact hvar
   · show cov[evalE x, evalE (.add (.const b0) (.add (.scale b1 x) u)); PE] = _
-    rw [hy]; exact hcY
+    rw [hy, hcY, hu.2.2, add_zero]
+
+/-- With an error whose covariance with `x` has a known sign, the slope of `y = b0 + b1 x + u` is
+`b1 + Cov(x, u) / Var(x)`, strictly above (`up = true`) or below `b1`. -/
+private lemma not_olsSlope_of_covSign {q : DGP} {D : Design} (hD : q.design = some D) (up : Bool)
+    (b0 b1 v : ℚ) (u : Expr) (hy : D.y = .add (.const b0) (.add (.scale b1 D.x) u))
+    (hnd : ExprNonDegenerate D.x) (hu : ExprCovSign up D.x u)
+    (hv : if up then v ≤ b1 else b1 ≤ v) : ¬ DgpNamedTarget q "ols_slope" v := by
+  obtain ⟨hX2, hU2, hs⟩ := hu
+  have hvar := variance_ne_zero_of_nd hX2 hnd
+  have hpos : 0 < variance (evalE D.x) PE := lt_of_le_of_ne (variance_nonneg _ _) hvar.symm
+  obtain ⟨hYL, hcY⟩ := ols_core (μ := PE) (X := evalE D.x) (U := evalE u) hX2 hU2 b0 b1
+  have hy' : evalE D.y = fun ω => (b0 : ℝ) + ((b1 : ℝ) * evalE D.x ω + evalE u ω) := by
+    rw [hy]; funext ω; simp [evalE]
+  rw [← hy'] at hYL hcY
+  intro h
+  simp only [DgpNamedTarget, String.reduceEq, false_and, true_and, or_false] at h
+  obtain ⟨D', hD', h⟩ := h
+  obtain rfl := Option.some.inj (hD.symm.trans hD')
+  obtain ⟨_, _, hvar', hc'⟩ := h 0 0
+  obtain ⟨_, _, _, hc⟩ := olsSlopeIs_of_PE D
+    ((b1 : ℝ) + cov[evalE D.x, evalE u; PE] / variance (evalE D.x) PE) hX2 hYL hvar
+    (by rw [hcY, add_mul, div_mul_cancel₀ _ hvar]) 0 0
+  have hveq := mul_right_cancel₀ hvar' (hc'.symm.trans hc)
+  cases up
+  · simp only [Bool.false_eq_true, ite_false] at hs hv
+    have h1 : (b1 : ℝ) ≤ v := by exact_mod_cast hv
+    linarith [div_neg_of_neg_of_pos hs hpos]
+  · simp only [ite_true] at hs hv
+    have h1 : (v : ℝ) ≤ b1 := by exact_mod_cast hv
+    linarith [div_pos hs hpos]
+
+theorem not_olsSlope_clusterLinear (sizes : List ℕ) (cids : List String) (b0 b1 : ℚ) (x u : Expr)
+    (up : Bool) (v : ℚ) (hnd : ExprNonDegenerate x) (hu : ExprCovSign up x u)
+    (hv : if up then v ≤ b1 else b1 ≤ v) :
+    ¬ DgpNamedTarget (.clusterLinear sizes cids b0 b1 x u) "ols_slope" v :=
+  not_olsSlope_of_covSign rfl up b0 b1 v u rfl hnd hu hv
+
+theorem not_olsSlope_linearClustered (G m : ℕ) (b0 b1 : ℚ) (eX eU eE : Expr) (up : Bool) (v : ℚ)
+    (hnd : ExprNonDegenerate eX) (hu : ExprCovSign up eX (.add eU eE))
+    (hv : if up then v ≤ b1 else b1 ≤ v) :
+    ¬ DgpNamedTarget (.linearClustered G m .cluster b0 b1 eX eU eE) "ols_slope" v :=
+  not_olsSlope_of_covSign rfl up b0 b1 v (.add eU eE) rfl hnd hu hv
 
 -- ---------------------------------------------------------------------------
 -- Potential-outcomes (i.i.d. observational study) & ATE laws

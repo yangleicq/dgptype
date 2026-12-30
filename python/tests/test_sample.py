@@ -285,9 +285,9 @@ def test_certified_ols_slope_is_the_population_slope():
     assert abs(_slope(sample(_clustered_regression(20_000), rng(11))) - 1.5) < 0.03
 
 
-def test_endogenous_error_is_not_certified_and_shifts_the_slope():
+def test_endogenous_error_is_refuted_and_shifts_the_slope():
     q = _clustered_regression(40, u_extra=Draw("w", Normal(0, 1)))  # u now correlated with x
-    assert check(q, NamedTarget("ols_slope", Fraction(3, 2))) is Verdict.UNKNOWN
+    assert check(q, NamedTarget("ols_slope", Fraction(3, 2))) is Verdict.REFUTED
     slope = _slope(sample(_clustered_regression(20_000, u_extra=Draw("w", Normal(0, 1))), rng(12)))
     assert abs(slope - (1.5 + np.sqrt(0.5))) < 0.05
 

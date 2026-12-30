@@ -173,6 +173,22 @@ structure ProbSemantics where
   olsSlope_clusterLinear : ∀ sizes cids b0 b1 x u,
     exprInLp x 2 → exprNonDegenerate x → exprUncorr x u →
     dgpNamedTarget (.clusterLinear sizes cids b0 b1 x u) "ols_slope" b1
+  /-- `x, u ∈ L²` and `Cov(x, u)` is positive (`true`) or negative (`false`). -/
+  exprCovSign : Bool → Expr → Expr → Prop
+  covSign_comm : ∀ up x u, exprCovSign up x u → exprCovSign up u x
+  covSign_add : ∀ up x u1 u2, exprCovSign up x u1 ∨ exprUncorr x u1 →
+    exprCovSign up x u2 ∨ exprUncorr x u2 → exprCovSign up x u1 ∨ exprCovSign up x u2 →
+    exprCovSign up x (.add u1 u2)
+  /-- Strictly monotone functions of one non-degenerate expression are correlated. -/
+  covSign_of_monoIn : ∀ b x u p q, exprNonDegenerate b → exprInLp x 2 → exprInLp u 2 →
+    x.monoIn b p = true → u.monoIn b q = true → exprCovSign (p == q) x u
+  /-- The slope is `b1 + Cov(x, u) / Var(x)`. -/
+  not_olsSlope_clusterLinear : ∀ sizes cids b0 b1 x u up v,
+    exprNonDegenerate x → exprCovSign up x u → (if up then v ≤ b1 else b1 ≤ v) →
+    ¬ dgpNamedTarget (.clusterLinear sizes cids b0 b1 x u) "ols_slope" v
+  not_olsSlope_linearClustered : ∀ G m b0 b1 eX eU eE up v,
+    exprNonDegenerate eX → exprCovSign up eX (.add eU eE) → (if up then v ≤ b1 else b1 ≤ v) →
+    ¬ dgpNamedTarget (.linearClustered G m .cluster b0 b1 eX eU eE) "ols_slope" v
 
   -- Full-support propagation & logistic refutation laws
   fullSupport_scale : ∀ c e, c ≠ 0 → exprFullSupport e → exprFullSupport (.scale c e)
@@ -1787,6 +1803,101 @@ theorem exogenous_sound (S : ProbSemantics) (x u : Expr) (hx : S.exprInLp x 2) :
     intro h
     exact exogTerm_sound S x hx _ (by simpa [exogenous, Expr.summands] using h)
 
+private theorem covTermViaDraw_sound (S : ProbSemantics) (up : Bool) (x t : Expr)
+    (ht : S.exprInLp t 2) (h : covTermViaDraw up x t = true) : S.exprCovSign up x t := by
+  unfold covTermViaDraw at h
+  split at h
+  · simp at h
+  · rename_i id d _ _
+    simp only [Bool.and_eq_true, List.any_eq_true (l := [true, false])] at h
+    obtain ⟨hd, p, _, ⟨htb, hany⟩, hall⟩ := h
+    have key : ∀ x : Expr,
+        (x.summands.all fun s => checkInLpExpr s 2 == .certified &&
+          (s.monoIn (.draw id d) (p == up) || listsDisjoint t.drawIds s.drawIds)) = true →
+        (x.summands.any (·.monoIn (.draw id d) (p == up)) = true → S.exprCovSign up t x) ∧
+        (S.exprCovSign up t x ∨ S.exprUncorr t x) := by
+      intro x
+      have leaf : ∀ s : Expr, (checkInLpExpr s 2 == .certified &&
+          (s.monoIn (.draw id d) (p == up) || listsDisjoint t.drawIds s.drawIds)) = true →
+          (s.monoIn (.draw id d) (p == up) = true → S.exprCovSign up t s) ∧
+          (S.exprCovSign up t s ∨ S.exprUncorr t s) := by
+        intro s hs
+        simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq (b := Verdict.certified)] at hs
+        have hs2 := checkInLpExpr_sound S s 2 hs.1
+        have hm : s.monoIn (.draw id d) (p == up) = true → S.exprCovSign up t s := by
+          intro hm
+          have := S.covSign_of_monoIn _ t s p (p == up) (S.nonDegen_draw id d hd) ht hs2 htb hm
+          have e : (p == (p == up)) = up := by cases p <;> cases up <;> rfl
+          rwa [e] at this
+        exact ⟨hm, hs.2.imp hm (S.uncorr_of_disjoint t s ht hs2)⟩
+      induction x with
+      | add x1 x2 ih1 ih2 =>
+        intro h
+        simp only [Expr.summands, List.all_append, Bool.and_eq_true] at h
+        have h1 := ih1 h.1
+        have h2 := ih2 h.2
+        have hsum : S.exprCovSign up t x1 ∨ S.exprCovSign up t x2 →
+            S.exprCovSign up t (.add x1 x2) := S.covSign_add up t x1 x2 h1.2 h2.2
+        refine ⟨fun ha => ?_, ?_⟩
+        · simp only [Expr.summands, List.any_append, Bool.or_eq_true] at ha
+          exact hsum (ha.imp h1.1 h2.1)
+        · rcases h1.2 with c1 | u1
+          · exact Or.inl (hsum (Or.inl c1))
+          · rcases h2.2 with c2 | u2
+            · exact Or.inl (hsum (Or.inr c2))
+            · exact Or.inr (S.uncorr_add t x1 x2 u1 u2)
+      | _ =>
+        intro h
+        simp only [Expr.summands, List.all_cons, List.all_nil, Bool.and_true] at h
+        simpa only [Expr.summands, List.any_cons, List.any_nil, Bool.or_false] using leaf _ h
+    exact S.covSign_comm up t x ((key x hall).1 hany)
+
+theorem covSignError_sound (S : ProbSemantics) (up : Bool) (x u : Expr) (hx : S.exprInLp x 2)
+    (hnd : S.exprNonDegenerate x) (h : covSignError up x u = true) : S.exprCovSign up x u := by
+  have leaf : ∀ t, covTerm up x t = true → S.exprCovSign up x t := by
+    intro t ht
+    simp only [covTerm, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at ht
+    have ht2 := checkInLpExpr_sound S t 2 ht.1
+    rcases ht.2 with hm | hd
+    · have hxx : x.monoIn x true = true := by cases x <;> simp [Expr.monoIn]
+      have := S.covSign_of_monoIn x x t true up hnd hx ht2 hxx hm
+      simpa using this
+    · exact covTermViaDraw_sound S up x t ht2 hd
+  simp only [covSignError, Bool.and_eq_true, Bool.not_eq_true'] at h
+  obtain ⟨hex, hall⟩ := h
+  induction u with
+  | add u1 u2 ih1 ih2 =>
+    simp only [Expr.summands, List.all_append, Bool.and_eq_true] at hall
+    have side : ∀ u, (exogenous x u = false → S.exprCovSign up x u) →
+        S.exprCovSign up x u ∨ S.exprUncorr x u := by
+      intro u hu
+      cases he : exogenous x u with
+      | false => exact Or.inl (hu he)
+      | true => exact Or.inr (exogenous_sound S x u hx he)
+    have c1 := fun he => ih1 he hall.1
+    have c2 := fun he => ih2 he hall.2
+    refine S.covSign_add up x u1 u2 (side u1 c1) (side u2 c2) ?_
+    simp only [exogenous, Expr.summands, List.all_append, Bool.and_eq_false_iff] at hex
+    exact hex.imp c1 c2
+  | _ =>
+    simp only [Expr.summands, List.all_cons, List.all_nil, Bool.and_true, Bool.or_eq_true] at hall
+    simp only [exogenous, Expr.summands, List.all_cons, List.all_nil, Bool.and_true] at hex
+    exact leaf _ (hall.resolve_left (by simp [hex]))
+
+/-- A refuted slope: `Cov(x, u)` has a sign and `v` is `b1` or on the other side of it. -/
+theorem refutesOlsSlope_sound (S : ProbSemantics) (x u : Expr) (b1 v : Rat)
+    (h : refutesOlsSlope x u b1 v = true) : S.exprNonDegenerate x ∧
+      ∃ up : Bool, S.exprCovSign up x u ∧ if up then v ≤ b1 else b1 ≤ v := by
+  simp only [refutesOlsSlope, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
+    decide_eq_true_eq] at h
+  obtain ⟨⟨hx, hnd⟩, h⟩ := h
+  have hx2 := checkInLpExpr_sound S x 2 hx
+  have hnd' := isNonDegenerate_sound S x hnd
+  refine ⟨hnd', ?_⟩
+  rcases h with ⟨hv, h⟩ | ⟨hv, h⟩
+  · exact ⟨true, covSignError_sound S true x u hx2 hnd' h, by simpa using hv⟩
+  · exact ⟨false, covSignError_sound S false x u hx2 hnd' h, by simpa using hv⟩
+
 theorem exchDiff_sound (S : ProbSemantics) (e1 e2 : Expr) (h : Expr.isExchDiff e1 e2 = true) :
     S.exprSymmetric (.add e1 e2) 0 := by
   unfold Expr.isExchDiff at h
@@ -2605,7 +2716,13 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
             (checkInLpExpr_sound S eU 2 hUlp) (isZeroMean_sound S eU hUzm)
             (checkInLpExpr_sound S eE 2 hElp) (isZeroMean_sound S eE hEzm)
             (S.indep_of_disjoint eX eU hXU) (S.indep_of_disjoint eX eE hXE)
-        · no_claim
+        · split
+          · rename_i hr
+            simp only [Bool.and_eq_true, beq_iff_eq] at hr
+            obtain ⟨rfl, hr⟩ := hr
+            obtain ⟨hnd, up, hc, hv⟩ := refutesOlsSlope_sound S _ _ _ _ hr
+            exact S.not_olsSlope_linearClustered G m b0 _ eX eU eE up val hnd hc hv
+          · no_claim
     | clusterLinear sizes cids b0 b1 x u =>
       simp only; split
       · rename_i hc
@@ -2617,7 +2734,13 @@ theorem checkAtomic_holds (S : ProbSemantics) (q : DGP) (c : Contract) :
         exact S.olsSlope_clusterLinear sizes cids b0 _ x u
           (checkInLpExpr_sound S x 2 hxlp) (isNonDegenerate_sound S x hxnd)
           (exogenous_sound S x u (checkInLpExpr_sound S x 2 hxlp) hex)
-      · no_claim
+      · split
+        · rename_i hr
+          simp only [Bool.and_eq_true, beq_iff_eq] at hr
+          obtain ⟨rfl, hr⟩ := hr
+          obtain ⟨hnd, up, hc, hv⟩ := refutesOlsSlope_sound S _ _ _ _ hr
+          exact S.not_olsSlope_clusterLinear sizes cids b0 _ x u up val hnd hc hv
+        · no_claim
     | potentialOutcomes n eX eProp eY0 eY1 =>
       simp only; split
       · rename_i hc1

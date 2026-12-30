@@ -104,9 +104,9 @@ def test_clustered_linear_composed_contract_and_one_line_edits():
     # One-line edit 1: wrong target value -> REFUTED
     assert check(q_ok, NamedTarget("ols_slope", Fraction(2, 1))) is Verdict.REFUTED
 
-    # One-line edit 2: endogenous error (u shares draw ID with x) -> UNKNOWN (independence broken)
+    # One-line edit 2: endogenous error (u shares draw ID with x) -> REFUTED (the slope is 5/2)
     q_endog = LinearClustered(G=40, m=10, x_level="cluster", beta0=0, beta1=Fraction(3, 2), e_x=e_x, e_u=e_x, e_e=e_e)
-    assert check(q_endog, NamedTarget("ols_slope", Fraction(3, 2))) is Verdict.UNKNOWN
+    assert check(q_endog, NamedTarget("ols_slope", Fraction(3, 2))) is Verdict.REFUTED
 
     # One-line edit 3: non-zero-mean noise -> UNKNOWN
     q_biased_u = LinearClustered(

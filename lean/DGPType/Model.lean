@@ -7,6 +7,7 @@ import DGPType.Model.SymLaws
 import DGPType.Model.PValueLaws
 import DGPType.Model.T1VecLaws
 import DGPType.Model.RegLaws
+import DGPType.Model.SlopeLaws
 import DGPType.Model.GlmLaws
 import DGPType.Model.Tier3Laws
 import DGPType.Model.CondIndepLaws
@@ -72,6 +73,9 @@ noncomputable def canonical : ProbSemantics where
     hc.elim (constBroadcast_not_clusterIndep G m minG d h1 h2 h3) fun h =>
       h.elim (fun ⟨_, _, hq, _⟩ => nomatch hq) fun ⟨_, _, _, _, hq, _⟩ => nomatch hq
   not_clusterIndep_of_few; namedTarget_unique
+  exprCovSign := ExprCovSign
+  covSign_comm; covSign_add; covSign_of_monoIn; not_olsSlope_clusterLinear
+  not_olsSlope_linearClustered
   olsSlope_linearClustered; olsSlope_clusterLinear; fullSupport_scale; fullSupport_sqrtScale
   fullSupport_add_left; fullSupport_add_right; not_support_logistic_of_fullSupport; expAllLp_const
   expAllLp_of_bounded; expAllLp_scale; expAllLp_sqrtScale; expAllLp_add; inLp_exp_of_expAllLp

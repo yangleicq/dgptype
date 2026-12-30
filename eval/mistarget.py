@@ -2,7 +2,7 @@
 
 Listing 2's clustered regression is checked with and without an extra error term c * w^3, where w is
 also a component of the regressor x. With c > 0 the population OLS slope is 3/2 + 3c/sqrt(2), not
-the declared 3/2, so the checker no longer certifies the ols_slope contract. The simulation shows
+the declared 3/2, and the checker refutes the ols_slope contract. The simulation shows
 what an unchecked study would report: CR1 cluster-robust 95% intervals (t_{G-1} critical values)
 cover the declared 3/2 far less often than 95%, while they cover the true slope at the usual rate.
 

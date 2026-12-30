@@ -1,5 +1,6 @@
 """Refutation of claims that contradict a fact the checker derives: too few clusters, a wrong
-estimand value, a missing regression moment, and unequal arms claimed exchangeable."""
+estimand value, a missing regression moment, the slope of an endogenous
+regression, and unequal arms claimed exchangeable."""
 from __future__ import annotations
 
 from fractions import Fraction as F
@@ -11,6 +12,7 @@ from dgptype import (
     IID,
     Add,
     BanditOPE,
+    Bernoulli,
     Clip,
     Clustered,
     ClusterIndep,
@@ -27,6 +29,7 @@ from dgptype import (
     LinearClustered,
     LinearVec,
     Logistic,
+    Mul,
     MultinomialLogit,
     NamedCoef,
     NamedTarget,
@@ -34,8 +37,10 @@ from dgptype import (
     PotentialOutcomes,
     RowExchangeable,
     Scale,
+    SqrtScale,
     StudentT,
     SurvivalCox,
+    Tanh,
     TwoSample,
     Uniform,
     Verdict,
@@ -95,7 +100,7 @@ def test_estimand_value(q, name, value):
 
 def test_wrong_value_needs_an_identified_estimand():
     endogenous = ClusterLinear([5] * 30, [], 0, 1, X, Add(X, E))  # slope 2, not beta1
-    assert check(endogenous, NamedTarget("ols_slope", 1)) is U
+    assert check(endogenous, NamedTarget("ols_slope", 1)) is R
     assert check(endogenous, NamedTarget("ols_slope", 2)) is U
     unknown_mean = IID(10, Exp(X))
     assert check(unknown_mean, NamedTarget("mean", 1)) is U
@@ -131,3 +136,53 @@ def test_exchangeability_of_unequal_arms():
     assert exch(X, Add(E, Const(1))) is R  # means differ
     assert exch(X, Scale(2, E)) is R  # variances differ
     assert exch(X, Draw("w", Uniform(-1, 1))) is U  # EqualLaw is undecided
+
+
+W, A = Draw("w", Normal(0, 1)), Draw("a", Normal(0, 1))
+XW = Add(SqrtScale(F(1, 2), A), SqrtScale(F(1, 2), W))
+CUBE = Mul(W, Mul(W, W))
+
+
+def _slope_verdicts(u, x=XW):
+    """Verdicts for a claimed slope below, at and above the declared 3/2."""
+    q = ClusterLinear([5] * 30, ["a"], 0, F(3, 2), x, u)
+    return tuple(check(q, NamedTarget("ols_slope", v)) for v in (1, F(3, 2), 2))
+
+
+@pytest.mark.parametrize(("u", "expected"), [
+    # Cov(x, u) > 0: the slope is above 3/2, by an amount the checker does not compute
+    (Add(E, Scale(F(1, 10), CUBE)), (R, R, U)),
+    (Add(E, Mul(Mul(W, W), W)), (R, R, U)),
+    (Add(E, Tanh(XW)), (R, R, U)),
+    (Add(E, Mul(XW, Mul(XW, XW))), (R, R, U)),
+    (Add(E, Add(CUBE, A)), (R, R, U)),
+    # Cov(x, u) < 0: the slope is below 3/2
+    (Add(E, Scale(F(-1, 10), CUBE)), (U, R, R)),
+    (Add(E, Scale(-1, Exp(W))), (U, R, R)),
+    # opposite signs, an even power (true slope 3/2) and a zero coefficient decide nothing
+    (Add(E, Add(CUBE, Scale(-1, A))), (U, U, U)),
+    (Add(E, Add(Mul(W, W), Const(-1))), (U, U, U)),
+    (Add(E, Scale(0, W)), (U, U, U)),
+    # the error is not in L^2, so no slope claim is decided by this rule
+    (Add(E, Mul(Draw("t", StudentT(2)), W)), (U, U, U)),
+    # exogenous errors keep their exact verdicts
+    (Add(E, Mul(XW, V)), (R, C, R)),
+])
+def test_endogenous_slope_sign(u, expected):
+    assert _slope_verdicts(u) == expected
+
+
+def test_endogenous_slope_sign_follows_the_regressor():
+    assert _slope_verdicts(Add(E, W), x=Scale(-1, W)) == (U, R, R)
+    assert _slope_verdicts(Add(E, W), x=Exp(W)) == (R, R, U)
+    # w enters x with both signs: not a monotone function of w term by term
+    assert _slope_verdicts(Add(E, W), x=Add(W, Scale(F(-1, 2), CUBE))) == (U, U, U)
+    # degenerate shared draw: Var(x) = 0
+    b = Draw("w", Bernoulli(1))
+    assert _slope_verdicts(Add(E, b), x=b)[1] is not C
+
+
+def test_endogenous_slope_sign_linear_clustered():
+    q = LinearClustered(30, 5, "cluster", 0, F(3, 2), W, V, Add(E, CUBE))
+    assert check(q, NamedTarget("ols_slope", F(3, 2))) is R
+    assert check(q, NamedTarget("ols_slope", 2)) is U

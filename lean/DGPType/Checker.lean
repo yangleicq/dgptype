@@ -1102,6 +1102,67 @@ def Expr.constVal : Expr → Option Rat
     | _, _ => none
   | _ => none
 
+/-- Factors of a product, left to right. -/
+def Expr.factors : Expr → List Expr
+  | .mul e1 e2 => e1.factors ++ e2.factors
+  | e => [e]
+
+/-- `e` is a product of an even number of copies of `b`. -/
+def Expr.isEvenPowerOf (e b : Expr) : Bool :=
+  e.factors.all (· == b) && e.factors.length % 2 == 0
+
+/-- `e` is a strictly increasing (`up = true`) or strictly decreasing (`up = false`) function of the
+    value of `b`: `b` itself, sums, shifts, scalings, odd powers and increasing maps of such. -/
+def Expr.monoIn : Expr → Expr → Bool → Bool
+  | .add e1 e2, b, up =>
+    (up && Expr.add e1 e2 == b) || (e1.monoIn b up && (e2.monoIn b up || e2.constVal.isSome)) ||
+      (e1.constVal.isSome && e2.monoIn b up)
+  | .scale c e, b, up =>
+    (up && Expr.scale c e == b) || (decide (0 < c) && e.monoIn b up) ||
+      (decide (c < 0) && e.monoIn b !up)
+  | .sqrtScale c e, b, up => (up && Expr.sqrtScale c e == b) || (decide (0 < c) && e.monoIn b up)
+  | .mul e1 e2, b, up =>
+    (up && Expr.mul e1 e2 == b) ||
+      (e2.isEvenPowerOf e1 && e1.monoIn b up) || (e1.isEvenPowerOf e2 && e2.monoIn b up)
+  | .logistic e, b, up => (up && Expr.logistic e == b) || e.monoIn b up
+  | .tanh e, b, up => (up && Expr.tanh e == b) || e.monoIn b up
+  | .exp e, b, up => (up && Expr.exp e == b) || e.monoIn b up
+  | .ncdf e, b, up => (up && Expr.ncdf e == b) || e.monoIn b up
+  | .center e, b, up => (up && Expr.center e == b) || e.monoIn b up
+  | e, b, up => up && e == b
+
+-- ---------------------------------------------------------------------------
+-- Endogenous errors: sign of `Cov(x, u)`
+-- ---------------------------------------------------------------------------
+
+/-- The error term `t` and some summands of `x` are strictly monotone in one shared draw, in the
+    same (`up = true`) or in opposite directions, and the other summands of `x` do not meet `t`. -/
+def covTermViaDraw (up : Bool) (x t : Expr) : Bool :=
+  match t.drawDecls with
+  | [] => false
+  | (id, d) :: _ =>
+    d.nonDegenerate && [true, false].any fun p =>
+      t.monoIn (.draw id d) p && x.summands.any (·.monoIn (.draw id d) (p == up)) &&
+        x.summands.all fun s => checkInLpExpr s 2 == .certified &&
+          (s.monoIn (.draw id d) (p == up) || listsDisjoint t.drawIds s.drawIds)
+
+/-- `Cov(x, t) > 0` (`up = true`) or `Cov(x, t) < 0` (`up = false`), for a term `t` that is strictly
+    monotone in `x` or in a draw of `x`. -/
+def covTerm (up : Bool) (x t : Expr) : Bool :=
+  checkInLpExpr t 2 == .certified && (t.monoIn x up || covTermViaDraw up x t)
+
+/-- Every summand of `u` is uncorrelated with `x` or has a covariance of the given sign, and not all
+    are uncorrelated: `Cov(x, u)` has that sign. -/
+def covSignError (up : Bool) (x u : Expr) : Bool :=
+  !exogenous x u && u.summands.all fun t => exogTerm x.drawIds t || covTerm up x t
+
+/-- The OLS slope `beta1 + Cov(x, u) / Var(x)` lies strictly on one side of `beta1`, and `val` is
+    `beta1` or on the other side. -/
+def refutesOlsSlope (x u : Expr) (beta1 val : Rat) : Bool :=
+  checkInLpExpr x 2 == .certified && x.isNonDegenerate &&
+    ((decide (val ≤ beta1) && covSignError true x u) ||
+      (decide (beta1 ≤ val) && covSignError false x u))
+
 /-- The regressor list provably makes the Gram matrix of `(1, x)` singular: some regressor is a
     known constant, or two regressors are syntactically identical. -/
 def regSingular (xs : List Expr) : Bool :=
@@ -1784,11 +1845,13 @@ def checkAtomic (q : DGP) (c : Contract) : Verdict :=
          listsDisjoint eX.drawIds eU.drawIds &&
          listsDisjoint eX.drawIds eE.drawIds
       then valueVerdict (some beta1) val
+      else if name == "ols_slope" && refutesOlsSlope eX (.add eU eE) beta1 val then .refuted
       else .unknown
     | .clusterLinear _ _ _ beta1 x u =>
       if name == "ols_slope" && x.wellFormed && u.wellFormed &&
          checkInLpExpr x 2 == .certified && x.isNonDegenerate && exogenous x u
       then valueVerdict (some beta1) val
+      else if name == "ols_slope" && refutesOlsSlope x u beta1 val then .refuted
       else .unknown
     | .potentialOutcomes n eX eProp eY0 eY1 =>
       if name == "ate" && n ≥ 1 &&

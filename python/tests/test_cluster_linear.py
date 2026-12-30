@@ -73,10 +73,10 @@ def test_named_target_wrong_value_refuted():
     assert check(q, NamedTarget("ols_slope", BETA1)) is Verdict.CERTIFIED
 
 
-def test_endogenous_error_unknown():
-    # Error term shares draw id "a" with x -> exogeneity not provable.
+def test_endogenous_error_refuted():
+    # Error term a/2 shares draw id "a" with x -> the slope is beta1 + 1/2.
     x = std_normal("a")
     u = Add(Scale(1, std_normal("u")), Scale(Fraction(1, 2), std_normal("a")))
     q = ClusterLinear(SIZES, IDS, 0, BETA1, x, u)
-    assert check(q, NamedTarget("ols_slope", BETA1)) is Verdict.UNKNOWN
-    assert check(q, contract()) is Verdict.UNKNOWN
+    assert check(q, NamedTarget("ols_slope", BETA1)) is Verdict.REFUTED
+    assert check(q, contract()) is Verdict.REFUTED
