@@ -1,0 +1,95 @@
+{
+  "doubleml": "0.11.5",
+  "alpha": 0.5,
+  "dgptype": {
+    "default": {
+      "CondIndep([D],[D],X)": "CERTIFIED",
+      "Dependent([D],[D],X)": "REFUTED"
+    },
+    "noise": {
+      "CondIndep([D],[D],X)": "REFUTED",
+      "Dependent([D],[D],X)": "CERTIFIED"
+    }
+  },
+  "runs": [
+    {
+      "learners": "terms",
+      "n": 2000,
+      "noise": false,
+      "reps": 200,
+      "finite": 0,
+      "residual_share": 9.802240154361002e-30
+    },
+    {
+      "learners": "terms",
+      "n": 2000,
+      "noise": true,
+      "reps": 200,
+      "finite": 200,
+      "residual_share": 0.5046734033880466,
+      "median": 0.48727804743243974,
+      "sd": 0.059524378608758935,
+      "ci_length": 0.23107950695276264,
+      "coverage_0.5": 0.96,
+      "coverage_0": 0.0
+    },
+    {
+      "learners": "splines",
+      "n": 2000,
+      "noise": false,
+      "reps": 200,
+      "finite": 200,
+      "residual_share": 0.07817703022791145,
+      "median": 0.5223011967747422,
+      "sd": 1.0873007522564588,
+      "ci_length": 1.0345883345474474,
+      "coverage_0.5": 0.955,
+      "coverage_0": 0.56
+    },
+    {
+      "learners": "splines",
+      "n": 2000,
+      "noise": true,
+      "reps": 200,
+      "finite": 200,
+      "residual_share": 0.6026315250859495,
+      "median": 0.4787329263543749,
+      "sd": 0.06362831478947505,
+      "ci_length": 0.25602132664193367,
+      "coverage_0.5": 0.965,
+      "coverage_0": 0.0
+    },
+    {
+      "learners": "forest",
+      "n": 500,
+      "noise": false,
+      "reps": 200,
+      "finite": 200,
+      "residual_share": 0.3175994972931858,
+      "median": 0.4533627324902953,
+      "sd": 0.1351073295151336,
+      "ci_length": 0.5514949952687898,
+      "coverage_0.5": 0.95,
+      "coverage_0": 0.065
+    },
+    {
+      "learners": "forest",
+      "n": 500,
+      "noise": true,
+      "reps": 200,
+      "finite": 200,
+      "residual_share": 0.6797389887319798,
+      "median": 0.4505820601258209,
+      "sd": 0.0955058768611071,
+      "ci_length": 0.37589250484525105,
+      "coverage_0.5": 0.885,
+      "coverage_0": 0.0
+    }
+  ],
+  "max_abs_d_minus_a0": 0.0,
+  "max_abs_p_difference": {
+    "0": 0.0,
+    "-3": 5.551115123125783e-16,
+    "10": 1.6653345369377348e-15
+  }
+}
